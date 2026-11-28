@@ -2,38 +2,6 @@ import { contractRules } from '../lint/contracts.js';
 import { componentConventionRule } from './component-conventions.js';
 import { domainConventionRule } from './domain-conventions.js';
 
-const noUseEffectRule = {
-  meta: {
-    type: 'problem',
-    docs: {
-      description: '默认禁止 useEffect',
-    },
-    schema: [],
-    messages: {
-      forbidden:
-        '项目默认禁止 useEffect；请改为事件驱动、渲染期派生、useApi、生命周期 Hook 或领域 Hook。注释不能豁免该规则。',
-    },
-  },
-  create(context) {
-    return {
-      CallExpression(node) {
-        const isNamedUseEffect =
-          node.callee.type === 'Identifier' && node.callee.name === 'useEffect';
-        const isReactUseEffect =
-          node.callee.type === 'MemberExpression' &&
-          !node.callee.computed &&
-          node.callee.object.type === 'Identifier' &&
-          node.callee.object.name === 'React' &&
-          node.callee.property.type === 'Identifier' &&
-          node.callee.property.name === 'useEffect';
-        if (isNamedUseEffect || isReactUseEffect) {
-          context.report({ node, messageId: 'forbidden' });
-        }
-      },
-    };
-  },
-};
-
 const noMemoizedFnRule = {
   meta: {
     type: 'problem',
@@ -284,6 +252,5 @@ export const wisePenPlugin = {
     'no-memoization': noMemoizationRule,
     'no-type-comments': noTypeCommentsRule,
     'require-hook-file-header': requireHookFileHeaderRule,
-    'no-use-effect': noUseEffectRule,
   },
 };

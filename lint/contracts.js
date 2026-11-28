@@ -3,6 +3,7 @@ import {
   errorRules,
   nativeErrorRestrictedSyntaxRules,
 } from './error.js';
+import { hookRules } from './hooks.js';
 
 // 专题在此登记一次；插件注册、默认级别和专项检查共用这份定义。
 export const lintContracts = {
@@ -10,6 +11,10 @@ export const lintContracts = {
     rules: errorRules,
     severity: 'warn',
     restrictedSyntax: [...nativeErrorRestrictedSyntaxRules, domainWisePenErrorRestrictedSyntaxRule],
+  },
+  hooks: {
+    rules: hookRules,
+    severity: 'warn',
   },
 };
 
