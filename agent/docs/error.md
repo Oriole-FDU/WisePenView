@@ -5,10 +5,10 @@
 ## 1. 设计原则
 
 1. **一种错误**：业务面只有 `WisePenError`；可预期失败不用原生 `Error`。
-2. **两个入口**：`createError` 只负责创建和规范化，不上报；`reportError` 唯一负责上报和用户提示（toast）。
+2. 用 `createError` 创建错误。确实需要返回或抛出 `WisePenError` 时，用 `normalizeError` 转换未知值。两者都没有上报副作用。
 3. **抛与报互斥**：要么 `throw`，要么 `reportError`。不要 report 完再 throw，也不要中间层报一次、外层再弹 toast。
 4. **在消费边界报**：谁发起对用户可见的操作（保存 / 发送 / 上传 / 点击），谁在自己的 catch 终点调用 `reportError`。不要在出错语句旁就近报，也不要丢给 App 根 Boundary；Service / API / 工具只抛不报。
-5. **文案与诊断分离**：用户文案只走 `parseErrorMessage`；`message` 只作诊断。
+5. **文案与诊断分离**：`reportError` 用 `parseErrorMessage` 生成默认提示。需要操作专属文案时，传入上报选项中的 `message`。
 
 ## 2. 契约规范
 
@@ -29,17 +29,24 @@
 
 ```ts
 createError(options: WisePenErrorOptions): WisePenError
-createError(error: unknown, defaults?: Omit<WisePenErrorOptions, 'cause'>): WisePenError
+normalizeError(error: unknown, defaults?: Omit<WisePenErrorOptions, 'cause'>): WisePenError
 
-type ReportToast = 'warning' | 'error' | 'info' | 'silence'
-reportError(error: WisePenError, toast?: ReportToast): string // 默认 'error'；返回 support ID
+interface ReportErrorOptions {
+  toast?: 'warning' | 'error' | 'info' | 'silence'
+  message?: string | ((defaultMessage: string) => string)
+  operation?: ExceptionOperation
+}
+reportError(error: unknown, options?: ReportErrorOptions): string
 ```
 
-| API                               | 规则                                                                                            |
-| --------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `createError(options)`            | 主动创建；按真实来源填 `source`                                                                 |
-| `createError(unknown, defaults?)` | 已是 `WisePenError` → 原样返回；否则 `client` + `UNKNOWN`（可被 defaults 覆盖），`cause` 为原值 |
-| `reportError`                     | 只接受 `WisePenError`；`'silence'` 只上报；同一对象多次 report 去重；无 `message` 覆盖参数      |
+| API                                | 规则                                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| `createError(options)`             | 按真实来源创建错误并填写 `source`。                                                          |
+| `normalizeError(error, defaults?)` | 已是 `WisePenError` 时原样返回。否则用指定或默认的错误码和来源创建错误，原值保存在 `cause`。 |
+| `reportError(error, options?)`     | 上报原始值并返回 support ID。默认使用错误 toast。`'silence'` 只上报，`message` 只影响提示。  |
+
+同一请求或同一异常对象的遥测由捕获层去重。每个操作只在一个消费点提示。
+已由会话协调器处理的 HTTP 401 由 App 提示并跳转登录，旧会话迟到的 401 也不会再触发业务 toast。
 
 ### 分层
 
@@ -72,18 +79,11 @@ throw error;
 try {
   await save();
 } catch (err) {
-  const error = createError(err);
-  reportError(error);
+  reportError(err, { operation: 'drawio.save' });
 }
 
-// 需要更具体的码或 toast 级别：
-const error = createError(err, {
-  code: FRONTEND_CLIENT_ERROR.DRAWIO_SAVE_FAILED,
-  source: 'client',
-  meta: { detail: '...' },
-});
-reportError(error, 'warning');
-reportError(error, 'silence'); // 只要上报
+// 页面已在对应区域显示错误时，只上报。
+reportError(error, { toast: 'silence' });
 ```
 
 ## 4. Lint 检查

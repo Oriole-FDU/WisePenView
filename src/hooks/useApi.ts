@@ -19,9 +19,10 @@ import type {
   Service as UseRequestService,
 } from 'ahooks/es/useRequest/src/types';
 
-import { createError, isWisePenError, reportError } from '@/utils/error';
+import { reportError, type ReportErrorOptions } from '@/utils/error';
 
 interface UseApiErrorOptions<TParams extends unknown[]> {
+  errorReport?: ReportErrorOptions;
   onErrorEffect?: (error: Error, params: TParams) => void;
   showErrorToast?: boolean;
 }
@@ -52,46 +53,29 @@ const isApiDataEmpty = <TData>(data: TData | undefined): boolean => {
   return false;
 };
 
-const isUnauthorizedError = (error: Error): boolean =>
-  isWisePenError(error) &&
-  error.meta?.httpStatus === 401 &&
-  (error.meta.authSessionState === 'handled' || error.meta.authSessionState === 'stale');
-
-const reportApiError = <TParams extends unknown[]>(
-  error: Error,
-  params: TParams,
-  options: UseApiErrorOptions<TParams>
-): void => {
-  const { onErrorEffect, showErrorToast = true } = options;
-  const normalizedError = createError(error);
-  reportError(normalizedError, showErrorToast && !isUnauthorizedError(error) ? 'error' : 'silence');
-  onErrorEffect?.(error, params);
-};
-
 /** 所有 useApi 消费到的错误都进入统一遥测；已观测的请求或客户端错误会自动去重。 */
 const handleApiError = <TParams extends unknown[]>(
   error: Error,
   params: TParams,
-  options: UseApiErrorHandlerOptions<TParams>
+  { errorReport, onError, onErrorEffect, showErrorToast = true }: UseApiErrorHandlerOptions<TParams>
 ): void => {
-  if (options.onError) {
-    const normalizedError = createError(error);
-    reportError(normalizedError, 'silence');
-    options.onError(error, params);
-    return;
-  }
-  reportApiError(error, params, options);
+  reportError(error, {
+    ...errorReport,
+    toast: onError || !showErrorToast ? 'silence' : errorReport?.toast,
+  });
+  (onError ?? onErrorEffect)?.(error, params);
 };
 
 export function useApi<TData, TParams extends unknown[]>(
   service: UseRequestService<TData, TParams>,
   options: UseApiOptions<TData, TParams> = {}
 ): UseApiResult<TData, TParams> {
-  const { onError, onErrorEffect, showErrorToast = true, ...restOptions } = options;
+  const { errorReport, onError, onErrorEffect, showErrorToast, ...restOptions } = options;
   const request = useRequest<TData, TParams>(service, {
     ...restOptions,
     onError: (error, params) =>
       handleApiError(error, params, {
+        errorReport,
         onError,
         onErrorEffect,
         showErrorToast,
@@ -113,11 +97,12 @@ export function useApiPagination<
   service: UsePaginationService<TData, TParams>,
   options: UseApiPaginationOptions<TData, TParams> = {}
 ): PaginationResult<TData, TParams> {
-  const { onError, onErrorEffect, showErrorToast = true, ...restOptions } = options;
+  const { errorReport, onError, onErrorEffect, showErrorToast, ...restOptions } = options;
   return usePagination<TData, TParams>(service, {
     ...restOptions,
     onError: (error, params) =>
       handleApiError(error, params, {
+        errorReport,
         onError,
         onErrorEffect,
         showErrorToast,
@@ -129,11 +114,12 @@ export function useApiInfiniteScroll<TData extends UseInfiniteScrollData>(
   service: UseInfiniteScrollService<TData>,
   options: UseApiInfiniteScrollOptions<TData> = {}
 ) {
-  const { onError, onErrorEffect, showErrorToast = true, ...restOptions } = options;
+  const { errorReport, onError, onErrorEffect, showErrorToast, ...restOptions } = options;
   return useInfiniteScroll<TData>(service, {
     ...restOptions,
     onError: (error) =>
       handleApiError(error, [], {
+        errorReport,
         onError,
         onErrorEffect,
         showErrorToast,

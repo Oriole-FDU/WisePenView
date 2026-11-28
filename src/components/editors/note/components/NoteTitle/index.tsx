@@ -13,7 +13,7 @@ import { useNewNoteStore } from '@/components/editors/note/_store/useNewNoteStor
 import { GUIDE_TOOL_ID } from '@/constants/tour';
 import { useNoteService } from '@/domains';
 import { useAppTheme } from '@/theme';
-import { createError, reportError } from '@/utils/error';
+import { reportError } from '@/utils/error';
 
 import styles from './style.module.scss';
 
@@ -144,8 +144,7 @@ function NoteTitle({
           if (saveVersion === saveVersionRef.current) {
             emitSaveStatus('failed');
           }
-          const reportedError = createError(error);
-          reportError(reportedError);
+          reportError(error);
         }
       );
     },

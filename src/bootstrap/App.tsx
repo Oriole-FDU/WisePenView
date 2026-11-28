@@ -14,7 +14,7 @@ import { captureException } from '@/observability';
 import { resetSessionStores } from '@/store/lifecycle';
 import { DEFAULT_HEROUI_THEME, ThemeApplier } from '@/theme';
 import { authSessionCoordinator, type AuthSessionEvent } from '@/utils/auth/authSessionCoordinator';
-import { createError, FRONTEND_CLIENT_ERROR, reportError } from '@/utils/error';
+import { showSessionExpiredToast } from '@/utils/error';
 import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 import { clearIndexedDbDatabases } from '@/utils/storage/localData';
 
@@ -76,11 +76,7 @@ function App() {
       const now = Date.now();
       if (now - lastUnauthorizedToastAt >= UNAUTHORIZED_TOAST_DEBOUNCE_MS) {
         lastUnauthorizedToastAt = now;
-        const error = createError({
-          code: FRONTEND_CLIENT_ERROR.ACCESS_DENIED,
-          source: 'client',
-        });
-        reportError(error);
+        showSessionExpiredToast();
       }
     }
     redirectToLogin();

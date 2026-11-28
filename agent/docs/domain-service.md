@@ -64,7 +64,7 @@ export const createXxxServices = (deps?: XxxServiceDeps): IXxxService => ({
 - 主动创建的错误不得使用原生 `Error`；网络、HTTP、API 边界按真实来源通过 `createError` 创建。
 - 捕获已有错误仅为补充上下文时，应通过 `cause` 保留原异常；无需补充时直接向上抛出。
 - Service 只创建并抛出错误，不调用 `reportError`、`captureException` 或 toast。
-- View / Controller / `useApi` 在消费边界先 `createError(err)`，再调用 `reportError`；用户文案由 `reportError` 内部的 `parseErrorMessage` 统一解析。
+- View / Controller / `useApi` 在消费边界调用 `reportError(err)`。需要操作专属提示时，通过 `message` 选项传入文案。
 - 网络、HTTP、API 边界只归一化 `code`、`serverMsg` 和 `cause`，不在传输层查 i18n 或拼接用户文案；文案解析只发生在 `parseErrorMessage`。
 - Domain Service 只创建或抛出错误，不负责遥测；根 Boundary、`window.onerror` 等基础设施入口负责兜底未捕获异常。
 - `createError` 不会自动上报；请求层已记录的最终请求失败不会在业务 catch 中重复上报。

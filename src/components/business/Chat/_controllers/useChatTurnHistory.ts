@@ -6,7 +6,7 @@ import { useChatHistory, type WisePenUIMessage } from '@/domains/ChatSession';
 import { useApi } from '@/hooks/useApi';
 import { useChatSessionRoute } from '@/hooks/useChatSessionRoute';
 import { useAppAuth } from '@/layouts/App/_context';
-import { createError, reportError } from '@/utils/error';
+import { reportError } from '@/utils/error';
 
 const HISTORY_PAGE_SIZE = 100;
 
@@ -63,8 +63,7 @@ export function useChatTurnHistory({
     try {
       return await replaceHistory(sessionId);
     } catch (error) {
-      const reportedError = createError(error);
-      reportError(reportedError);
+      reportError(error);
       clearConversation();
       return false;
     }
@@ -83,8 +82,7 @@ export function useChatTurnHistory({
     try {
       await prependHistory();
     } catch (error) {
-      const reportedError = createError(error);
-      reportError(reportedError);
+      reportError(error);
     }
   };
 

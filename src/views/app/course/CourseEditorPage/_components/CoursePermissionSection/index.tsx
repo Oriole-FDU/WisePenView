@@ -31,6 +31,7 @@ function CoursePermissionSection({
     refresh,
   } = useApi(() => groupService.fetchGroupResConfig(courseId), {
     refreshDeps: [courseId],
+    errorReport: { message: t('editor.permissions.loadFailed') },
   });
 
   const handlePermissionSuccess = () => {

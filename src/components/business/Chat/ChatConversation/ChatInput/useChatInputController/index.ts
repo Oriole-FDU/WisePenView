@@ -13,7 +13,7 @@ import { useChatConfigService } from '@/domains';
 import { mapChatInputToolSelectionOverrides } from '@/domains/ChatConfig';
 import { useApi } from '@/hooks/useApi';
 import { useAppAuth } from '@/layouts/App/_context';
-import { createError, FRONTEND_CLIENT_ERROR, parseErrorMessage, reportError } from '@/utils/error';
+import { reportError } from '@/utils/error';
 
 import { useChatInputFiles, useChatInputStore, useChatInputStoreApi } from '../_context';
 import {
@@ -133,15 +133,9 @@ export function useChatInputController({
       if (sendAccepted === false || store.getState().sessionVersion !== sessionVersion) return;
       clearAfterSend();
     } catch (err) {
-      const reportedError = createError({
-        code: FRONTEND_CLIENT_ERROR.USER_MESSAGE,
-        source: 'client',
-        meta: {
-          message: t('input.sendFailed', { error: parseErrorMessage(err) }),
-        },
-        cause: err,
+      reportError(err, {
+        message: (error) => t('input.sendFailed', { error }),
       });
-      reportError(reportedError);
     }
   }
 

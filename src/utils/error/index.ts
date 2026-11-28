@@ -4,9 +4,9 @@ export {
   type FrontendClientErrorCode,
   type FrontendNetworkErrorCode,
 } from './codes';
-export { createError } from './createError';
+export { createError, normalizeError } from './createError';
 export { parseErrorMessage } from './parseErrorMessage';
-export { reportError, type ReportToast } from './reportError';
+export { reportError, type ReportErrorOptions, showSessionExpiredToast } from './reportError';
 export {
   isWisePenError,
   WisePenError,

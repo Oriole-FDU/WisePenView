@@ -33,8 +33,8 @@
   operation、资源、用户和会话聚合。
 - 主动取消和 `CanceledError` 不记录。
 - `WisePenError` 记录 `source`、`code` 和脱敏诊断，不复制 `meta` 或服务端正文。
-- `createError` 只创建或规范化错误，不产生遥测；`reportError` 是业务消费入口，以
-  `error-consumed` detector 上报并按需展示 toast。
+- `createError` 和 `normalizeError` 不产生遥测。`reportError` 以 `error-consumed` detector
+  捕获原始异常，使用调用方提供的 `operation` 标记操作。`message` 和 `toast` 选项只影响用户提示。
 - `useApi` 的普通、分页和无限滚动变体在错误被消费时统一调用 `reportError`。请求层已记录的
   最终请求失败不会重复产生 `frontend.error`。
 
@@ -77,7 +77,8 @@
 
 View / Controller / `useApi` 在发起用户可见操作的 catch 终点调用 `reportError`。需要用户提示时
 使用默认级别或指定的 `warning` / `info` 级别；已经在界面内消费、无需再次提示的故障使用
-`silence`。同一 `WisePenError` 对象重复上报只形成一次 occurrence。
+`silence`。同一异常对象重复上报只形成一次 occurrence。HTTP 401 已由会话协调器处理时，
+App 负责显示登录过期提示，请求层保留原失败记录。
 
 Service、Mapper、API 和共享工具只通过 `createError` 创建并抛出错误，不调用 `captureException`、
 `reportError` 或 toast。根 Boundary、Router error 和 `window.error` /

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import FavoriteCollectionPicker from '@/components/business/Resource/FavoriteCollectionPicker';
 import { useResourceFavoriteService } from '@/domains';
 import { useApi } from '@/hooks/useApi';
-import { createError, reportError } from '@/utils/error';
+import { reportError } from '@/utils/error';
 
 import ResourceFavoriteButton from './ResourceFavoriteButton';
 
@@ -31,8 +31,7 @@ function ResourceFavoriteAction({
 
   const notifySuccess = () => {
     void Promise.resolve(onSuccess?.()).catch((error) => {
-      const reportedError = createError(error);
-      reportError(reportedError);
+      reportError(error);
     });
   };
 

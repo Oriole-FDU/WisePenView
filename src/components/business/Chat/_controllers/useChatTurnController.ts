@@ -10,7 +10,7 @@ import { useChatTurn } from '@/domains/ChatTurn';
 import { readFrontendStates } from '@/frontendState';
 import { useChatSessionRoute } from '@/hooks/useChatSessionRoute';
 import { useAppAuth } from '@/layouts/App/_context';
-import { createError, FRONTEND_CLIENT_ERROR, parseErrorMessage, reportError } from '@/utils/error';
+import { reportError } from '@/utils/error';
 
 import type { ChatProps } from '../index.type';
 import type { SendOptions } from '../send.type';
@@ -62,9 +62,8 @@ export function useChatTurnController({
       streamChatCompletion: chatTurnService.streamChatCompletion,
       recoverChatStream: chatTurnService.recoverChatStream,
       reconnectChatStream: chatTurnService.reconnectChatStream,
-      onError: (error) => {
-        const reportedError = createError(error);
-        reportError(reportedError);
+      onError: (error, operation) => {
+        reportError(error, { operation });
       },
     });
 
@@ -115,8 +114,7 @@ export function useChatTurnController({
     try {
       targetSessionId = await ensureSession(agentParams);
     } catch (error) {
-      const reportedError = createError(error);
-      reportError(reportedError);
+      reportError(error, { operation: 'chat.send' });
       return false;
     }
     if (!targetSessionId) return false;
@@ -156,8 +154,7 @@ export function useChatTurnController({
       toolSelectionOverrides: opts?.toolSelectionOverrides,
       onDemandSkillIds,
     }).catch((error) => {
-      const reportedError = createError(error);
-      reportError(reportedError);
+      reportError(error, { operation: 'chat.send' });
     });
 
     frontendState.finishSend();
@@ -176,15 +173,9 @@ export function useChatTurnController({
     try {
       await chatTurnService.cancelTurn(targetSessionId);
     } catch (error) {
-      const reportedError = createError({
-        code: FRONTEND_CLIENT_ERROR.USER_MESSAGE,
-        source: 'client',
-        meta: {
-          message: t('input.cancelFailed', { error: parseErrorMessage(error) }),
-        },
-        cause: error,
+      reportError(error, {
+        message: (message) => t('input.cancelFailed', { error: message }),
       });
-      reportError(reportedError);
     } finally {
       setCancellingSessionId((sessionId) => (sessionId === targetSessionId ? null : sessionId));
     }

@@ -333,8 +333,7 @@ export function useSkillFileActionsController({
         onLocalFilesAdded(nextTree, nextFiles, (mainFile ?? nextFiles[0])?.id);
         toast.success(t('toast.zipImported'));
       } catch (error) {
-        const reportedError = createError(error);
-        reportError(reportedError);
+        reportError(error);
       }
       return;
     }
@@ -357,8 +356,7 @@ export function useSkillFileActionsController({
       );
       onLocalFilesAdded(nextTree, nextFiles, nextFiles.at(-1)?.id);
     } catch (error) {
-      const reportedError = createError(error);
-      reportError(reportedError);
+      reportError(error);
     }
   };
 

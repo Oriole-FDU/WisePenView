@@ -32,6 +32,13 @@ const contextManager = {
 };
 
 const stubs = {
+  '@heroui/react': `
+    export const toasts = [];
+    export const toast = {
+      danger: message => toasts.push(['danger', message]),
+      warning: message => toasts.push(['warning', message]),
+    };
+  `,
   '@/apis/_internal/apiServerAddr': `
     export const awaitAddrReady = async () => {};
     export const getApiBaseUrl = () => 'https://api.example.test';
@@ -45,7 +52,7 @@ const stubs = {
 const aliasPlugin = {
   name: 'wise-pen-request-test-aliases',
   setup(buildContext) {
-    buildContext.onResolve({ filter: /^@\// }, (args) => {
+    buildContext.onResolve({ filter: /^(?:@\/|@heroui\/react$)/ }, (args) => {
       if (stubs[args.path]) return { path: args.path, namespace: 'stub' };
       const base = path.join(root, 'src', args.path.slice(2));
       const candidates = [
@@ -76,7 +83,8 @@ const loadRequestModules = async (context) => {
       export { apiGet, apiGetText } from '@/apis/request';
       export { defineApiContract } from '@/apis/contract';
       export { executeApiContract } from '@/apis/executeApiContract';
-      export { captureException } from '@/observability';
+      export { reportError, showSessionExpiredToast } from '@/utils/error/reportError';
+      export { toasts } from '@heroui/react';
       export { z } from 'zod';
       export { default as httpClient } from '@/apis/_internal/httpClient';
       export { AxiosError } from 'axios';
@@ -97,7 +105,11 @@ const loadRequestModules = async (context) => {
     external: ['axios', '@opentelemetry/api'],
     plugins: [aliasPlugin],
     define: {
-      'import.meta.env': JSON.stringify({ MODE: 'test' }),
+      'import.meta.env': JSON.stringify({
+        MODE: 'test',
+        VITE_API_BASE_URL: 'https://api.example.test',
+        VITE_ONLYOFFICE_DOCUMENT_SERVER_PUBLIC_URL: 'https://office.example.test',
+      }),
       __APP_BUILD_INFO__: JSON.stringify({
         version: '1.0.0',
         commit: 'a'.repeat(40),
@@ -224,7 +236,12 @@ test('逻辑请求覆盖全部重试，只生成一个最终 HTTP 失败事件',
       '/retry?token=secret',
       { adapter, retryDelayMs: 0 },
       telemetry.z.number().parse
-    )
+    ),
+    (error) => {
+      const id = telemetry.reportError(error, { toast: 'warning', message: '保存失败' });
+      assert.equal(id, logs[0].attributes['error.id']);
+      return true;
+    }
   );
   assert.equal(attempts, 3);
   assert.equal(logs.length, 1);
@@ -234,8 +251,77 @@ test('逻辑请求覆盖全部重试，只生成一个最终 HTTP 失败事件',
   assert.equal(logs[0].attributes['http.request.resend_count'], 2);
   assert.equal(logs[0].attributes['api.endpoint'], '/retry');
   assert.equal(logs[0].attributes['api.server_message'], 'private server text');
+  assert.deepEqual(telemetry.toasts, [['warning', '保存失败']]);
   assert.equal(spans.length, 1);
   assert.equal(spans[0].ended, true);
+});
+
+test('同一会话仅发出一次 401 会话事件，每个失败请求各记录一次', async (context) => {
+  const telemetry = await loadRequestModules(context);
+  const { logs } = createHarness(telemetry, context);
+  globalThis.window = new EventTarget();
+  const events = [];
+  const unsubscribe = telemetry.authSessionCoordinator.subscribe(({ type }) => {
+    events.push(type);
+    telemetry.showSessionExpiredToast();
+  });
+  context.after(() => {
+    unsubscribe();
+    delete globalThis.window;
+  });
+
+  const started = Promise.withResolvers();
+  const finish = Promise.withResolvers();
+  let requests = 0;
+  const adapter = async (config) => {
+    requests += 1;
+    if (requests === 2) started.resolve();
+    await finish.promise;
+    throw new telemetry.AxiosError(
+      'unauthorized',
+      'ERR_BAD_REQUEST',
+      config,
+      {},
+      response(config, {}, 401)
+    );
+  };
+  const failedRequests = ['/first', '/second'].map((endpoint) =>
+    assert.rejects(telemetry.apiGet(endpoint, { adapter }, telemetry.z.number().parse), (error) => {
+      const id = telemetry.reportError(error, { message: '操作失败' });
+      assert.equal(
+        id,
+        logs.find((log) => log.attributes['api.endpoint'] === endpoint)?.attributes['error.id']
+      );
+      return true;
+    })
+  );
+  await started.promise;
+  finish.resolve();
+  await Promise.all(failedRequests);
+
+  assert.deepEqual(events, ['unauthorized']);
+  assert.deepEqual(telemetry.toasts, [['danger', '登录已过期']]);
+  assert.deepEqual(
+    logs.map((log) => [log.attributes['event.name'], log.severityText]),
+    [
+      ['frontend.request_failure', 'INFO'],
+      ['frontend.request_failure', 'INFO'],
+    ]
+  );
+
+  await assert.rejects(
+    telemetry.apiGet(
+      '/probe',
+      { adapter, skipUnauthorizedHandling: true },
+      telemetry.z.number().parse
+    ),
+    (error) => {
+      telemetry.reportError(error, { toast: 'warning', message: '请登录' });
+      return true;
+    }
+  );
+  assert.deepEqual(events, ['unauthorized']);
+  assert.deepEqual(telemetry.toasts.at(-1), ['warning', '请登录']);
 });
 
 test('最终失败按 HTTP、网络、超时、业务、契约和取消分类', async (context) => {
@@ -426,7 +512,7 @@ test('各 HTTP 方法及 transport 的 Contract 校验只产生一个最终请�
       } else {
         await assert.rejects(pending, (error) => {
           // 请求已观测的异常在业务 catch 中再次捕获时不得重复上报。
-          telemetry.captureException(error);
+          telemetry.reportError(error, { toast: 'silence' });
           return true;
         });
         assert.equal(parses, 0);

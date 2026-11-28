@@ -5,7 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { useSpeechService } from '@/domains';
 import { resolveXfyunSpeechLanguage, XfyunSpeechRecognizer } from '@/domains/Speech';
 import { useApi } from '@/hooks/useApi';
-import { createError, FRONTEND_CLIENT_ERROR, isWisePenError, reportError } from '@/utils/error';
+import {
+  createError,
+  FRONTEND_CLIENT_ERROR,
+  normalizeError,
+  reportError,
+  type WisePenError,
+} from '@/utils/error';
 
 import { useChatInputStoreApi } from '../_context';
 import type { VoiceInputProps, VoiceInputState } from './index.type';
@@ -27,7 +33,7 @@ function stopStream(stream: MediaStream | null): void {
   for (const track of stream?.getTracks() ?? []) track.stop();
 }
 
-function mapMicrophoneError(error: unknown): Error {
+function mapMicrophoneError(error: unknown): WisePenError {
   if (error instanceof DOMException) {
     if (error.name === 'NotAllowedError') {
       return createError({
@@ -51,13 +57,10 @@ function mapMicrophoneError(error: unknown): Error {
       });
     }
   }
-  return isWisePenError(error)
-    ? error
-    : createError({
-        code: FRONTEND_CLIENT_ERROR.VOICE_INPUT_START_FAILED,
-        source: 'client',
-        cause: error,
-      });
+  return normalizeError(error, {
+    code: FRONTEND_CLIENT_ERROR.VOICE_INPUT_START_FAILED,
+    source: 'client',
+  });
 }
 
 export function useVoiceInput({ disabled }: UseVoiceInputOptions): VoiceInputProps {
@@ -145,8 +148,7 @@ export function useVoiceInput({ disabled }: UseVoiceInputOptions): VoiceInputPro
           streamRef.current = null;
           originalValueRef.current = '';
           setState('idle');
-          const reportedError = createError(error);
-          reportError(reportedError);
+          reportError(error);
         },
       });
       recognizerRef.current = recognizer;
@@ -161,8 +163,7 @@ export function useVoiceInput({ disabled }: UseVoiceInputOptions): VoiceInputPro
       store.getState().setValue(originalValueRef.current);
       originalValueRef.current = '';
       setState('idle');
-      const reportedError = createError(mapMicrophoneError(error));
-      reportError(reportedError);
+      reportError(mapMicrophoneError(error));
     }
   }
 

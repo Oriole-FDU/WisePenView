@@ -17,7 +17,7 @@ import {
 import type { ResourceItem } from '@/domains/Resource';
 import type { CommentSortBy, ResourceComment } from '@/domains/ResourceComment';
 import { useApi } from '@/hooks/useApi';
-import { createError, parseErrorMessage, reportError } from '@/utils/error';
+import { parseErrorMessage, reportError } from '@/utils/error';
 
 import CommentComposer from './CommentComposer';
 import ResourceCommentThread from './ResourceCommentThread';
@@ -87,8 +87,7 @@ function ResourceInteractionPanel({
   const notifyResourceChanged = () => {
     void Promise.resolve(onResourceChanged?.())
       .catch((error) => {
-        const reportedError = createError(error);
-        reportError(reportedError);
+        reportError(error);
       })
       .finally(refreshInteraction);
   };
@@ -197,8 +196,7 @@ function ResourceInteractionPanel({
       }
       return liked;
     } catch (error) {
-      const reportedError = createError(error);
-      reportError(reportedError);
+      reportError(error);
       return wasLiked;
     } finally {
       setPendingLikeIds((current) => {

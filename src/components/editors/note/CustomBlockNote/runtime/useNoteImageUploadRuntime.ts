@@ -69,8 +69,7 @@ export function useNoteImageUploadRuntime({
     tasksRef.current.delete(blockId);
     syncPendingCount();
     if (task.failed && task.error) {
-      const reportedError = createError(task.error);
-      reportError(reportedError);
+      reportError(task.error);
     }
     return task.failed;
   });

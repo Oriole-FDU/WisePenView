@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useAgentService } from '@/domains';
 import type { AgentAsset } from '@/domains/Agent';
 import { useApi } from '@/hooks/useApi';
-import { createError, reportError } from '@/utils/error';
+import { reportError } from '@/utils/error';
 
 interface UseAgentAssetsControllerOptions {
   assets: AgentAsset[];
@@ -29,8 +29,7 @@ export function useAgentAssetsController({
       const latest = await agentService.getAgentDetail(resourceId, draftVersion);
       setAssetOverride(latest.assets);
     } catch (error) {
-      const reportedError = createError(error);
-      reportError(reportedError);
+      reportError(error);
     }
   };
 

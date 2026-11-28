@@ -145,17 +145,15 @@ export function useSkillSaveController({
       for (const snapshot of snapshots) {
         const result = resultByKey.get(snapshot.editorKey);
         if (result && !result.error) continue;
-        const error = createError(
+        reportError(
           result?.error ??
             createError({
               code: FRONTEND_CLIENT_ERROR.INTERNAL_STATE,
               source: 'client',
-              meta: {
-                reason: 'Skill 保存结果缺失',
-              },
-            })
+              message: 'Skill 保存结果缺失',
+            }),
+          { toast: 'silence', operation: 'skill.save' }
         );
-        reportError(error, 'silence');
       }
       setExecutionItems((current) =>
         current.flatMap((item) => {
@@ -193,6 +191,7 @@ export function useSkillSaveController({
     },
     {
       manual: true,
+      errorReport: { operation: 'skill.save' },
       onSuccess: (result) => {
         if (result?.options?.showToast !== false) toast.success(t('toast.saveSuccess'));
         if (result?.options?.refresh) refreshSkill();

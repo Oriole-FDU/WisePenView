@@ -78,8 +78,7 @@ function AccountHeader({ user, onUserInfoReload }: AccountHeaderProps) {
       assertImageProxyUploadLimit(file);
       setAvatarFile(file);
     } catch (err) {
-      const reportedError = createError(err);
-      reportError(reportedError);
+      reportError(err);
       setAvatarFile(null);
     }
   };

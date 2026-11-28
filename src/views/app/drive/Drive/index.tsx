@@ -10,7 +10,7 @@ import { GUIDE_ACTION_ID, GUIDE_TOOL_ID, GUIDE_TOUR_ID } from '@/constants/tour'
 import { useDriveService } from '@/domains';
 import { buildDriveNodeScope } from '@/domains/Drive';
 import { useApi } from '@/hooks/useApi';
-import { createError, reportError } from '@/utils/error';
+import { reportError } from '@/utils/error';
 import {
   buildDrivePath,
   buildDriveSystemFolderPath,
@@ -179,8 +179,7 @@ function Drive({ viewMode = 'tableDrive' }: DriveProps) {
             loading={isTrashPending}
             onCurrentNodeChange={handleTrashNodeChange}
             onPathError={(error) => {
-              const reportedError = createError(error);
-              reportError(reportedError);
+              reportError(error);
               navigate(DRIVE_TRASH_PATH, { replace: true });
             }}
           />

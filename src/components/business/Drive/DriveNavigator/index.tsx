@@ -9,7 +9,7 @@ import { useDriveService, useGroupService } from '@/domains';
 import { buildDriveNodeScope, type DriveNode, type DriveNodeScope } from '@/domains/Drive';
 import type { IGroupService } from '@/domains/Group';
 import { useApi } from '@/hooks/useApi';
-import { createError, reportError } from '@/utils/error';
+import { reportError } from '@/utils/error';
 
 import {
   buildDriveTreeData,
@@ -388,8 +388,7 @@ function DriveNavigator({
       ]);
     } catch (err) {
       scopePageStateRef.current.loading = false;
-      const reportedError = createError(err);
-      reportError(reportedError);
+      reportError(err);
     }
   }
 

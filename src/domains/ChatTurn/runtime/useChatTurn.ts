@@ -1,11 +1,16 @@
 import { useChat } from '@ai-sdk/react';
 import { useLatest } from 'ahooks';
-import { DefaultChatTransport } from 'ai';
+import {
+  DefaultChatTransport,
+  JSONParseError,
+  TypeValidationError,
+  UIMessageStreamError,
+} from 'ai';
 import { useMemo, useRef } from 'react';
 
 import { buildApiUrl } from '@/apis/buildApiUrl';
 import type { ChatMessageMetadata, WisePenUIMessage } from '@/domains/ChatSession';
-import { createError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
+import { createError, FRONTEND_CLIENT_ERROR, FRONTEND_NETWORK_ERROR } from '@/utils/error';
 
 import type { ChatRecoverApiRequest } from '../apis/ChatStreamApi.schema';
 import {
@@ -126,7 +131,14 @@ export const useChatTurn = ({
   const chat = useChat<WisePenUIMessage>({
     experimental_throttle: CHAT_STREAM_THROTTLE_MS,
     onError: (error) => {
-      onError?.(error);
+      // SDK 的校验错误可能包含原始事件。
+      const streamError =
+        JSONParseError.isInstance(error) ||
+        TypeValidationError.isInstance(error) ||
+        UIMessageStreamError.isInstance(error)
+          ? createError({ code: FRONTEND_NETWORK_ERROR.INVALID_RESPONSE, source: 'http' })
+          : error;
+      onError?.(streamError, 'chat.stream');
     },
     transport: chatTransport,
   });
@@ -191,9 +203,7 @@ export const useChatTurn = ({
         ) {
           return;
         }
-        if (error instanceof Error) {
-          latestOnError.current?.(error);
-        }
+        latestOnError.current?.(error, 'chat.resume');
       }
     })();
 

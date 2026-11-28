@@ -17,8 +17,7 @@ export class WisePenError extends Error {
   readonly meta?: Record<string, unknown>;
 
   constructor(options: WisePenErrorOptions) {
-    const displayMessage = options.message ?? options.serverMsg ?? `Error ${options.code}`;
-    super(displayMessage, { cause: options.cause });
+    super(options.message ?? `Error ${options.code}`, { cause: options.cause });
     this.name = 'WisePenError';
     this.code = options.code;
     this.source = options.source;

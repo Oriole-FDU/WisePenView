@@ -21,7 +21,7 @@ import type { ResourceItem } from '@/domains/Resource';
 import { RESOURCE_KIND } from '@/domains/Resource/model/resourceTarget';
 import { useApi } from '@/hooks/useApi';
 import { useResourceDisplayName } from '@/hooks/useResourceDisplayName';
-import { createError, parseErrorMessage, reportError } from '@/utils/error';
+import { parseErrorMessage } from '@/utils/error';
 import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 
 import { EditorSurfaceProvider, useEditorSurface } from '../_context';
@@ -266,12 +266,7 @@ function DrawioViewConnected({ resourceId, data, onRefreshDrawioInfo }: DrawioVi
           size="sm"
           variant="primary"
           isDisabled={!editorLoaded || saveState === 'saved' || saveState === 'saving'}
-          onPress={() =>
-            void requestSave().catch((error) => {
-              const reportedError = createError(error);
-              reportError(reportedError);
-            })
-          }
+          onPress={() => void requestSave().catch(() => undefined)}
           aria-label={t('actions.save', { ns: 'common' })}
         >
           <Save size={16} />

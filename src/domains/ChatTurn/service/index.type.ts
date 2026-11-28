@@ -49,7 +49,7 @@ export interface UseChatTurnOptions {
   ) => Promise<Response>;
   recoverChatStream: (request: ChatRecoverApiRequest, signal?: AbortSignal) => Promise<Response>;
   reconnectChatStream: (sessionId: string, signal?: AbortSignal) => Promise<Response>;
-  onError?: (error: Error) => void;
+  onError?: (error: unknown, operation: 'chat.stream' | 'chat.resume') => void;
 }
 
 export interface IChatTurnService {

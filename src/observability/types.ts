@@ -21,6 +21,7 @@ export type ExceptionOperation =
   | 'chat.recover'
   | 'chat.resume'
   | 'office.sdk'
+  | 'pdf.sdk'
   | 'drawio.save'
   | 'skill.save';
 
