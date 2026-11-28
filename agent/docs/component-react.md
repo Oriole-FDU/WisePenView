@@ -16,26 +16,17 @@
 - 只在最顶层调用 Hooks，不在循环、条件判断或嵌套函数中调用。
 - 只在 React 函数组件或自定义 Hooks 中调用 Hooks。
 - 自定义 Hook 必须以 `use` 开头，并采用小驼峰，例如 `useFetchData`。
-- 依赖数组必须精确。若确实不能包含某依赖，必须用中文注释解释原因。
+- 依赖数组必须完整；调整数据流解决依赖问题，中文说明不能替代依赖检查。
 - 不要用 `useEffect` 计算派生状态，能在渲染时计算就直接计算。
 
 ## 三、副作用治理
 
-项目禁止直接使用 `useEffect` 组织业务逻辑。`wisepen/no-use-effect` 会把所有 `useEffect` 和 `React.useEffect` 调用标记为 warning，注释、标记或说明不能豁免。
+原则、契约、生产范例和存量 TODO 统一见 [组件 Hook 与 Effect 契约](component-hooks.md)。
 
-优先方案：
-
-- 用户操作触发的逻辑，写在事件处理函数中。
-- 接口请求副作用使用 `@/hooks/useApi`、`useApiPagination` 或 `useApiInfiniteScroll`，默认错误提示在 wrapper 内统一处理；非接口型异步任务可继续使用 `ahooks` 的原生 hook。
-- 生命周期语义使用 `useMount`、`useUnmount` 或已有领域 Hook。
-- 订阅、长连接、协同会话等复杂逻辑优先封装为领域 Hook。
-
-处理要求：
-
-- 新代码不得新增 `useEffect`，也不得使用 wrapper、alias 或 `React.useEffect` 绕过检查。
-- 已有调用先作为 warning 暴露，按事件驱动、渲染期派生、`useApi`、生命周期 Hook 或领域 Hook 逐步迁移。
-- 不把用途说明写到“不可替代原因”里来换取例外；该字段不再具有审批或豁免作用。
-- 禁止使用 `useUpdateEffect` 规避首次执行；它仍是 effect，不能解决错误的数据流设计。
+- 事件沿事件链执行，派生值在渲染时计算，接口请求消费 `@/hooks/useApi` 等现有协议。
+- 真实外部同步由具名能力 Hook 管理；其内部可以使用原生 Effect，并负责完整依赖、资源释放和过期结果隔离。
+- `useMount`、`useUnmount` 等通用生命周期包装不作为替代规范；禁止使用 `useUpdateEffect` 规避首次执行。
+- `wisepen/effect-boundary` 同时定位 React 原语与 ahooks 包装，统一进入 warning 审查；注释、改名或移动文件不构成正确性证明。
 
 ## 四、useMemo 与 useCallback
 
@@ -142,8 +133,8 @@ store/version -> 子组件声明式输入 -> 子组件请求
 ## 十、检查清单
 
 - [ ] Hooks 调用位置合法。
-- [ ] 没有可由事件、派生状态、`useApi`、生命周期 Hook 或领域 Hook 替代的 `useEffect`。
-- [ ] 新增代码没有 `useEffect`，存量调用已记录为 warning 并进入迁移。
+- [ ] 事件、派生、查询与外部同步按触发原因归位，没有通过生命周期包装隐藏业务流程。
+- [ ] 保留的 Effect 属于明确同步能力，依赖、资源释放和过期结果隔离完整。
 - [ ] 没有 `useUpdateEffect`。
 - [ ] `useMemo` / `useCallback` 已进入 warning 审查；保留项能说明具体的计算、effect、Context、ref 或第三方引用契约。
 - [ ] `useMemoizedFn` 仅用于同时需要永久稳定引用和最新闭包的契约，存量调用进入 warning 审查。

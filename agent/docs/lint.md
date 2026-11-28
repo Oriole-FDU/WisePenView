@@ -16,9 +16,12 @@
 pnpm lint                    # 全项目检查，遵守配置中的 error / warn 级别
 pnpm lint:contracts          # 一次扫描，检查所有已登记契约
 pnpm lint:error              # 等价于 node scripts/check-contract-lint.mjs error
+pnpm lint:hooks              # Effect 原语及生命周期包装的统一审查入口
 ```
 
 专项检查可以同时接受多个专题名；未知专题直接失败。只有已经登记的专题才可以被检查，尚未接入的查询规则不能被报告为检查通过。
+
+`hooks` 专题使用 `lint/hooks.js` 的 `effect-boundary` 定位原生 Effect 与通用生命周期包装，原则、允许范围和分析限制见 `component-hooks.md`。真实外部同步也会产生 warning；专项命中返回 1 不等于所有命中都需要删除。Hook 调用合法性与依赖完整性仍由完整 `pnpm lint` 的 React Hooks 规则检查。
 
 ## 诊断与失败契约
 

@@ -26,6 +26,7 @@
 - `architecture-guidelines.md`：ESLint 文件长度告警、拆分决策、目录归属与高内聚低耦合。
 - `component-boundary.md`：组件放置、复用范围和 base/business 边界。
 - `component-react.md`：React、Hooks、JSX、TypeScript 和副作用治理。
+- `component-hooks.md`：组件 Hook 的责任与接口，事件、派生、查询、外部同步的归属，以及 Effect 契约、范例与存量 TODO。
 - `context.md`：Context 的组成、归属、Provider 和消费规范。
 - `component-controller.md`：复杂组件和 Controller 拆分。
 - `component-style.md`：SCSS、CSS Modules、HeroUI 和样式规则。
