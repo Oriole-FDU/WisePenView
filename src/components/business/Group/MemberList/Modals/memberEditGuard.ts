@@ -20,7 +20,7 @@ interface UseMemberEditGuardOptions {
  * 成员编辑类 Modal 的通用校验逻辑
  * @returns memberContainsOwner, canEdit, confirmDisabled
  */
-export function useMemberEditGuard(
+export function getMemberEditGuard(
   members: { role?: EnumKey<typeof ROLE> }[],
   editableRoles: readonly (EditableRole | EditableRoleForQuota)[],
   options: UseMemberEditGuardOptions = {}

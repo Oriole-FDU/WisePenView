@@ -13,8 +13,8 @@ import { useApi } from '@/hooks/useApi';
 import type { EnumKey, EnumValue } from '@/utils/type/enum';
 
 import type { EditPermissionModalProps } from './index.type';
+import { getMemberEditGuard } from './memberEditGuard';
 import styles from './style.module.scss';
-import { useMemberEditGuard } from './useMemberEditGuard';
 
 function EditPermissionModal({
   isOpen,
@@ -45,7 +45,7 @@ function EditPermissionModal({
     }
   );
 
-  const { memberContainsOwner, canEdit, confirmDisabled } = useMemberEditGuard(
+  const { memberContainsOwner, canEdit, confirmDisabled } = getMemberEditGuard(
     members,
     groupDisplayConfig.editableRoles,
     { checkOwner: true }

@@ -7,7 +7,7 @@ import { useGroupService } from '@/domains';
 import { useApi } from '@/hooks/useApi';
 
 import type { DeleteMemberModalProps } from './index.type';
-import { useMemberEditGuard } from './useMemberEditGuard';
+import { getMemberEditGuard } from './memberEditGuard';
 
 function DeleteMemberModal({
   isOpen,
@@ -36,7 +36,7 @@ function DeleteMemberModal({
     }
   );
 
-  const { memberContainsOwner, canEdit, confirmDisabled } = useMemberEditGuard(
+  const { memberContainsOwner, canEdit, confirmDisabled } = getMemberEditGuard(
     members,
     groupDisplayConfig.editableRoles,
     { checkOwner: true }
