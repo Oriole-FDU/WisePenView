@@ -146,15 +146,24 @@ export const componentTodos = {
       '同入口包含 PopoverContent、PopoverDialog 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
     diagnostics: ['multiple:PopoverContent', 'multiple:PopoverDialog'],
   },
+  'src/components/base/SystemResizable/index.tsx': {
+    reason:
+      '既有面板组、面板和分隔柄共享公开入口及样式；迁移时按各成员职责拆分，统一调用方与 Storybook。',
+    diagnostics: [
+      'name:SystemResizable -> SystemResizableHandle',
+      'multiple:SystemResizablePanelGroup',
+      'multiple:SystemResizablePanel',
+    ],
+  },
   'src/components/base/Table/FolderTable/index.tsx': {
     reason:
       '同入口包含 FolderTableBodyRowBase 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
-    diagnostics: ['publicType:FolderTableBodyRowProps', 'multiple:FolderTableBodyRowBase'],
+    diagnostics: ['multiple:FolderTableBodyRowBase'],
   },
   'src/components/base/Table/shared/TableSortHeader/index.tsx': {
-    reason:
-      '根部仍混合公共模块、UI 或辅助实现；确认每个所列成员的归属后迁入 _parts/_hooks/_common，更新全部引用并移除旧路径。',
+    reason: '表头标签组件与渲染辅助函数共用目录；迁移时统一组件名与入口，更新两种表格的调用。',
     diagnostics: [
+      'name:TableSortHeader -> TableSortColumnLabel',
       'member:src/components/base/Table/shared/TableSortHeader/renderSortableColumnLabel.tsx',
     ],
   },
@@ -382,7 +391,6 @@ export const componentTodos = {
     reason:
       '同入口包含 DriveDroppableBreadcrumb、ExternalFileDroppableBreadcrumb、DriveDragOverlay 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'publicType:DriveDndRowElementProps',
       'publicType:DriveDndRowProps',
       'name:DriveDnd -> DriveDndRow',
       'publicType:DriveDroppableBreadcrumbProps',
@@ -605,7 +613,6 @@ export const componentTodos = {
       reason:
         'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 HighlightIconPicker、HighlightBlockView、HighlightBlockToExternalHTML 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
       diagnostics: [
-        'publicType:HighlightBlockRenderProps',
         'multiple:HighlightIconPicker',
         'multiple:HighlightBlockView',
         'multiple:HighlightBlockToExternalHTML',
@@ -644,12 +651,9 @@ export const componentTodos = {
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 MathFormulaPreview、MathBlockView、MathBlockToExternalHTML 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 清单所列样式被不同组件借用；确认公共样式 owner 后上提共享部分，保持选择器与 Portal/编辑器作用域。',
     diagnostics: [
       'privateStyle:src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/InlineMath/style.module.scss',
-      'publicType:MathBlockProps',
-      'publicType:MathBlockRenderProps',
       'multiple:MathFormulaPreview',
       'inlineType:MathFormulaPreview',
       'multiple:MathBlockView',
-      'publicType:MathBlockExternalProps',
       'multiple:MathBlockToExternalHTML',
     ],
   },
@@ -671,11 +675,7 @@ export const componentTodos = {
   'src/components/editors/note/CustomBlockNote/plugins/MermaidPlugin/MermaidBlock/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 MermaidBlockView、MermaidBlockToExternalHTML 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
-    diagnostics: [
-      'publicType:MermaidBlockRenderProps',
-      'multiple:MermaidBlockView',
-      'multiple:MermaidBlockToExternalHTML',
-    ],
+    diagnostics: ['multiple:MermaidBlockView', 'multiple:MermaidBlockToExternalHTML'],
   },
   'src/components/editors/note/CustomBlockNote/plugins/MermaidPlugin/aiDiff.ts': {
     reason:
@@ -841,11 +841,8 @@ export const componentTodos = {
       'member:src/components/editors/note/CustomBlockNote/ui/toolbar/useFloatingToolbarState.ts',
       'member:src/components/editors/note/CustomBlockNote/ui/toolbar/utils.ts',
       'multiple:ToolbarSeparator',
-      'publicType:CustomFormattingToolbarProps',
       'multiple:CustomFormattingToolbar',
-      'publicType:TextSelectionFormattingToolbarProps',
       'multiple:TextSelectionFormattingToolbar',
-      'publicType:TableRailFormattingToolbarProps',
       'multiple:TableRailFormattingToolbar',
       'name:toolbar -> NoteToolbar',
     ],
@@ -972,6 +969,14 @@ export const componentTodos = {
       'entry:src/views/app/chat/index.tsx',
       'privateImport:src/layouts/MainShell/_common/context',
       'name:chat -> ChatPage',
+    ],
+  },
+  'src/views/app/course/CourseEditorPage/_parts/CourseEditorDateFields/index.tsx': {
+    reason: '既有单日、日期范围和时间组件共用入口及日期解析；迁移时按字段拆分并保留共享样式。',
+    diagnostics: [
+      'name:CourseEditorDateFields -> CourseDateField',
+      'multiple:CourseDateRangeField',
+      'multiple:CourseTimeField',
     ],
   },
   'src/views/app/course/CourseMembersPage/index.tsx': {
