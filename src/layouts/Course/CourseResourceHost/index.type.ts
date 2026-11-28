@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { ResourceTarget } from '@/domains/Resource/model/resourceTarget';
+import type { ResourceTarget } from '@/domains/Resource';
 
 export interface CourseResourceHostProps {
   courseId: string;

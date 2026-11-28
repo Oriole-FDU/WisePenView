@@ -7,11 +7,11 @@ import { AppPressable } from '@/components/base/Button';
 
 import { welcomeModeFromBlockCount } from '../_store/welcomeScreenState';
 import type {
-  FeatureIconOrbProps,
-  PillScrollStripProps,
-  QuestionPillButtonProps,
-  WelcomePromptCardsSectionProps,
-  WelcomeQuestionsSectionProps,
+  WelcomeIconTone,
+  WelcomePromptCardItem,
+  WelcomePromptCardsBlock,
+  WelcomeQuestionItem,
+  WelcomeQuestionsBlock,
   WelcomeQuestionsVariant,
   WelcomeStarterBlock,
   WelcomeStarterProps,
@@ -26,6 +26,12 @@ function normalizeQuestionVariant(
   if (variant === 'wrap' || variant === 'pillWrap') return 'pillWrap';
   return 'list';
 }
+
+type QuestionPillButtonProps = {
+  item: WelcomeQuestionItem;
+  variant: 'list' | 'bubbles' | 'pillWrap' | 'pillScroll';
+  onPick: () => void;
+};
 
 function QuestionPillButton({ item, variant, onPick }: QuestionPillButtonProps) {
   const ItemIcon = item.icon;
@@ -53,6 +59,11 @@ function QuestionPillButton({ item, variant, onPick }: QuestionPillButtonProps) 
     </AppPressable>
   );
 }
+
+type PillScrollStripProps = {
+  items: WelcomeQuestionsBlock['items'];
+  onPick: (item: WelcomeQuestionsBlock['items'][number]) => void;
+};
 
 function PillScrollStrip({ items, onPick }: PillScrollStripProps) {
   const scrollRef = useRef<HTMLUListElement>(null);
@@ -133,6 +144,11 @@ function PillScrollStrip({ items, onPick }: PillScrollStripProps) {
   );
 }
 
+type WelcomeQuestionsSectionProps = {
+  block: WelcomeQuestionsBlock;
+  onPick: WelcomeStarterProps['onPromptPick'];
+};
+
 function WelcomeQuestionsSection({ block, onPick }: WelcomeQuestionsSectionProps) {
   const titleId = useId();
   const variant = normalizeQuestionVariant(block.variant);
@@ -204,6 +220,11 @@ function WelcomeQuestionsSection({ block, onPick }: WelcomeQuestionsSectionProps
   );
 }
 
+type FeatureIconOrbProps = {
+  icon: NonNullable<WelcomePromptCardItem['icon']>;
+  tone: WelcomeIconTone | undefined;
+};
+
 function FeatureIconOrb({ icon: Icon, tone }: FeatureIconOrbProps) {
   return (
     <span className={styles.featureIconOrb} data-tone={tone ?? 'violet'} aria-hidden>
@@ -211,6 +232,11 @@ function FeatureIconOrb({ icon: Icon, tone }: FeatureIconOrbProps) {
     </span>
   );
 }
+
+type WelcomePromptCardsSectionProps = {
+  block: WelcomePromptCardsBlock;
+  onPick: WelcomeStarterProps['onPromptPick'];
+};
 
 function WelcomePromptCardsSection({ block, onPick }: WelcomePromptCardsSectionProps) {
   const titleId = useId();

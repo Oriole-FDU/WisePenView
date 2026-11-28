@@ -20,6 +20,8 @@ export {
   TAG_QUERY_LOGIC_MODE,
 } from './enum';
 export { ResourceServicesMap } from './mapper/ResourceServices.map';
+export type { ResourceTarget } from './model/resourceTarget';
+export { RESOURCE_KIND } from './model/resourceTarget';
 export type {
   GetGroupResourceRequest,
   GetUserResourcesRequest,

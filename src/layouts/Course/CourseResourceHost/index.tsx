@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { RESOURCE_KIND, type ResourceTarget } from '@/domains/Resource/model/resourceTarget';
+import { RESOURCE_KIND, type ResourceTarget } from '@/domains/Resource';
 import { useResourceEditor } from '@/layouts/Resource/_context/editor';
 import {
   type OpenResourceFn,
