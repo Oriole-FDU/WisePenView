@@ -72,12 +72,32 @@
 - Effect Event 只在所属 Effect 的流程和回调中调用，不传给组件或其他 Hook，不用来包装全部 Effect、事件处理器或响应式输入。其返回值不放进依赖数组。
 - 依赖检查不能被中文说明代替。复杂同步可以注释外部对象、同步输入和释放策略；注释不产生 lint 豁免。
 
-## 五、例子
+## 五、正例与反例
 
-### 事件链完整拥有后续步骤
+以下为聚焦边界的代码片段，省略不相关的 import、类型和 JSX；Hook 调用片段均位于组件或对应的自定义 Hook 中。每组按“反例 → 正例 → 判断依据”阅读。示意能力会明确说明，不代表仓库已经提供同名 API；生产参考只用于定位对应写法，不表示整份文件均已满足本规范。
+
+### 1. 事件后续步骤沿事件链执行
+
+反例：删除事件只写入标志，再由 Effect 猜测并执行后续流程。
 
 ```tsx
-// 删除成功、清理选中和刷新属于同一次用户操作。
+const [deleted, setDeleted] = useState(false);
+
+const handleDelete = async () => {
+  await actions.deleteSelected();
+  setDeleted(true);
+};
+
+useEffect(() => {
+  if (!deleted) return;
+  selection.clear();
+  navigation.refresh();
+}, [deleted, selection, navigation]);
+```
+
+正例：同一次操作的后续步骤由共同父层显式编排。
+
+```tsx
 const handleDelete = async () => {
   await actions.deleteSelected();
   selection.clear();
@@ -85,53 +105,258 @@ const handleDelete = async () => {
 };
 ```
 
-不要引入 `deleted` state，再在 Effect 中监听它来清理和刷新。实际失败处理由现有错误契约承担；上例的后续步骤只在删除成功后执行。
+判断依据：删除成功、清理选中和刷新属于同一次用户操作。反例拆散了触发链，第二次写入同一个 `true` 也不能表达又一次删除成功；正例在成功后直接继续。实际失败处理仍遵循现有错误契约，不把仅供显示的请求状态当成跨能力命令总线。
 
-生产参考：`src/components/business/Drive/TableDrive/index.tsx` 在组合根连接导航、交互和动作能力。参考其数据流，不照搬 controller 数量，也不把已有的所有 setter 输出视为规范范例。
+生产参考：`src/components/business/Drive/TableDrive/index.tsx` 在组合根连接导航、交互和动作能力。
 
-### 普通派生与真正的 Hook
+### 2. 派生值在渲染中计算
 
-`src/components/business/Group/MemberList/Modals/memberEditGuard.ts` 的 `getMemberEditGuard` 由成员、角色和选项直接计算编辑条件，无须使用 `use` 前缀。
-
-`src/hooks/usePickerSelection.ts` 则拥有选中 state，并在渲染中计算 `count`、`canConfirm`，没有再为它们创建 state 和同步 Effect。它的 `setValue` 服务直接的选择控件绑定；需要多项状态联动时应进一步收敛为意图方法。
-
-### 外部状态使用订阅快照
-
-`src/hooks/useDesktopWindowState.ts` 把事件订阅与快照读取交给 `useSyncExternalStore`：
+反例：选中数量和可确认状态分别存为 state，再通过 Effect 保持一致。
 
 ```tsx
+const [selectedIds, setSelectedIds] = useState<string[]>([]);
+const [count, setCount] = useState(0);
+const [canConfirm, setCanConfirm] = useState(false);
+
+useEffect(() => {
+  setCount(selectedIds.length);
+  setCanConfirm(selectedIds.length > 0);
+}, [selectedIds]);
+```
+
+正例：只保存选中值，数量和可确认状态直接派生。
+
+```tsx
+const [selectedIds, setSelectedIds] = useState<string[]>([]);
+const count = selectedIds.length;
+const canConfirm = count > 0;
+```
+
+判断依据：三个值只有一个数据来源，不需要额外的同步过程。这里的数量只是数组长度；DOM 测量结果、异步返回值和计时输出不满足这个前提，不能照此删除。
+
+生产参考：`src/hooks/usePickerSelection.ts` 拥有选中 state，并在渲染中计算 `count` 和 `canConfirm`。
+
+### 3. 普通计算不使用 Hook 命名
+
+反例：没有调用任何 Hook 的普通计算仍使用 `use` 前缀。
+
+```tsx
+function useCanConfirm(selectedIds: readonly string[]) {
+  return selectedIds.length > 0;
+}
+```
+
+正例：相同计算保留为普通函数，简单调用点也可直接计算。
+
+```tsx
+function getCanConfirm(selectedIds: readonly string[]) {
+  return selectedIds.length > 0;
+}
+```
+
+判断依据：是否为 Hook 取决于是否依赖 React Hook 或其他自定义 Hook，不取决于函数是否复杂、是否服务组件。调用 `useTranslation` 或 Context 的能力即使没有本地 state，也仍可是真正的 Hook；没有 Hook 的事件处理器工厂也不能因此被当作纯函数。
+
+生产参考：`src/components/business/Group/MemberList/Modals/memberEditGuard.ts` 的 `getMemberEditGuard` 根据成员、角色和选项计算编辑条件。
+
+### 4. 完整行为拥有状态，展示组件消费最小接口
+
+下面假设“进入编辑时清空选中”是编辑模式自身维护的不变量。
+
+反例：state 留在组件，Hook 只包装 setter；展示 Props 又绑定整个 controller。
+
+```tsx
+function useEditMode(setEditing: (value: boolean) => void) {
+  return { start: () => setEditing(true) };
+}
+
+// 组件内部：调用方仍要记得同时清理选中。
+const [editing, setEditing] = useState(false);
+const [selectedIds, setSelectedIds] = useState<string[]>([]);
+const editMode = useEditMode(setEditing);
+const handleStart = () => {
+  setSelectedIds([]);
+  editMode.start();
+};
+
+// 展示层：即使只用到两个字段，也依赖整个页面输出。
+interface SelectionToolbarProps {
+  controller: ReturnType<typeof useMemberPageController>;
+}
+```
+
+正例：一项能力拥有相关状态和状态转换，父组件仅传展示区域所需的数据与事件。
+
+```tsx
+function useMemberEditing() {
+  const [editing, setEditing] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const start = () => {
+    setSelectedIds([]);
+    setEditing(true);
+  };
+
+  return { editing, selectedIds, start, setSelectedIds };
+}
+
+interface SelectionToolbarProps {
+  editing: boolean;
+  selectedCount: number;
+  onStart: () => void;
+}
+
+// 共同父组件内部：将能力输出映射为展示 Props。
+const memberEditing = useMemberEditing();
+const toolbar = (
+  <SelectionToolbar
+    editing={memberEditing.editing}
+    selectedCount={memberEditing.selectedIds.length}
+    onStart={memberEditing.start}
+  />
+);
+```
+
+判断依据：进入编辑的约束有一个所有者，展示层也不会随页面 controller 的其他字段变化而扩大依赖。`setSelectedIds` 可以服务选择控件的直接绑定；如果它还需维护其他约束，则继续收窄为意图方法。如果选中能力需要独立变化，应保持两个能力，由共同父层编排，不能只为了合并文件强行归为一组。
+
+这是结构示意，`useMemberPageController`、`SelectionToolbar` 和 `useMemberEditing` 不是要求新增的仓库 API。
+
+### 5. 查询交给现有请求协议
+
+下面以分页查询小组成员为例，`groupId` 为已经解析完成的有效小组 id。
+
+反例：Effect 直接请求，并自行维护列表、loading 和错误分支。
+
+```tsx
+const [members, setMembers] = useState<GroupMember[]>([]);
+const [loading, setLoading] = useState(false);
+
+useEffect(() => {
+  setLoading(true);
+  groupService
+    .fetchGroupMembers(groupId, currentPage, pageSize)
+    .then((result) => setMembers(result.members))
+    .catch((error) => notifyError(error))
+    .finally(() => setLoading(false));
+}, [groupId, currentPage, pageSize, groupService]);
+```
+
+正例：同一个请求协议拥有参数变化、请求状态和错误消费。
+
+```tsx
+const groupService = useGroupService();
+const membersQuery = useApiPagination(
+  async ({ current, pageSize }) => {
+    const { members, total } = await groupService.fetchGroupMembers(groupId, current, pageSize);
+    return { list: members, total };
+  },
+  { defaultPageSize: 5, refreshDeps: [groupId] }
+);
+
+const members = membersQuery.data?.list ?? [];
+const loading = membersQuery.loading;
+// 页码及分页事件继续消费 membersQuery.pagination。
+```
+
+判断依据：反例复制了一套查询协议，旧请求也可能迟到后覆盖新页面。正例复用项目请求封装；此例不声明按组缓存，也不承诺切换时清空旧数据或传输层自动中止。就绪条件、缓存、保留旧结果和竞态策略仍按具体场景确认。删除等异步命令由事件触发，不因为使用了请求 Hook 就变成自动查询。
+
+生产参考：`src/components/business/Group/MemberList/index.tsx` 中的 `useApiPagination` 调用。
+
+### 6. 外部状态消费订阅快照
+
+反例：在组件里手写一份桌面全屏状态镜像。
+
+```tsx
+const [fullScreen, setFullScreen] = useState(false);
+
+useEffect(() => {
+  setFullScreen(window.desktop?.isFullScreen() ?? false);
+  return window.desktop?.onFullScreenChange(() => {
+    setFullScreen(window.desktop?.isFullScreen() ?? false);
+  });
+}, []);
+```
+
+正例：具名能力 Hook 通过订阅与快照协议读取外部状态。
+
+```tsx
+// 放在模块作用域，保持订阅函数稳定。
 const subscribe = (listener: () => void): (() => void) =>
   window.desktop?.onFullScreenChange(listener) ?? (() => undefined);
 
 const getSnapshot = (): boolean => window.desktop?.isFullScreen() ?? false;
 
-// 在 useDesktopWindowState 内调用，派生值继续在渲染时计算。
-const fullScreen = useSyncExternalStore(subscribe, getSnapshot, () => false);
+function useDesktopFullScreen() {
+  return useSyncExternalStore(subscribe, getSnapshot, () => false);
+}
 ```
 
-`subscribe` 返回本次订阅的取消函数，快照为可比较的稳定值。不要每次 `getSnapshot` 都无条件创建新对象；对象快照需在数据没有变化时保持身份。
+判断依据：反例虽然返回了取消订阅函数，仍在重新实现“读取快照与订阅保持一致”的协议，并先以 `false` 渲染。正例由统一订阅协议管理，`subscribe` 返回本次订阅的取消函数，快照是可比较的稳定布尔值。对象快照需要在数据未变化时保持身份，不能每次读取都无条件创建新对象。
 
-### 同步输入与完成通知分开
+生产参考：`src/hooks/useDesktopWindowState.ts`；示例中的 `useDesktopFullScreen` 只突出其中的订阅部分。
 
-生产参考：`src/hooks/useResizablePanelSize.ts`。
+### 7. 资源创建、输入变化与释放归同一能力
 
-- 面板、目标尺寸、启用状态和动画参数决定是否重新同步。
-- `onComplete` 只是完成时的通知；父组件重新创建回调不应中断动画，但完成时应调用最新回调。
-- Effect 负责尺寸同步及取消本轮动画帧；`useEffectEvent` 读取最新完成回调，替代“另一个 Effect 先把回调同步到 ref”的中间链。
+下面假设一个第三方连接 API：`createConnection(roomId)` 创建连接，实例提供 `connect()` / `disconnect()`。它是同步生命周期示意，不代表仓库存在这个 API。
+
+反例：用生命周期包装固定首次输入，cleanup 又读取可能已被替换的共享 ref。
+
+```tsx
+const connectionRef = useRef<Connection | null>(null);
+
+useMount(() => {
+  connectionRef.current = createConnection(roomId);
+  connectionRef.current.connect();
+});
+useUnmount(() => connectionRef.current?.disconnect());
+```
+
+正例：具名能力以连接身份为输入，每轮 Effect 捕获并释放本轮实例。
+
+```tsx
+function useRoomConnection(roomId: string) {
+  useEffect(() => {
+    const connection = createConnection(roomId);
+    connection.connect();
+    return () => connection.disconnect();
+  }, [roomId]);
+}
+```
+
+判断依据：`roomId` 变化后应关闭旧连接并创建新连接；卸载和重复 setup / cleanup 也必须成对。正例的 Effect 对应一个具体外部生命周期；只把反例搬到 `useRoomConnection` 中仍不满足契约。如果连接回调会写入 React 状态，还需隔离过期回调；本例不声称仅靠 disconnect 就证明所有异步竞态正确。
+
+### 8. 同步输入与完成通知分开
+
+下面把面板尺寸同步缩成“下一帧写入尺寸并通知完成”，省略生产代码的插值动画。`panel` 是已就绪的第三方实例，`size` 是目标尺寸，`onComplete` 只观察完成，不决定尺寸同步是否重建。
+
+反例：把普通通知回调也作为同步输入；父组件重新创建回调会取消并重排尺寸写入。
+
+```tsx
+useEffect(() => {
+  const frame = window.requestAnimationFrame(() => {
+    panel.resize(size);
+    onComplete?.();
+  });
+  return () => window.cancelAnimationFrame(frame);
+}, [panel, size, onComplete]);
+```
+
+正例：保留决定同步身份的输入，非响应式通知读取最新闭包。
 
 ```tsx
 const onCompleteEvent = useEffectEvent(() => onComplete?.());
 
-// 以下是尺寸同步 Effect 内完成分支的片段。
-const finish = () => {
-  frameRef.current = window.requestAnimationFrame(() => {
-    frameRef.current = null;
+useEffect(() => {
+  const frame = window.requestAnimationFrame(() => {
+    panel.resize(size);
     onCompleteEvent();
   });
-};
+  return () => window.cancelAnimationFrame(frame);
+}, [panel, size]);
 ```
 
-这里保留一个真实外部同步 Effect 是合理的。换成 `useMount` 会丢失尺寸变化后的同步，给它套一层任意回调包装也不会改善资源所有权。
+判断依据：这里回调变化不应重新触发尺寸同步，但完成时应使用最新回调。反例在“回调变化确实要求重新同步”的其他场景未必错误，先确认通知与同步输入的业务区别，再决定是否采用正例。`panel`、`size` 仍留在依赖中，cleanup 仍取消本轮帧；不能把整个同步过程包进 Effect Event 后删掉这些依赖，也不能为了消除 warning 改成 `useMount`。
+
+生产参考：`src/hooks/useResizablePanelSize.ts`。Effect Event 取代的是回调 → ref 的中间同步，不代表尺寸同步 Effect 本身可以删除。
 
 ## 六、Lint 契约与可证明范围
 
