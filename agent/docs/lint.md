@@ -23,6 +23,8 @@ pnpm lint:component          # 等价于 node scripts/check-contract-lint.mjs co
 
 ## 诊断与失败契约
 
+组件规则会读取入口的同级文件和目录。`pnpm lint` 每次完整检查，确保只增删同级文件也能得到最新诊断。预推送和 CI 都通过 `pnpm lint` 执行组件检查。
+
 专项检查从仓库根目录加载与 `pnpm lint` 相同的 `eslint.config.js`，扫描整个 `src` 下的 TypeScript、TSX 与 JavaScript，不创建第二份 ESLint 配置。
 
 - 专题规则名称从导出的规则对象生成，不在脚本内手抄规则清单。

@@ -90,16 +90,6 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: pnpm check:modern-web-diff
 
-      # 恢复 ESLint 文件级缓存；缓存键只跟随依赖与配置，源码变化由内容哈希失效。
-      - name: Restore ESLint cache
-        if: steps.release_pr.outputs.is_release_pr != 'true'
-        uses: actions/cache@v4
-        with:
-          path: .eslintcache
-          key: eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', '.nvmrc') }}-${{ github.sha }}
-          restore-keys: |
-            eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', '.nvmrc') }}-
-
       - name: Check whitespace errors
         if: steps.release_pr.outputs.is_release_pr != 'true'
         env:
