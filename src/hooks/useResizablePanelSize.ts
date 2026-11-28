@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { PanelImperativeHandle } from 'react-resizable-panels';
 
 import { PANEL_RESIZE_DURATION_MS } from '@/constants/layoutMotion';
@@ -16,7 +16,7 @@ interface UseResizablePanelSizeOptions {
   durationMs?: number;
   /**
    * 本次尺寸同步结束（插值到达目标或瞬时写入完成）。
-   * 经 ref 读取，不进入 resize effect 依赖。
+   * 作为 Effect Event 读取最新回调，回调变化不重启尺寸同步。
    */
   onComplete?: () => void;
 }
@@ -36,23 +36,12 @@ export function useResizablePanelSize({
   onComplete,
 }: UseResizablePanelSizeOptions) {
   const frameRef = useRef<number | null>(null);
-  const onCompleteRef = useRef(onComplete);
+  const onCompleteEvent = useEffectEvent(() => onComplete?.());
 
   /**
-   * @wisepen-manual-effect
-   * 执行时机：回调引用变化时更新 ref，供 resize 动画帧读取最新回调。
-   * 不可替代原因：不能把回调放进 resize effect 依赖，否则会打断插值。
-   * cleanup：无。
-   */
-  useEffect(() => {
-    onCompleteRef.current = onComplete;
-  }, [onComplete]);
-
-  /**
-   * @wisepen-manual-effect
-   * 执行时机：受控尺寸或启用状态变化时，同步命令式面板尺寸。
-   * 不可替代原因：react-resizable-panels 通过 imperative handle 管理布局，不属于 React 渲染输出。
-   * cleanup：取消进行中的 rAF 动画，避免卸载后改尺寸。
+   * 外部对象：react-resizable-panels 的命令式面板与本轮 rAF。
+   * 同步输入：目标尺寸、启用状态及动画参数；回调只观察完成，不决定是否重启动画。
+   * 释放：输入变化或卸载时取消本轮 rAF，避免过期动画继续改尺寸或通知完成。
    */
   useEffect(() => {
     if (!enabled) return;
@@ -67,7 +56,7 @@ export function useResizablePanelSize({
     const finish = () => {
       frameRef.current = window.requestAnimationFrame(() => {
         frameRef.current = null;
-        onCompleteRef.current?.();
+        onCompleteEvent();
       });
     };
 

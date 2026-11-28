@@ -10,8 +10,8 @@ import { useGroupService } from '@/domains';
 import { useApi } from '@/hooks/useApi';
 
 import type { AssignQuotaModalProps } from './index.type';
+import { getMemberEditGuard } from './memberEditGuard';
 import styles from './style.module.scss';
-import { useMemberEditGuard } from './useMemberEditGuard';
 
 const GROUP_MEMBER_TOKEN_LIMIT_MAX = 100_000_000;
 
@@ -83,7 +83,7 @@ function AssignQuotaModal({
   const maxUsed = Math.max(0, ...members.map((m) => m.used ?? 0));
   const quotaMin = Math.max(1, maxUsed);
   const quotaOverGlobalMax = maxUsed > GROUP_MEMBER_TOKEN_LIMIT_MAX;
-  const { canEdit, confirmDisabled } = useMemberEditGuard(
+  const { canEdit, confirmDisabled } = getMemberEditGuard(
     members,
     groupDisplayConfig.editableRolesForQuota,
     { checkOwner: false, forQuota: true }
