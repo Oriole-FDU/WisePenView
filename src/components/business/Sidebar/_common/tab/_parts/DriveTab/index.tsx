@@ -57,7 +57,6 @@ function DriveTab() {
   const scope = useSidebarDriveScopeStore((state) => state.scope);
   const groupId = getDriveScopeGroupId(scope);
   const openResource = useOpenResource();
-  const [noteTarget, setNoteTarget] = useState<RootNode | FolderNode | null>(null);
   const [uploadDocumentPathTagId, setUploadDocumentPathTagId] = useState<string>();
   const [driveCreateTarget, setDriveCreateTarget] = useState<SidebarDriveCreateTarget | null>(null);
   const [renameTarget, setRenameTarget] = useState<DriveActionTarget | null>(null);
@@ -134,7 +133,7 @@ function DriveTab() {
         setDriveCreateTarget({ type: 'folder', target: node });
         break;
       case 'note':
-        setNoteTarget(node);
+        createNote(node);
         break;
       case 'importNote':
         if (importingMarkdownNote) return;
@@ -222,20 +221,11 @@ function DriveTab() {
     },
   });
 
-  useApi(
-    async () => {
-      if (!noteTarget) {
-        throw createError({
-          code: FRONTEND_CLIENT_ERROR.INTERNAL_STATE,
-          source: 'client',
-          meta: {
-            reason: '笔记创建目标不存在',
-          },
-        });
-      }
+  const { run: createNote } = useApi(
+    async (target: RootNode | FolderNode) => {
       const { resourceId } = await noteService.createNote({
         title: t('create.defaultNoteTitle'),
-        pathTagId: resolveContainerMountTagId(noteTarget),
+        pathTagId: resolveContainerMountTagId(target),
       });
       if (!resourceId) {
         throw createError({
@@ -245,22 +235,17 @@ function DriveTab() {
       }
       return {
         resourceId,
-        target: noteTarget,
+        target,
       };
     },
     {
-      ready: Boolean(noteTarget),
-      refreshDeps: [noteTarget],
+      manual: true,
       onSuccess: ({ resourceId, target }) => {
-        setNoteTarget(null);
         openResource({
           resourceId,
           resourceType: RESOURCE_KIND.NOTE,
           driveLocation: resolveContainerResourceLocation(target),
         });
-      },
-      onErrorEffect: () => {
-        setNoteTarget(null);
       },
     }
   );
