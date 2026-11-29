@@ -27,6 +27,7 @@
 
 - 用户操作触发的逻辑及其成功后续步骤沿事件链执行，兄弟能力由共同父层显式编排；不得通过完成标志与 Effect 传递业务命令。规则与范例见 [事件链契约](component-event-chain.md)。
 - 接口请求副作用使用 `@/hooks/useApi`、`useApiPagination` 或 `useApiInfiniteScroll`，默认错误提示在 wrapper 内统一处理；非接口型异步任务可继续使用 `ahooks` 的原生 hook。
+- 写操作通过事件显式运行 `manual: true` 的请求；不能把目标或完成状态写入 state，再用请求 Hook 的自动依赖中转命令。查询、阅读记录和外部同步按真实触发语义判断，审核步骤见 [事件链语义审核](component-event-chain.md#如何做语义审核)。
 - 生命周期语义使用 `useMount`、`useUnmount` 或已有领域 Hook。
 - 订阅、长连接、协同会话等复杂逻辑优先封装为领域 Hook。
 
@@ -117,9 +118,9 @@ React 函数组件应先保证没有缓存也能正确工作。`useMemo` / `useC
 
 ### 父子通信与 imperative interface
 
-- 父组件要告诉子组件“数据或条件变了”，优先通过 props、状态或递增版本号表达。子组件根据声明式输入请求或计算，不要通过 `ref.refresh()` 传递普通业务事件。
+- 父组件要告诉子组件“查询条件变了”，通过 props 表达。跨视图的数据失效可沿现有协议通知读取；同一次操作的后续命令由共同父层显式编排，不新增版本号或 store 中转，也不通过 `ref.refresh()` 隐藏业务流程。
 - `useImperativeHandle` 只用于真实的实例命令，例如 `focus()`、`scrollToSelection()`、`openFindBar()`。暴露的 interface 应描述稳定、少量、可验证的实例能力，不应泄漏子组件内部请求和状态实现。
-- 当一个 interface 只有单个 `refresh()`、`reload()` 或类似方法时，先检查它是否应该改成 `refreshVersion`、查询参数或显式事件回调；迁移完成后删除旧 ref、旧类型和中间 wrapper，不保留双路径。
+- 当一个 interface 只有单个 `refresh()`、`reload()` 或类似方法时，先辨别查询条件、跨视图失效和操作后续步骤，再分别使用声明式输入、已有失效协议或显式事件回调；迁移完成后删除旧 ref、旧类型和中间 wrapper，不保留双路径。
 - 第三方组件优先使用其官方 ref/interface 类型。不要通过自定义近似类型或 `RefObject<never>` 强转绕过检查；如果官方类型暴露了异步任务、事件字段或权限结构，应按真实契约调用。
 - 每个 ref 都要有实际读取点和明确生命周期。只声明、只透传、从未读取的 ref 是死代码，应在审查或迁移时删除。
 
@@ -137,6 +138,8 @@ store/version -> 父组件 effect -> 子组件 ref -> 子组件内部请求
 store/version -> 子组件声明式输入 -> 子组件请求
 ```
 
+这里的 `store/version` 指已有跨视图失效协议；应核对生产者与消费者的生命周期，不能为同一次操作新增版本号中转。
+
 只有需要控制具体 UI 或第三方实例时，才保留 imperative ref。这样可以减少隐藏调用链、重复的 previous-ref 守卫和仅为暴露方法而存在的 interface。
 
 ## 十、检查清单
@@ -145,6 +148,7 @@ store/version -> 子组件声明式输入 -> 子组件请求
 - [ ] 没有可由事件、派生状态、`useApi`、生命周期 Hook 或领域 Hook 替代的 `useEffect`。
 - [ ] 新增代码没有 `useEffect`，存量调用已记录为 warning 并进入迁移。
 - [ ] 没有 `useUpdateEffect`。
+- [ ] 已按事件链契约追踪可疑状态的生产者与消费者，包括请求包装、跨 Hook 和编辑器属性；没有把 lint 零命中当成语义审核结论。
 - [ ] `useMemo` / `useCallback` 已进入 warning 审查；保留项能说明具体的计算、effect、Context、ref 或第三方引用契约。
 - [ ] `useMemoizedFn` 仅用于同时需要永久稳定引用和最新闭包的契约，存量调用进入 warning 审查。
 - [ ] JSX key 稳定唯一。
