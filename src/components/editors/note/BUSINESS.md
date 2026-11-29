@@ -18,6 +18,10 @@
 - AI Diff 使用正文旁的 Yjs sidecar；接受／拒绝动作在同一 AI action origin 的 transaction 中更新正文与 sidecar，整块删除会清除子树的 sidecar。bulk review 只在有差异、compare 且可写时显示。依据：[applyNoteAiDiffAction](CustomBlockNote/engines/aiDiff/action.ts)、[removeBlockWithAiContent](CustomBlockNote/engines/aiDiff/action.ts)、[useNoteAiDiff](CustomBlockNote/runtime/useNoteAiDiff.ts)。
 - AI Diff preview 使用 localOnly session，不连协同服务；预览灌入不能当成正式协同或后端保存证据。依据：[NoteEditorSession](CustomBlockNote/NoteEditorSession.tsx)、[useNoteEditorHydration](CustomBlockNote/runtime/useNoteEditorHydration.ts)。
 
+## 公式编辑
+
+- 菜单插入块级公式、本地空行内公式转换和点击编辑，沿原事件或转换事务建立当前编辑器的私有编辑会话。草稿、打开和关闭使用 ProseMirror plugin state／transaction metadata，不写入正文节点属性；只有提交表达式才更新正文。会话跟随文档位置变化，目标删除或进入只读时关闭；远程同步、序列化重载和撤销重做不恢复自动编辑意图。弹层定位与聚焦仍等待真实 DOM 就绪。依据：[latexEditing](CustomBlockNote/plugins/LatexPlugin/latexEditing.ts)、[slashMenuItem](CustomBlockNote/plugins/LatexPlugin/slashMenuItem.ts)、[inlineMathDollarExtension](CustomBlockNote/plugins/LatexPlugin/InlineMath/inlineMathDollarExtension.ts)。
+
 ## Chat 与原文定位
 
 - Note Chat provider 只在协同 connected 且正文 signature 不再 pending 时解除阻挡；选区以文字及 scope 写入 frontend state，不能把选区展示或前端可送出状态当成后端已消费的证据。依据：[createNoteChatStateProvider](NoteChatProtocol.ts)、[createNoteSelectionChatContext](NoteChatProtocol.ts)。

@@ -6,6 +6,7 @@ import { createElement } from 'react';
 import i18n from '@/i18n';
 
 import type { PluginEditor } from '../../registry/types';
+import { openMathBlockEditor } from './latexEditing';
 
 /** `insertOrUpdateBlockForSlashMenu` 第二个参数的类型（PartialBlock<...>） */
 type SlashMenuPartialBlock = Parameters<typeof insertOrUpdateBlockForSlashMenu>[1];
@@ -16,7 +17,7 @@ type SlashMenuPartialBlock = Parameters<typeof insertOrUpdateBlockForSlashMenu>[
 export function createMathSlashMenuItem(editor: PluginEditor): DefaultReactSuggestionItem {
   const mathBlock = {
     type: 'math',
-    props: { expression: '', autoEdit: true },
+    props: { expression: '' },
   } as unknown as SlashMenuPartialBlock;
   return {
     title: i18n.t('slashMenu.item.math', { ns: 'note' }),
@@ -24,6 +25,9 @@ export function createMathSlashMenuItem(editor: PluginEditor): DefaultReactSugge
     aliases: ['math', 'katex', 'latex', 'block', '块', 'equation', '独立'],
     subtext: i18n.t('slashMenu.item.mathDescription', { ns: 'note' }),
     icon: createElement(Sigma, { size: 18 }),
-    onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, mathBlock),
+    onItemClick: () => {
+      const inserted = insertOrUpdateBlockForSlashMenu(editor, mathBlock);
+      openMathBlockEditor(editor.prosemirrorView, inserted.id);
+    },
   };
 }

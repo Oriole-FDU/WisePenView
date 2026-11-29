@@ -51,7 +51,7 @@ export const mathBlockAiDiff: NoteBlockAiDiff = {
       current: block,
       aiBlock: {
         ...block,
-        props: { ...props, expression: aiExpression, autoEdit: false },
+        props: { ...props, expression: aiExpression },
       },
       currentEmpty,
       aiContentEmpty,
@@ -62,7 +62,7 @@ export const mathBlockAiDiff: NoteBlockAiDiff = {
     const expression = readMathAiContent(aiContent);
     if (expression === null) return null;
     const props = isRecord(block.props) ? block.props : {};
-    return { props: { ...props, expression, autoEdit: false } };
+    return { props: { ...props, expression } };
   },
   renderAiContent: renderMathBlockAiContent,
 };

@@ -173,7 +173,7 @@ export const NOTE_AI_DIFF_PREVIEW_MOCK = {
     {
       id: 'mock-ai-diff-math',
       type: 'math',
-      props: { expression: 'E = mc^2', autoEdit: false },
+      props: { expression: 'E = mc^2' },
       'ai-content': 'E_k = \\frac{1}{2}mv^2',
       children: [],
     },

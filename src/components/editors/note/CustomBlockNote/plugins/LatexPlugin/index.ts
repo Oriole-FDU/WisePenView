@@ -4,6 +4,7 @@ import type { NoteBlockPlugin, NoteInlinePlugin, NotePluginBundle } from '../../
 import { inlineMathAiDiff, mathBlockAiDiff } from './aiDiff';
 import { inlineMathContentSpec } from './InlineMath';
 import { createInlineMathDollarExtension } from './InlineMath/inlineMathDollarExtension';
+import { createLatexEditingExtension } from './latexEditing';
 import { inlineMathMarkdownImport, mathBlockMarkdownImport } from './markdownImport';
 import { createMathBlockSpec } from './MathBlock';
 import { createMathSlashMenuItem } from './slashMenuItem';
@@ -37,7 +38,7 @@ const mathBlockPlugin = {
       };
     },
   },
-  extensions: () => [createBlockKeyboardNavigationExtension('math')],
+  extensions: () => [createBlockKeyboardNavigationExtension('math'), createLatexEditingExtension()],
   print: {
     styles: [
       `.note-print-body .bn-block-content[data-content-type='math'] {

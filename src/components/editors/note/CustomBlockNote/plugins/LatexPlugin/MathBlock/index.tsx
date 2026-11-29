@@ -9,7 +9,8 @@ import type {
   InlineContentSchema,
   StyleSchema,
 } from '@blocknote/core';
-import { createReactBlockSpec } from '@blocknote/react';
+import { createReactBlockSpec, useEditorState } from '@blocknote/react';
+import { useUnmount } from 'ahooks';
 import type { ComponentType, MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +18,12 @@ import { useTranslation } from 'react-i18next';
 import { useNoteEditorReadOnlyContext } from '../../../engines/editor/_context';
 import popoverStyles from '../InlineMath/style.module.scss';
 import { renderKatexInto } from '../katexRender';
+import {
+  closeLatexEditor,
+  latexEditingKey,
+  openMathBlockEditor,
+  updateLatexDraft,
+} from '../latexEditing';
 import { LatexEditPopover } from '../LatexEditPopover';
 import {
   computeLatexPopoverPlacement,
@@ -31,9 +38,6 @@ const mathBlockPropSchema = {
   expression: {
     default: '',
   },
-  autoEdit: {
-    default: false,
-  },
 } as const;
 
 const mathBlockConfig: BlockConfig<'math', typeof mathBlockPropSchema, 'none'> = {
@@ -44,7 +48,6 @@ const mathBlockConfig: BlockConfig<'math', typeof mathBlockPropSchema, 'none'> =
 
 type MathBlockProps = {
   expression: string;
-  autoEdit: boolean;
 };
 type MathBlockData = {
   id: string;
@@ -77,13 +80,24 @@ function MathFormulaPreview({ expression, className }: { expression: string; cla
 function MathBlockView(props: MathBlockRenderProps) {
   const { t } = useTranslation('note');
   const readOnly = useNoteEditorReadOnlyContext();
-  const [isEditing, setIsEditing] = useState(false);
-  const isEditingRef = useRef(false);
-  const [value, setValue] = useState(props.block.props.expression);
+  const session = useEditorState({
+    editor: props.editor,
+    selector: ({ editor }) => {
+      const current = latexEditingKey.getState(editor.prosemirrorState);
+      if (current?.nodeType !== 'math') return null;
+      return editor.prosemirrorState.doc.resolve(current.pos).parent.attrs.id === props.block.id
+        ? current
+        : null;
+    },
+  });
+  const isEditing = !readOnly && Boolean(session);
+  const value = session?.value ?? props.block.props.expression;
+  const setValue = (nextValue: string) => {
+    if (session) updateLatexDraft(props.editor.prosemirrorView, session.id, nextValue);
+  };
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
-  const openValueRef = useRef(props.block.props.expression);
   const blurCommitTimerRef = useRef<number | null>(null);
   const [popoverPos, setPopoverPos] = useState<{
     top: number;
@@ -115,26 +129,9 @@ function MathBlockView(props: MathBlockRenderProps) {
 
   useFocusPopoverTextarea(isEditing, popoverPos, inputRef);
 
-  /**
-   * @wisepen-manual-effect
-   * 执行时机：BlockNote 块属性把 autoEdit 置为 true 后拉起一次公式编辑。
-   * 不可替代原因：该标记来自编辑器外部文档状态，还需用命令式事务消费并复位。
-   * cleanup：取消尚未消费 autoEdit 的 animation frame。
-   */
-  useEffect(() => {
-    if (readOnly) return;
-    if (!props.block.props.autoEdit) return;
-    const frame = window.requestAnimationFrame(() => {
-      openValueRef.current = sanitizeLatexInput(props.block.props.expression);
-      setValue(openValueRef.current);
-      isEditingRef.current = true;
-      setIsEditing(true);
-      props.editor.updateBlock(props.block, {
-        props: { ...props.block.props, autoEdit: false },
-      });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [props.block, props.block.props, props.editor, readOnly]);
+  useUnmount(() => {
+    if (blurCommitTimerRef.current !== null) window.clearTimeout(blurCommitTimerRef.current);
+  });
 
   const focusStartOfBlockAfterMath = () => {
     const { editor, block } = props;
@@ -173,20 +170,28 @@ function MathBlockView(props: MathBlockRenderProps) {
   };
 
   const commit = (focusNextLine = false) => {
-    if (!isEditingRef.current) return;
-    isEditingRef.current = false;
+    if (
+      readOnly ||
+      !session ||
+      latexEditingKey.getState(props.editor.prosemirrorState)?.id !== session.id
+    )
+      return;
     props.editor.updateBlock(props.block, {
       props: { ...props.block.props, expression: sanitizeLatexInput(value).trim() },
     });
     if (focusNextLine) {
       scheduleCancelBlurCommitAndFocusNext();
     }
-    setIsEditing(false);
+    closeLatexEditor(props.editor.prosemirrorView, session.id);
   };
 
   const cancel = () => {
-    if (!isEditingRef.current) return;
-    isEditingRef.current = false;
+    if (
+      readOnly ||
+      !session ||
+      latexEditingKey.getState(props.editor.prosemirrorState)?.id !== session.id
+    )
+      return;
     if (blurCommitTimerRef.current !== null) {
       clearTimeout(blurCommitTimerRef.current);
       blurCommitTimerRef.current = null;
@@ -197,16 +202,12 @@ function MathBlockView(props: MathBlockRenderProps) {
         blurCommitTimerRef.current = null;
       }
     }, 0);
-    setValue(openValueRef.current);
-    setIsEditing(false);
+    closeLatexEditor(props.editor.prosemirrorView, session.id);
   };
 
   const enterEdit = () => {
     if (readOnly) return;
-    openValueRef.current = sanitizeLatexInput(props.block.props.expression);
-    setValue(openValueRef.current);
-    isEditingRef.current = true;
-    setIsEditing(true);
+    openMathBlockEditor(props.editor.prosemirrorView, props.block.id);
   };
 
   const handleRootMouseDownCapture = (event: MouseEvent<HTMLDivElement>) => {

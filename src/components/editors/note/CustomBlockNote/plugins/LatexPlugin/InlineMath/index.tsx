@@ -4,16 +4,22 @@ import 'katex/dist/katex.min.css';
 
 import type { DefaultStyleSchema } from '@blocknote/core';
 import type { ReactCustomInlineContentRenderProps } from '@blocknote/react';
-import { createReactInlineContentSpec } from '@blocknote/react';
+import { createReactInlineContentSpec, useEditorState } from '@blocknote/react';
 import type { Transaction } from '@tiptap/pm/state';
 import { TextSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
-import { useLatest } from 'ahooks';
+import { useMemoizedFn, useUnmount } from 'ahooks';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useNoteEditorReadOnlyContext } from '../../../engines/editor/_context';
 import { renderKatexInto } from '../katexRender';
+import {
+  closeLatexEditor,
+  latexEditingKey,
+  openInlineMathEditor,
+  updateLatexDraft,
+} from '../latexEditing';
 import { LatexEditPopover } from '../LatexEditPopover';
 import {
   computeLatexPopoverPlacement,
@@ -29,9 +35,6 @@ const inlineMathConfig = {
   propSchema: {
     expression: {
       default: '',
-    },
-    autoOpenEdit: {
-      default: false,
     },
   },
   content: 'none',
@@ -116,14 +119,25 @@ function InlineMathView(
   const { contentRef, updateInlineContent, inlineContent, editor } = props;
   const readOnly = useNoteEditorReadOnlyContext();
   const expression = inlineContent.props.expression as string;
-  const autoOpenEdit = inlineContent.props.autoOpenEdit as boolean;
-  const inlineContentPropsLatest = useLatest(inlineContent.props);
-  const updateInlineContentLatest = useLatest(updateInlineContent);
-
-  const [isEditing, setIsEditing] = useState(false);
-  const isEditingRef = useRef(false);
-  const [value, setValue] = useState(expression);
   const shellRef = useRef<HTMLSpanElement | null>(null);
+  const [shell, setShell] = useState<HTMLSpanElement | null>(null);
+  const session = useEditorState({
+    editor,
+    selector: ({ editor: currentEditor }) =>
+      latexEditingKey.getState(currentEditor.prosemirrorState) ?? null,
+  });
+  const editingSession =
+    !readOnly &&
+    shell &&
+    session?.nodeType === 'inlineMath' &&
+    editor.prosemirrorView.nodeDOM(session.pos)?.contains(shell)
+      ? session
+      : null;
+  const isEditing = Boolean(editingSession);
+  const value = editingSession?.value ?? expression;
+  const setValue = (nextValue: string) => {
+    if (editingSession) updateLatexDraft(editor.prosemirrorView, editingSession.id, nextValue);
+  };
   const popoverRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const textareaBlurTimerRef = useRef<number | null>(null);
@@ -158,49 +172,31 @@ function InlineMathView(
 
   const displayLatex = isEditing ? value : expression;
 
-  /**
-   * @wisepen-manual-effect
-   * 执行时机：BlockNote 插件把 autoOpenEdit 置为 true 后拉起一次公式编辑。
-   * 不可替代原因：该标记来自编辑器外部文档状态，还需用命令式事务消费并复位。
-   * cleanup：取消尚未消费 autoOpenEdit 的 animation frame。
-   */
-  useEffect(() => {
-    if (readOnly) return;
-    if (!autoOpenEdit) return;
-    const inlineContentProps = inlineContentPropsLatest.current;
-    const openExpr = sanitizeLatexInput(inlineContentProps.expression as string);
-    const frame = window.requestAnimationFrame(() => {
-      updateInlineContentLatest.current({
-        type: 'inlineMath',
-        props: {
-          ...inlineContentProps,
-          expression: openExpr,
-          autoOpenEdit: false,
-        },
-      });
-      setValue(openExpr);
-      isEditingRef.current = true;
-      setIsEditing(true);
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [autoOpenEdit, inlineContentPropsLatest, readOnly, updateInlineContentLatest]);
+  useUnmount(() => {
+    if (textareaBlurTimerRef.current !== null) window.clearTimeout(textareaBlurTimerRef.current);
+  });
 
   useFocusPopoverTextarea(isEditing, popoverPos, inputRef);
 
   const cancel = () => {
-    if (!isEditingRef.current) return;
-    isEditingRef.current = false;
+    if (
+      !editingSession ||
+      latexEditingKey.getState(editor.prosemirrorState)?.id !== editingSession.id
+    )
+      return;
     if (textareaBlurTimerRef.current !== null) {
       clearTimeout(textareaBlurTimerRef.current);
       textareaBlurTimerRef.current = null;
     }
-    setValue(expression);
-    setIsEditing(false);
+    closeLatexEditor(editor.prosemirrorView, editingSession.id);
   };
 
   const commit = () => {
-    if (!isEditingRef.current) return;
-    isEditingRef.current = false;
+    if (
+      !editingSession ||
+      latexEditingKey.getState(editor.prosemirrorState)?.id !== editingSession.id
+    )
+      return;
     if (textareaBlurTimerRef.current !== null) {
       clearTimeout(textareaBlurTimerRef.current);
       textareaBlurTimerRef.current = null;
@@ -210,10 +206,9 @@ function InlineMathView(
       props: {
         ...inlineContent.props,
         expression: sanitizeLatexInput(value).trim(),
-        autoOpenEdit: false,
       },
     });
-    setIsEditing(false);
+    closeLatexEditor(editor.prosemirrorView, editingSession.id);
     const shell = shellRef.current;
     window.requestAnimationFrame(() => {
       placeCaretAfterInlineMathNode(editor, shell);
@@ -232,15 +227,15 @@ function InlineMathView(
 
   const enterEdit = () => {
     if (readOnly) return;
-    setValue(sanitizeLatexInput(expression));
-    isEditingRef.current = true;
-    setIsEditing(true);
+    if (shell) openInlineMathEditor(editor.prosemirrorView, shell);
   };
 
-  const setShellRef = (el: HTMLSpanElement | null) => {
+  // BlockNote 依赖节点 ref 注册 DOM；绑定保持稳定，同时读取最新 contentRef。
+  const setShellRef = useMemoizedFn((el: HTMLSpanElement | null) => {
     shellRef.current = el;
     contentRef(el);
-  };
+    setShell(el);
+  });
 
   const editPopover = (
     <LatexEditPopover
