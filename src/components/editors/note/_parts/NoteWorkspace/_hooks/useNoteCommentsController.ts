@@ -34,10 +34,10 @@ export function useNoteCommentsController(resourceId: string) {
 
   useUnmount(() => inlineCommentSession.destroy());
 
-  const handleInlineCommentCreateRequest = useMemoizedFn((draft: NoteInlineCommentDraft) => {
+  const handleInlineCommentCreateRequest = (draft: NoteInlineCommentDraft) => {
     setInlineCommentDraft(draft);
     openInlineComments(resourceId);
-  });
+  };
 
   const handleInlineCommentThreadSelect = useMemoizedFn((threadId: string) => {
     setActiveInlineCommentThreadId(threadId);
