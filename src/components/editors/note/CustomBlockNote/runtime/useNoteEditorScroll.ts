@@ -1,4 +1,4 @@
-import { useMemoizedFn, useUnmount } from 'ahooks';
+import { useUnmount } from 'ahooks';
 import { useRef } from 'react';
 
 import {
@@ -83,7 +83,7 @@ export function useNoteEditorScroll(editor: CustomBlockNoteEditor) {
   };
 
   /** 返回是否在文档中命中目标块，调用方据此决定重试或失败提示。 */
-  const scrollToAnchor = useMemoizedFn((anchor: NoteEditorAnchor): boolean => {
+  const scrollToAnchor = (anchor: NoteEditorAnchor): boolean => {
     if (anchor.kind === 'block') {
       if (!editor.getBlock(anchor.blockId)) return false;
       try {
@@ -103,7 +103,7 @@ export function useNoteEditorScroll(editor: CustomBlockNoteEditor) {
       { flash: true }
     );
     return true;
-  });
+  };
 
   return { scrollToAnchor, scrollToTarget };
 }
