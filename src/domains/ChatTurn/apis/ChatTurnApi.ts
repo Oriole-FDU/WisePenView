@@ -1,6 +1,11 @@
 import { executeApiContract } from '@/apis/executeApiContract';
 
-import { CancelChatTurnApiContract, GetActiveChatTurnApiContract } from './ChatTurnApi.contract';
+import type { ChatRecoverApiRequest } from './ChatStreamApi.schema';
+import {
+  CancelChatTurnApiContract,
+  GetActiveChatTurnApiContract,
+  RespondChatTurnApiContract,
+} from './ChatTurnApi.contract';
 import type {
   ActiveChatTurnApiRequest,
   ActiveChatTurnApiResponse,
@@ -11,8 +16,12 @@ function getActiveTurn(request: ActiveChatTurnApiRequest): Promise<ActiveChatTur
   return executeApiContract(GetActiveChatTurnApiContract, request);
 }
 
+async function respondToTurn(request: ChatRecoverApiRequest): Promise<void> {
+  await executeApiContract(RespondChatTurnApiContract, request);
+}
+
 async function cancelTurn(request: CancelChatTurnApiRequest): Promise<void> {
   await executeApiContract(CancelChatTurnApiContract, request);
 }
 
-export const ChatTurnApi = { cancelTurn, getActiveTurn };
+export const ChatTurnApi = { cancelTurn, getActiveTurn, respondToTurn };

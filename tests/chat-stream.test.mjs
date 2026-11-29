@@ -8,6 +8,7 @@ import { build } from 'esbuild';
 const { outputFiles } = await build({
   stdin: {
     contents: `
+      export { listToolApprovalRequests } from './src/components/business/Chat/_hooks/toolApprovalModel';
       export { normalizeChatSseResponse } from './src/domains/ChatTurn/runtime/chatSseNormalizer';
       export { parseErrorMessage } from './src/utils/error/parseErrorMessage';
     `,
@@ -19,7 +20,7 @@ const { outputFiles } = await build({
   tsconfig: 'tsconfig.app.json',
   write: false,
 });
-const { normalizeChatSseResponse, parseErrorMessage } = await import(
+const { listToolApprovalRequests, normalizeChatSseResponse, parseErrorMessage } = await import(
   `data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`
 );
 
@@ -87,6 +88,15 @@ test('最新版 AI SDK 6 保留工具审批描述符', async () => {
   const toolPart = chat.messages.at(-1).parts.find((part) => part.type === 'tool-delete_file');
   assert.equal(toolPart?.state, 'approval-requested');
   assert.deepEqual(toolPart?.approval?.descriptor, approvalDescriptor);
+  assert.deepEqual(listToolApprovalRequests(chat.messages), [
+    {
+      approvalId: 'tool-call',
+      toolCallId: 'tool-call',
+      name: '删除文件',
+      input: approvalDescriptor.input,
+      reason: approvalDescriptor.reason,
+    },
+  ]);
 });
 
 test('聊天传输在 SDK 消费前识别已知错误并隔离未知响应正文', async () => {
