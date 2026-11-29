@@ -23,6 +23,7 @@ import { createGroupServices } from '@/domains/Group/service/GroupServices.impl'
 import { createHtmlPageServices } from '@/domains/HtmlPage/service/HtmlPageServices.impl';
 import { createImageServices } from '@/domains/Image/service/ImageServices.impl';
 import { createInlineCommentServices } from '@/domains/InlineComment/service/InlineCommentServices.impl';
+import { createMediaServices } from '@/domains/Media/service/MediaServices.impl';
 import { createMessageServices } from '@/domains/Message/service/MessageServices.impl';
 import { createNoteServices } from '@/domains/Note/service/NoteServices.impl';
 import { createResourceServices } from '@/domains/Resource/service/ResourceServices.impl';
@@ -50,6 +51,7 @@ const groupService = createGroupServices();
 const htmlPageService = createHtmlPageServices();
 const imageService = createImageServices();
 const inlineCommentService = createInlineCommentServices();
+const mediaService = createMediaServices();
 const resourceCommentService = createResourceCommentServices();
 const resourceFavoriteService = createResourceFavoriteServices();
 const resourceInteractionService = createResourceInteractionServices();
@@ -92,6 +94,7 @@ const resourceAccessService = createResourceAccessServices({
   documentService,
   groupService,
   htmlPageService,
+  mediaService,
   noteService,
   skillService,
   tagService,
@@ -111,6 +114,7 @@ const servicesValue: ServicesContextValue = {
   htmlPageService: htmlPageService,
   imageService: imageService,
   inlineCommentService: inlineCommentService,
+  mediaService: mediaService,
   messageService: messageService,
   noteService: noteService,
   resourceAccessService,

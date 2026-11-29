@@ -46,6 +46,7 @@ import {
 import CreateMenu from './_parts/CreateMenu';
 import DriveDetailPanel from './_parts/DriveDetailPanel';
 import { DriveDragOverlay, ExternalFileDroppableBreadcrumb } from './_parts/DriveDnd';
+import UploadMenu from './_parts/UploadMenu';
 import type { DriveTableRow, TableDriveProps } from './index.type';
 
 const DRIVE_DRAG_OVERLAY_CURSOR_OFFSET = { x: 12, y: 12 };
@@ -291,6 +292,12 @@ function TableDrive({
         <CreateMenu
           items={actionsController.createMenuItems}
           onSelect={actionsController.handleCreateMenuSelect}
+        />
+      ) : null}
+      {!isEditMode && actionsController.showUploadMenu ? (
+        <UploadMenu
+          items={actionsController.uploadMenuItems}
+          onSelect={actionsController.handleUploadMenuSelect}
         />
       ) : null}
       {!isEditMode && actionsController.showUploadToGroup ? (

@@ -19,6 +19,7 @@ import {
   RenameNodeModal,
   TrashDeleteModal,
   UploadDocumentModal,
+  UploadVideoModal,
 } from '@/components/business/Drive/Modals';
 import {
   MARKDOWN_NOTE_FILE_ACCEPT,
@@ -59,6 +60,7 @@ function DriveTab() {
   const openResource = useOpenResource();
   const [noteTarget, setNoteTarget] = useState<RootNode | FolderNode | null>(null);
   const [uploadDocumentPathTagId, setUploadDocumentPathTagId] = useState<string>();
+  const [uploadVideoPathTagId, setUploadVideoPathTagId] = useState<string>();
   const [driveCreateTarget, setDriveCreateTarget] = useState<SidebarDriveCreateTarget | null>(null);
   const [renameTarget, setRenameTarget] = useState<DriveActionTarget | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DriveActionTarget | null>(null);
@@ -154,6 +156,12 @@ function DriveTab() {
         {
           const pathTagId = resolveContainerMountTagId(node);
           if (pathTagId) setUploadDocumentPathTagId(pathTagId);
+        }
+        break;
+      case 'uploadVideo':
+        {
+          const pathTagId = resolveContainerMountTagId(node);
+          if (pathTagId) setUploadVideoPathTagId(pathTagId);
         }
         break;
     }
@@ -309,6 +317,16 @@ function DriveTab() {
           pathTagId={uploadDocumentPathTagId}
           onOpenChange={(open) => {
             if (!open) setUploadDocumentPathTagId(undefined);
+          }}
+          onSuccess={refreshTree}
+        />
+      ) : null}
+      {uploadVideoPathTagId ? (
+        <UploadVideoModal
+          isOpen
+          pathTagId={uploadVideoPathTagId}
+          onOpenChange={(open) => {
+            if (!open) setUploadVideoPathTagId(undefined);
           }}
           onSuccess={refreshTree}
         />

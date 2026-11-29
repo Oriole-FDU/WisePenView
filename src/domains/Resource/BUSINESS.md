@@ -4,7 +4,7 @@
 
 ## 范围
 
-本文档维护资源位置、列表筛选和资源摘要规则。通用资源动作、动作依赖与访问范围以 [AccessPolicy](../_shared/access/BUSINESS.md) 为唯一 owner；权限概览与授权命令归 [ResourceAccess](../ResourceAccess/BUSINESS.md)；Drive 节点语义见 [Drive](../Drive/BUSINESS.md)，标签树与标签策略见 [Tag](../Tag/BUSINESS.md)，具体文档处理见 [Document](../Document/BUSINESS.md)。
+本文档维护资源位置、列表筛选和资源摘要规则。通用资源动作、动作依赖与访问范围以 [AccessPolicy](../_shared/access/BUSINESS.md) 为唯一 owner；权限概览与授权命令归 [ResourceAccess](../ResourceAccess/BUSINESS.md)；Drive 节点语义见 [Drive](../Drive/BUSINESS.md)，标签树与标签策略见 [Tag](../Tag/BUSINESS.md)，具体文档处理见 [Document](../Document/BUSINESS.md)，媒体上传与播放见 [Media](../Media/BUSINESS.md)。
 
 ## 资源与位置
 

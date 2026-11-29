@@ -16,6 +16,7 @@ export { GroupApi, GroupMemberApi, GroupResConfigApi } from '@/domains/Group/moc
 export { HtmlPageApi } from '@/domains/HtmlPage/mock/HtmlPageApi.mock';
 export { ImageApi } from '@/domains/Image/mock/ImageApi.mock';
 export { InlineCommentApi } from '@/domains/InlineComment/mock/InlineCommentApi.mock';
+export { MediaApi } from '@/domains/Media/mock/MediaApi.mock';
 export { MessageApi } from '@/domains/Message/mock/MessageApi.mock';
 export { NoteApi } from '@/domains/Note/mock/NoteApi.mock';
 export { ResourceItemApi } from '@/domains/Resource/mock/ResourceApi.mock';

@@ -1,0 +1,20 @@
+.container {
+  width: min(640px, calc(100vw - var(--space-xl)));
+}
+
+.dialog {
+  overflow: hidden;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.limits {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}

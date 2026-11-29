@@ -13,7 +13,7 @@ import styles from './style.module.scss';
 
 function UploadQueueTab() {
   const { t } = useTranslation(['drive', 'common']);
-  const { items, listLoading, retryingId, cancelingId, retryPendingDoc, cancelPendingDoc } =
+  const { items, listLoading, retryingKey, cancelingKey, retryPendingUpload, cancelPendingUpload } =
     useUploadQueue();
 
   const columns = [
@@ -23,7 +23,7 @@ function UploadQueueTab() {
       width: 'fill',
       isRowHeader: true,
       renderCell: (row) => (
-        <span className={styles.nameText}>{row.documentName || t('node.unnamedDocument')}</span>
+        <span className={styles.nameText}>{row.documentName || t('node.unnamedFile')}</span>
       ),
     },
     {
@@ -57,9 +57,9 @@ function UploadQueueTab() {
               <AppButton
                 variant="ghost"
                 size="sm"
-                isDisabled={retryingId === row.documentId}
+                isDisabled={Boolean(row.taskId) && retryingKey === `${row.taskKind}:${row.taskId}`}
                 onPress={() => {
-                  if (row.documentId) retryPendingDoc(row.documentId);
+                  if (row.taskId) retryPendingUpload(row.taskKind, row.taskId);
                 }}
               >
                 {t('actions.retry', { ns: 'common' })}
@@ -69,9 +69,9 @@ function UploadQueueTab() {
               <AppButton
                 variant="danger"
                 size="sm"
-                isDisabled={cancelingId === row.documentId}
+                isDisabled={Boolean(row.taskId) && cancelingKey === `${row.taskKind}:${row.taskId}`}
                 onPress={() => {
-                  if (row.documentId) cancelPendingDoc(row.documentId);
+                  if (row.taskId) cancelPendingUpload(row.taskKind, row.taskId);
                 }}
               >
                 {t('actions.cancel', { ns: 'common' })}
@@ -138,7 +138,7 @@ function UploadProgressCell({ row }: UploadProgressCellProps) {
       </div>
       <ProgressBar
         aria-label={t('uploadQueue.status.progressAria', {
-          name: row.documentName || t('node.unnamedDocument'),
+          name: row.documentName || t('node.unnamedFile'),
           status: presentation.label,
         })}
         color="accent"

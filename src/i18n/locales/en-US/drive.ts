@@ -81,6 +81,16 @@ const enUSDrive = {
         REGISTERING_RES_TIMEOUT: 'Resource registration timed out',
         FAILED: 'Failed',
       },
+      media: {
+        UPLOADING: 'Uploading',
+        UPLOADED: 'Uploaded',
+        PROCESSING: 'Processing video',
+        REGISTERING_RES: 'Registering resource',
+        READY: 'Ready',
+        TRANSFER_TIMEOUT: 'Upload timed out',
+        REGISTERING_RES_TIMEOUT: 'Resource registration timed out',
+        FAILED: 'Failed',
+      },
     },
   },
   upload: {
@@ -92,6 +102,7 @@ const enUSDrive = {
     limits: 'Supports PDF and Office documents up to 100 MB per file.',
     feedback: {
       unsupportedType: 'Unsupported file type. Only PDF and Office documents are supported',
+      unsupportedDropType: 'Some files are unsupported. Only documents and videos can be uploaded',
       stillProcessing:
         'The file was uploaded and is still processing. Check the upload queue later',
       statusUnknown:
@@ -112,6 +123,25 @@ const enUSDrive = {
       success: '{{count}} files added to the group',
     },
   },
+  uploadMenu: {
+    menu: 'Upload',
+    menuAria: 'Upload menu',
+  },
+  videoUpload: {
+    title: 'Upload videos',
+    addToQueue: 'Add to upload queue',
+    zoneLabel: 'Click or drag videos here',
+    limits: 'Supports MP4, MOV, WebM, and M4V videos.',
+    feedback: {
+      unsupportedType: 'Unsupported video format. Use MP4, MOV, WebM, or M4V',
+      stillProcessing:
+        'The video was uploaded and is still processing. Check the upload queue later',
+      statusUnknown:
+        'The video was uploaded, but its processing status could not be confirmed: {{message}}',
+      selectFile: 'Select videos to upload',
+      queued: '{{count}} videos added to the upload queue',
+    },
+  },
   create: {
     menu: 'New',
     menuAria: 'New item menu',
@@ -122,6 +152,8 @@ const enUSDrive = {
     skill: 'New Skill',
     agent: 'New Agent',
     upload: 'Add from local',
+    uploadDocument: 'Upload documents',
+    uploadVideo: 'Upload videos',
     success: 'Created',
     currentDirectory: 'Current folder',
     createUnder: 'Create in "{{parent}}"',
@@ -238,7 +270,7 @@ const enUSDrive = {
     trashNotFound: 'Trash not found',
     trashEmpty: 'Trash is empty',
     trashDescription: 'Files moved to Trash will appear here',
-    dropToUpload: 'Drop to upload documents',
+    dropToUpload: 'Drop to upload files',
     addFromPersonal: 'Add from Personal Drive',
     expandDetails: 'Expand details sidebar',
     collapseDetails: 'Collapse details sidebar',
