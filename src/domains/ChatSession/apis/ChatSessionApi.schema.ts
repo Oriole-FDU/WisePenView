@@ -47,56 +47,53 @@ export const ListHistoryMessagesApiRequestSchema = OptionalPageSchema.extend({
   session_id: OpaqueIdSchema,
 });
 
-const NullPartFields = {
-  text: z.null(),
-  state: z.null(),
-  toolCallId: z.null(),
-  input: z.null(),
-  output: z.null(),
-};
+const UIMessageToolPartApiSchema = z.object({
+  type: z.string().regex(/^tool-.+$/),
+  state: z.enum([
+    'input-streaming',
+    'input-available',
+    'approval-requested',
+    'approval-responded',
+    'output-available',
+    'output-error',
+    'output-denied',
+  ]),
+  toolCallId: NonEmptyStringSchema,
+  title: z.string().optional(),
+  input: z.unknown(),
+  output: z.unknown().optional(),
+  errorText: z.string().optional(),
+  approval: z
+    .object({
+      id: NonEmptyStringSchema,
+      approved: z.boolean().optional(),
+      reason: z.string().optional(),
+      signature: z.string().optional(),
+    })
+    .optional(),
+});
 
 export const UIMessagePartApiSchema = z.union([
   z.object({
     type: z.literal('text'),
     text: z.string(),
     state: z.enum(['streaming', 'done']),
-    toolCallId: z.null(),
-    input: z.null(),
-    output: z.null(),
   }),
   z.object({
     type: z.literal('reasoning'),
     text: z.string(),
     state: z.enum(['streaming', 'done']),
-    toolCallId: z.null(),
-    input: z.null(),
-    output: z.null(),
   }),
-  z.object({ type: z.literal('step-start'), ...NullPartFields }),
-  z.object({
-    type: z.string().regex(/^tool-.+$/),
-    text: z.null(),
-    state: z.enum([
-      'input-streaming',
-      'input-available',
-      'approval-requested',
-      'approval-responded',
-      'output-available',
-      'output-error',
-      'output-denied',
-    ]),
-    toolCallId: NonEmptyStringSchema,
-    input: z.unknown(),
-    output: z.unknown().nullable(),
-  }),
+  z.object({ type: z.literal('step-start') }),
+  UIMessageToolPartApiSchema,
 ]);
 
 export const UIMessageApiSchema = z.object({
   id: OpaqueIdSchema,
   role: z.enum(['system', 'user', 'assistant']),
   parts: z.array(UIMessagePartApiSchema),
-  createdAt: IsoDateTimeSchema.nullable(),
-  metadata: z.record(z.string(), z.unknown()).nullable(),
+  createdAt: IsoDateTimeSchema.optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const PythonPageResponseSchema = <ItemSchema extends z.ZodType>(itemSchema: ItemSchema) =>
