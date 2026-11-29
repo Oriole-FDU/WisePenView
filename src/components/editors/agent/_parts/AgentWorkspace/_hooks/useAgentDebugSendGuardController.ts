@@ -1,4 +1,4 @@
-import { useLatest, useMemoizedFn, useUnmount, useUnmountedRef } from 'ahooks';
+import { useLatest, useUnmount, useUnmountedRef } from 'ahooks';
 import { useRef, useState } from 'react';
 
 import type { ChatSendInterceptor } from '@/components/business/Chat/index.type';
@@ -41,7 +41,7 @@ export function useAgentDebugSendGuardController({
   useUnmount(() => settlePending(false));
 
   /** 命中未保存草稿时返回挂起的发送 Promise，否则返回 null 由聊天面板直接发送。 */
-  const interceptSend = useMemoizedFn<ChatSendInterceptor>((_text, opts) => {
+  const interceptSend: ChatSendInterceptor = (_text, opts) => {
     const currentAgent = agentLatest.current;
     if (!currentAgent || !dirtyLatest.current) return null;
     if (opts?.selectedAgent?.agentId !== currentAgent.agentId) return null;
@@ -51,7 +51,7 @@ export function useAgentDebugSendGuardController({
       resolverRef.current = resolve;
       setDialogOpen(true);
     });
-  });
+  };
 
   const cancel = () => {
     if (saving) return;
