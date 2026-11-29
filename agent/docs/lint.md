@@ -15,11 +15,14 @@
 ```bash
 pnpm lint                    # 全项目检查，遵守配置中的 error / warn 级别
 pnpm lint:contracts          # 一次扫描，检查所有已登记契约
+pnpm lint:event-chain        # 事件完成标志与 Effect 中继检查
 pnpm lint:error              # 等价于 node scripts/check-contract-lint.mjs error
 pnpm lint:component          # 等价于 node scripts/check-contract-lint.mjs component
 ```
 
 专项检查可以同时接受多个专题名；未知专题直接失败。只有已经登记的专题才可以被检查，尚未接入的查询规则不能被报告为检查通过。
+
+`event-chain` 专题的规则、静态覆盖与人工审查范围见 [事件链契约](component-event-chain.md)。它只定位异步事件的完成标志中继，不替代其他 Effect 的同步职责审查。
 
 ## 诊断与失败契约
 
