@@ -12,15 +12,13 @@ import styles from './style.module.scss';
 
 export type { CommentInputImage, CommentInputProps } from './index.type';
 
-function PendingImagePreview({
-  image,
-  removeLabel,
-  onRemove,
-}: {
+type PendingImagePreviewProps = {
   image: CommentInputImage;
   removeLabel: string;
   onRemove(): void;
-}) {
+};
+
+function PendingImagePreview({ image, removeLabel, onRemove }: PendingImagePreviewProps) {
   const [previewUrl] = useState(() => URL.createObjectURL(image.file));
   useUnmount(() => URL.revokeObjectURL(previewUrl));
 

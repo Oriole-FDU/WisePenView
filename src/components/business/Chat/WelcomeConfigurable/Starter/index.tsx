@@ -27,15 +27,13 @@ function normalizeQuestionVariant(
   return 'list';
 }
 
-function QuestionPillButton({
-  item,
-  variant,
-  onPick,
-}: {
+type QuestionPillButtonProps = {
   item: WelcomeQuestionItem;
   variant: 'list' | 'bubbles' | 'pillWrap' | 'pillScroll';
   onPick: () => void;
-}) {
+};
+
+function QuestionPillButton({ item, variant, onPick }: QuestionPillButtonProps) {
   const ItemIcon = item.icon;
   const showPillIcon = ItemIcon && variant !== 'list';
 
@@ -62,13 +60,12 @@ function QuestionPillButton({
   );
 }
 
-function PillScrollStrip({
-  items,
-  onPick,
-}: {
+type PillScrollStripProps = {
   items: WelcomeQuestionsBlock['items'];
   onPick: (item: WelcomeQuestionsBlock['items'][number]) => void;
-}) {
+};
+
+function PillScrollStrip({ items, onPick }: PillScrollStripProps) {
   const scrollRef = useRef<HTMLUListElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -147,13 +144,12 @@ function PillScrollStrip({
   );
 }
 
-function WelcomeQuestionsSection({
-  block,
-  onPick,
-}: {
+type WelcomeQuestionsSectionProps = {
   block: WelcomeQuestionsBlock;
   onPick: WelcomeStarterProps['onPromptPick'];
-}) {
+};
+
+function WelcomeQuestionsSection({ block, onPick }: WelcomeQuestionsSectionProps) {
   const titleId = useId();
   const variant = normalizeQuestionVariant(block.variant);
   const HeaderIcon = block.headerIcon;
@@ -224,13 +220,12 @@ function WelcomeQuestionsSection({
   );
 }
 
-function FeatureIconOrb({
-  icon: Icon,
-  tone,
-}: {
+type FeatureIconOrbProps = {
   icon: NonNullable<WelcomePromptCardItem['icon']>;
   tone: WelcomeIconTone | undefined;
-}) {
+};
+
+function FeatureIconOrb({ icon: Icon, tone }: FeatureIconOrbProps) {
   return (
     <span className={styles.featureIconOrb} data-tone={tone ?? 'violet'} aria-hidden>
       <Icon />
@@ -238,13 +233,12 @@ function FeatureIconOrb({
   );
 }
 
-function WelcomePromptCardsSection({
-  block,
-  onPick,
-}: {
+type WelcomePromptCardsSectionProps = {
   block: WelcomePromptCardsBlock;
   onPick: WelcomeStarterProps['onPromptPick'];
-}) {
+};
+
+function WelcomePromptCardsSection({ block, onPick }: WelcomePromptCardsSectionProps) {
   const titleId = useId();
   const columns = block.columns ?? 2;
   const appearance = block.appearance ?? 'template';
