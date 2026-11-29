@@ -62,24 +62,25 @@ export function useNoteEditorScroll(editor: CustomBlockNoteEditor) {
     }, NOTE_ANCHOR_HIGHLIGHT_DURATION_MS);
   };
 
-  const scrollToTarget = useMemoizedFn(
-    (resolveTarget: NoteScrollTargetResolver, options: NoteScrollTargetOptions = {}) => {
-      const navigationId = ++navigationIdRef.current;
-      if (queuedFrameRef.current !== null) window.cancelAnimationFrame(queuedFrameRef.current);
+  const scrollToTarget = (
+    resolveTarget: NoteScrollTargetResolver,
+    options: NoteScrollTargetOptions = {}
+  ) => {
+    const navigationId = ++navigationIdRef.current;
+    if (queuedFrameRef.current !== null) window.cancelAnimationFrame(queuedFrameRef.current);
 
-      queuedFrameRef.current = window.requestAnimationFrame(() => {
-        queuedFrameRef.current = null;
-        const target = resolveTarget();
-        if (!target?.isConnected) return;
-        void scrollNoteEditorTargetIntoView(target).then(() => {
-          // 新导航已开始或组件已卸载时不再闪烁，避免旧目标在新导航结束后闪一下
-          if (navigationIdRef.current !== navigationId) return;
-          const blockId = options.flash ? resolveAnchorHighlightBlockId(target) : null;
-          if (blockId) flashBlock(blockId);
-        });
+    queuedFrameRef.current = window.requestAnimationFrame(() => {
+      queuedFrameRef.current = null;
+      const target = resolveTarget();
+      if (!target?.isConnected) return;
+      void scrollNoteEditorTargetIntoView(target).then(() => {
+        // 新导航已开始或组件已卸载时不再闪烁，避免旧目标在新导航结束后闪一下
+        if (navigationIdRef.current !== navigationId) return;
+        const blockId = options.flash ? resolveAnchorHighlightBlockId(target) : null;
+        if (blockId) flashBlock(blockId);
       });
-    }
-  );
+    });
+  };
 
   /** 返回是否在文档中命中目标块，调用方据此决定重试或失败提示。 */
   const scrollToAnchor = useMemoizedFn((anchor: NoteEditorAnchor): boolean => {
