@@ -1,5 +1,5 @@
-import { Label } from '@heroui/react';
-import { CloudUpload, FileInput, Plus } from 'lucide-react';
+import { Label, Separator } from '@heroui/react';
+import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -24,8 +24,6 @@ function CreateMenuIcon({ id }: CreateMenuIconProps) {
       return (
         <EntryIcon entryType="resource" resourceIconType="note" size={16} color="currentColor" />
       );
-    case 'importNote':
-      return <FileInput size={16} color="var(--accent)" aria-hidden="true" />;
     case 'skill':
       return (
         <EntryIcon entryType="resource" resourceIconType="skill" size={16} color="currentColor" />
@@ -33,12 +31,6 @@ function CreateMenuIcon({ id }: CreateMenuIconProps) {
     case 'agent':
       return (
         <EntryIcon entryType="resource" resourceIconType="agent" size={16} color="currentColor" />
-      );
-    case 'upload':
-      return <CloudUpload size={16} color="var(--accent)" aria-hidden="true" />;
-    case 'uploadVideo':
-      return (
-        <EntryIcon entryType="resource" resourceIconType="video" size={16} color="currentColor" />
       );
   }
 }
@@ -71,6 +63,14 @@ function CreateMenu({ disabled = false, items, onSelect }: CreateMenuProps) {
     setOpen(false);
     onSelect(id);
   };
+  const folderItem = items.find((item) => item.id === 'folder');
+  const resourceItems = items.filter((item) => item.id !== 'folder');
+  const renderItem = (item: CreateMenuItem) => (
+    <Dropdown.Item key={item.id} id={item.id} textValue={item.label} isDisabled={item.disabled}>
+      <CreateMenuIcon id={item.id} />
+      <Label>{item.label}</Label>
+    </Dropdown.Item>
+  );
 
   return (
     <Dropdown isOpen={open} onOpenChange={setOpen}>
@@ -87,17 +87,11 @@ function CreateMenu({ disabled = false, items, onSelect }: CreateMenuProps) {
             aria-label={t('create.menuAria')}
             onAction={(key) => handleSelect(String(key) as CreateMenuItem['id'])}
           >
-            {items.map((item) => (
-              <Dropdown.Item
-                key={item.id}
-                id={item.id}
-                textValue={item.label}
-                isDisabled={item.disabled}
-              >
-                <CreateMenuIcon id={item.id} />
-                <Label>{item.label}</Label>
-              </Dropdown.Item>
-            ))}
+            {folderItem ? <Dropdown.Section>{renderItem(folderItem)}</Dropdown.Section> : null}
+            {folderItem && resourceItems.length > 0 ? <Separator /> : null}
+            {resourceItems.length > 0 ? (
+              <Dropdown.Section>{resourceItems.map(renderItem)}</Dropdown.Section>
+            ) : null}
           </Dropdown.Menu>
         </Dropdown.Popover>
       </GuideAnchor>

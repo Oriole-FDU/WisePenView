@@ -120,6 +120,10 @@ const zhCNDrive = {
       success: '已添加 {{count}} 个文件到小组',
     },
   },
+  uploadMenu: {
+    menu: '上传',
+    menuAria: '上传菜单',
+  },
   videoUpload: {
     title: '上传视频',
     addToQueue: '添加到上传队列',

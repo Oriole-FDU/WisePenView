@@ -1,5 +1,5 @@
 export interface CreateMenuItem {
-  id: 'folder' | 'drawio' | 'note' | 'importNote' | 'skill' | 'agent' | 'upload' | 'uploadVideo';
+  id: 'folder' | 'note' | 'drawio' | 'skill' | 'agent';
   label: string;
   disabled?: boolean;
 }

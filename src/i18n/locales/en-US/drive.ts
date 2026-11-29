@@ -123,6 +123,10 @@ const enUSDrive = {
       success: '{{count}} files added to the group',
     },
   },
+  uploadMenu: {
+    menu: 'Upload',
+    menuAria: 'Upload menu',
+  },
   videoUpload: {
     title: 'Upload videos',
     addToQueue: 'Add to upload queue',
