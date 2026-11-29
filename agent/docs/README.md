@@ -31,6 +31,7 @@
 - `architecture-guidelines.md`：ESLint 文件长度告警、拆分决策、目录归属与高内聚低耦合。
 - `component-boundary.md`：组件放置、复用范围和 base/business 边界。
 - `component-structure.md`：组件固定入口、有参数时的类型契约、按需就近样式，以及 `_parts`、`_hooks`、`_common` 的统一目录与依赖边界。
+- `component-event-chain.md`：一次用户操作的后续步骤、共同父层编排与完成标志中继门禁。
 - `component-react.md`：React、Hooks、JSX、TypeScript 和副作用治理。
 - `context.md`：Context 的组成、归属、Provider 和消费规范。
 - `component-controller.md`：复杂组件和 Controller 拆分。

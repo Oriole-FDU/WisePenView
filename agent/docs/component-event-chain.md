@@ -1,0 +1,97 @@
+# 事件后续步骤沿事件链执行
+
+本契约适用于组件、页面和行为 Hook 中由一次用户操作引出的后续步骤。它从 `codex/component-hook-contracts` 的第一项契约独立落地；其他 Hook 拆分、派生值、查询和外部同步治理继续单独推进。
+
+## 责任与边界
+
+- 删除、提交、发送等动作成功后的清理、刷新、关闭和跳转，由原事件处理函数、请求的 `onSuccess`，或共同父层提供的语义回调继续执行。
+- 同一能力内的不变量由该能力完成；兄弟能力的协作在共同父层显式连接，例如向动作能力传入 `onDeleteSuccess`，由父层清理选中并刷新导航。
+- 请求状态用于显示加载、错误和结果。不得写入完成标志、计数器、结果对象或 ref，再由 Effect 猜测发生了什么并调用另一项业务动作。
+- 不为传递命令新增 store、版本号、事件总线或生命周期包装。仅把 Effect 搬进 Hook，或改为 `useUpdateEffect`、`useMount`，不会恢复事件链。
+- 原有失败处理、取消与过期结果隔离继续生效。失败后不执行成功步骤，不把已被请求封装消费的错误重复上报，也不因刷新失败再次提交写操作。是否等待异步回调由现有调用契约决定，本项不统一改写 Promise 消费协议。
+
+跨视图的数据失效通知、随查询条件变化的读取，以及 DOM、编辑器、连接和订阅的同步有自己的生命周期，不能仅凭出现 Effect 判错。需要 DOM 提交后的聚焦、测量、滚动和动画仍可由同步过程负责；要说明具体外部对象、输入和释放方式。不得把业务刷新藏在 DOM 同步之中。
+
+## 正例与反例
+
+反例：删除事件只写入标志，再由 Effect 执行后续流程。
+
+```tsx
+const [deleted, setDeleted] = useState(false);
+
+const handleDelete = async () => {
+  await actions.deleteSelected();
+  setDeleted(true);
+};
+
+useEffect(() => {
+  if (!deleted) return;
+  selection.clear();
+  navigation.refresh();
+}, [deleted, selection, navigation]);
+```
+
+正例：同一次操作的后续步骤由共同父层显式编排。
+
+```tsx
+const handleDelete = async () => {
+  await actions.deleteSelected();
+  selection.clear();
+  navigation.refresh();
+};
+```
+
+删除成功、清理选中和刷新属于同一次用户操作。反例拆散了触发链，第二次写入相同的 `true` 也不能表达又一次删除成功；正例在成功后直接继续。失败处理仍遵循 [错误契约](error.md)，不能把仅供显示的请求状态当成跨能力命令总线。
+
+使用请求 Hook 时，成功回调也是事件链的一部分：
+
+```tsx
+const deletion = useApi(deleteSelected, {
+  manual: true,
+  onSuccess: () => {
+    selection.clear();
+    navigation.refresh();
+  },
+});
+
+const handleDelete = () => deletion.run();
+```
+
+以上是结构示意，实际参数、权限和错误消费沿用已有服务与请求封装。不要为了照搬示例新增公共抽象。
+
+## 生产参考
+
+- `src/components/business/Drive/TableDrive/index.tsx`：组合根通过 `handleNodeActionSuccess` 连接动作、选中清理和导航刷新。
+- `src/components/business/Chat/index.tsx`：共同父层将会话通知交给发送能力；发送被接受后直接通知会话能力刷新新会话列表，不监听展示状态判断发送是否发生。
+
+Chat 的发送接受与流完成是不同时间点。现有发送入口接受后即清理输入上下文；列表通知沿同一条接受链执行，不等待整轮流完成，也不把流失败误称为发送成功。新建会话的待通知标记按会话 ID 消费；切换会话、重复发送和迟到通知不能刷新错误会话。
+
+## 静态门禁
+
+`lint/event-chain.js` 的 `wisepen/no-event-effect-relay` 通过 [公共契约入口](lint.md) 登记为 `event-chain` 专题。最终默认级别为 `error`，由既有 `pnpm lint`、预推送和 CI 执行，不另建扫描脚本。
+
+```bash
+pnpm lint:event-chain
+pnpm lint
+```
+
+规则只阻止可以在单文件内追踪的完成标志中继：
+
+1. React `useState` 创建布尔标志。
+2. 同一词法作用域内的异步函数在 `await` 后直接调用 setter 写入布尔值。
+3. Effect 读取该标志，并直接调用后续函数；只重置标志或同步 DOM ref 的调用不作为业务命令报告。
+4. Effect 不包含资源释放返回值；含释放的同步过程留给人工审查，不能据此认定业务命令合法。
+
+根据实际 import 绑定识别 React Effect、ahooks 生命周期包装，以及命名别名、命名空间、静态属性和局部 const 转发；同名普通函数和参数遮蔽不误报。Effect 的具名本地函数也参与检查。没有路径白名单、整文件豁免或存量总数基线。
+
+这是有限的结构检查，不能证明所有事件链都正确。跨文件状态、请求 Hook 的 `loading/data`、计数器、对象载荷、ref、间接函数调用、任意控制流和自定义生命周期包装仍需人工沿调用链审查；不得以未命中为理由引入这些旁路。布尔状态初始化、setter 更新函数和复杂 Promise 链也不在本轮静态证明范围内。React Hooks 的调用合法性与依赖完整性仍由现有规则检查。
+
+## Review 与迁移验收
+
+- 找到事件源、成功边界和后续消费者，确认这些步骤是否属于同一次操作。
+- 按原契约保留失败、重复操作、取消、卸载和对象切换行为；删除失去用途的标志、Effect、方法和公开字段。
+- 有真实外部同步时保留同步边界，不能为了清零诊断提前执行依赖 DOM 的步骤。
+- 文档、规则、生产迁移和门禁分开提交；规则先用于盘点，迁移后升为阻塞，不长期停留在 warning。
+- 一次性规则探针留在仓库外，覆盖正反例、别名、遮蔽、重复操作和失败路径；不为本项新增逐业务常驻测试。
+
+依据：React 的 [你可能不需要 Effect](https://react.dev/learn/you-might-not-need-an-effect) 中事件处理与计算链的区分，以及 [将事件与 Effect 分开](https://react.dev/learn/separating-events-from-effects)。
