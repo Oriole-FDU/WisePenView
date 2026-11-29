@@ -114,11 +114,6 @@ export function useNoteEditorHydration({
   scheduleBodyContentHashRefresh: () => void;
 }) {
   const { t } = useTranslation('note');
-  const persistInitialEmptyBlock = useMemoizedFn(() => {
-    if (!collaborationReady || !canWrite || aiDiffPreview) return;
-    persistInitialEmptyNoteBlock(editor);
-  });
-
   /**
    * @wisepen-manual-effect
    * 执行时机：协作编辑器就绪或资源切换后初始化空正文并消费该资源待导入的 Markdown。
@@ -145,16 +140,8 @@ export function useNoteEditorHydration({
         });
       }
     }
-    persistInitialEmptyBlock();
-  }, [
-    aiDiffPreview,
-    canWrite,
-    collaborationReady,
-    editor,
-    persistInitialEmptyBlock,
-    resourceId,
-    t,
-  ]);
+    if (canWrite && !aiDiffPreview) persistInitialEmptyNoteBlock(editor);
+  }, [aiDiffPreview, canWrite, collaborationReady, editor, resourceId, t]);
 
   const applyAiDiffPreview = useMemoizedFn(() => {
     if (!collaborationReady || !aiDiffPreview) return;
