@@ -18,6 +18,8 @@
 
 接口字段、权限、后端行为或正式环境现象不明确时先确认，不用兜底代码掩盖。
 
+涉及 Hook、副作用或操作后续流程时，按 `agent/docs/component-event-chain.md` 的语义审核步骤记录真实触发链，并检查请求包装和同类调用；区分已确认违规、候选与合法同步，不将 lint 零命中作为排除依据。
+
 ## 阶段三：实现与验证
 
 默认从 `main` 创建符合 `agent/docs/commit.md` 的 `fix/<topic>` 分支；大任务使用 Codex Worktree。修改完成后按 `agent/docs/verification.md` 验证，运行态检查必须得到用户授权。

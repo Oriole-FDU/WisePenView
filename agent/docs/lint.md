@@ -10,16 +10,19 @@
 - `eslint.config.js`：通过 `contractRuleSettings` 启用规则；适用文件范围与目录例外仍由配置或专题规则负责。
 - `scripts/check-contract-lint.mjs`：运行项目 ESLint 配置，统一筛选、格式化诊断并设置退出码。
 
-当前 `error` 专题已接入错误契约的六条规则与原生错误语法限制；`component` 专题已接入组件目录、类型和私有边界契约，默认级别为 error。后续专题扩展自己的规则，公共注册和专项检查会直接读取新的规则对象，不复制检查脚本。
+当前 `error` 专题已接入错误契约的六条规则与原生错误语法限制；`component` 专题已接入组件目录、类型和私有边界契约，默认级别为 error。`event-chain` 专题阻止可追踪的异步完成标志中继，默认级别为 error。后续专题扩展自己的规则，公共注册和专项检查会直接读取新的规则对象，不复制检查脚本。
 
 ```bash
 pnpm lint                    # 全项目检查，遵守配置中的 error / warn 级别
 pnpm lint:contracts          # 一次扫描，检查所有已登记契约
+pnpm lint:event-chain        # 事件完成标志与 Effect 中继检查
 pnpm lint:error              # 等价于 node scripts/check-contract-lint.mjs error
 pnpm lint:component          # 等价于 node scripts/check-contract-lint.mjs component
 ```
 
 专项检查可以同时接受多个专题名；未知专题直接失败。只有已经登记的专题才可以被检查，尚未接入的查询规则不能被报告为检查通过。
+
+`event-chain` 专题的规则、静态覆盖与 [语义审核步骤](component-event-chain.md#如何做语义审核) 见事件链契约。当前门禁只定位部分异步完成标志中继；跨 Hook、自动请求、文档属性和复杂控制流仍需 AI 或人工沿真实调用链审核。不得将专项检查零命中解释为全仓清理完成，也不为模糊语义推断新增无证据的阻塞规则。
 
 ## 诊断与失败契约
 

@@ -137,16 +137,12 @@ export function useChatSessionController({ resourceChat }: UseChatSessionControl
     }
   });
 
-  /**
-   * 新建会话收到首个可渲染内容后通知侧栏刷新列表。
-   * 由顶层在拿到 turn 域的可渲染状态后调用。
-   */
-  const syncNewSessionHistoryRefresh = useMemoizedFn((hasRenderableContent: boolean) => {
-    if (currentSessionId == null || currentSessionId === '') return;
-    if (pendingHistoryRefreshRef.current !== currentSessionId) return;
-    if (!hasRenderableContent) return;
-    requestChatSessionHistoryRefresh();
+  /** 发送被接受后消费新建会话的列表通知；过期会话与重复通知不产生刷新。 */
+  const notifySendAccepted = useMemoizedFn((sessionId: string) => {
+    if (unmountedRef.current || routeLatest.current.sessionId !== sessionId) return;
+    if (pendingHistoryRefreshRef.current !== sessionId) return;
     pendingHistoryRefreshRef.current = undefined;
+    requestChatSessionHistoryRefresh();
   });
 
   const toggleSessionBar = () => {
@@ -192,7 +188,7 @@ export function useChatSessionController({ resourceChat }: UseChatSessionControl
     selectSession: handleSelectSession,
     sessionBarOpen,
     startNewChat,
-    syncNewSessionHistoryRefresh,
+    notifySendAccepted,
     toggleSessionBar,
   };
 }

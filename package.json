@@ -24,6 +24,7 @@
     "lint": "node scripts/check-domain-structure.mjs && eslint .",
     "lint:fix": "node scripts/check-domain-structure.mjs && eslint . --fix",
     "lint:contracts": "node scripts/check-contract-lint.mjs",
+    "lint:event-chain": "node scripts/check-contract-lint.mjs event-chain",
     "lint:error": "node scripts/check-contract-lint.mjs error",
     "lint:component": "node scripts/check-contract-lint.mjs component",
     "format:check": "prettier --check \"**/*.{js,jsx,mjs,cjs,ts,tsx,json,md,scss}\" \".github/**/*.{yml,yaml}\"",

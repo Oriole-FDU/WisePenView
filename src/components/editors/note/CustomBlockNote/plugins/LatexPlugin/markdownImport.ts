@@ -255,7 +255,6 @@ export const mathBlockMarkdownImport: NoteMarkdownBlockImport = {
       type: 'math',
       props: {
         expression,
-        autoEdit: false,
       },
     };
   },
@@ -283,7 +282,6 @@ export const inlineMathMarkdownImport: NoteMarkdownInlineImport = {
         type: 'inlineMath',
         props: {
           expression: segment.value,
-          autoOpenEdit: false,
         },
       });
     }
