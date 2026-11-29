@@ -44,7 +44,7 @@ export function useNoteOutlineRuntime({
   const selectionBlockIdRef = useRef<string | undefined>(undefined);
   const emittedActiveItemIdRef = useRef<string | undefined>(undefined);
 
-  const syncActiveItem = useMemoizedFn((force = false) => {
+  const syncActiveItem = (force = false) => {
     const onChange = callbacksLatest.current.onActiveItemChange;
     if (!onChange) return;
     let currentBlockId: string | undefined;
@@ -63,9 +63,9 @@ export function useNoteOutlineRuntime({
     if (emittedActiveItemIdRef.current === activeItemId) return;
     emittedActiveItemIdRef.current = activeItemId;
     onChange(activeItemId);
-  });
+  };
 
-  const emitItems = useMemoizedFn((items: readonly NoteOutlineItem[], force = false) => {
+  const emitItems = (items: readonly NoteOutlineItem[], force = false) => {
     const callbacks = callbacksLatest.current;
     if (!callbacks.onOutlineChange) return;
     const previous = emittedItemsRef.current;
@@ -82,7 +82,7 @@ export function useNoteOutlineRuntime({
     const nextItems = [...items];
     emittedItemsRef.current = nextItems;
     callbacks.onOutlineChange(nextItems);
-  });
+  };
 
   const refresh = useMemoizedFn((force = false) => {
     const callbacks = callbacksLatest.current;
@@ -92,14 +92,6 @@ export function useNoteOutlineRuntime({
     itemsByIdRef.current = new Map(projection.items.map((item) => [item.id, item]));
     emitItems(projection.items, force);
     syncActiveItem(true);
-  });
-
-  const scheduleFullRefresh = useMemoizedFn(() => {
-    if (refreshFrameRef.current !== null) return;
-    refreshFrameRef.current = window.requestAnimationFrame(() => {
-      refreshFrameRef.current = null;
-      refresh();
-    });
   });
 
   const updateChangedBlocks = useMemoizedFn((changedBlockIds: readonly string[]) => {
@@ -149,7 +141,12 @@ export function useNoteOutlineRuntime({
     const cleanup = transactions.subscribe(editor, (analysis) => {
       if (!analysis.docChanged) return;
       if (requiresOutlineFullRefresh(analysis) || analysis.structureChanged) {
-        scheduleFullRefresh();
+        if (refreshFrameRef.current === null) {
+          refreshFrameRef.current = window.requestAnimationFrame(() => {
+            refreshFrameRef.current = null;
+            refresh();
+          });
+        }
         return;
       }
       updateChangedBlocks(analysis.changedBlocks.map(({ id }) => id));
@@ -162,7 +159,7 @@ export function useNoteOutlineRuntime({
         refreshFrameRef.current = null;
       }
     };
-  }, [editor, refresh, scheduleFullRefresh, transactions, updateChangedBlocks]);
+  }, [editor, refresh, transactions, updateChangedBlocks]);
 
   return { syncActiveItem };
 }

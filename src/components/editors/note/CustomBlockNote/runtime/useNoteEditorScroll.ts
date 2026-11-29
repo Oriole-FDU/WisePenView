@@ -1,4 +1,4 @@
-import { useMemoizedFn, useUnmount } from 'ahooks';
+import { useUnmount } from 'ahooks';
 import { useRef } from 'react';
 
 import {
@@ -45,7 +45,7 @@ export function useNoteEditorScroll(editor: CustomBlockNoteEditor) {
    * 装饰由 ProseMirror 写入 DOM。不能退回 classList —— 外部属性改动会被 DOMObserver
    * 判为 DOM 变更，目标块随即被重建，类名在绘制前就被抹掉。
    */
-  const flashBlock = useMemoizedFn((blockId: string) => {
+  const flashBlock = (blockId: string) => {
     const view = editor.prosemirrorView;
     if (flashTimerRef.current !== null) {
       window.clearTimeout(flashTimerRef.current);
@@ -60,29 +60,30 @@ export function useNoteEditorScroll(editor: CustomBlockNoteEditor) {
       flashTimerRef.current = null;
       setNoteAnchorHighlightBlock(view, null);
     }, NOTE_ANCHOR_HIGHLIGHT_DURATION_MS);
-  });
+  };
 
-  const scrollToTarget = useMemoizedFn(
-    (resolveTarget: NoteScrollTargetResolver, options: NoteScrollTargetOptions = {}) => {
-      const navigationId = ++navigationIdRef.current;
-      if (queuedFrameRef.current !== null) window.cancelAnimationFrame(queuedFrameRef.current);
+  const scrollToTarget = (
+    resolveTarget: NoteScrollTargetResolver,
+    options: NoteScrollTargetOptions = {}
+  ) => {
+    const navigationId = ++navigationIdRef.current;
+    if (queuedFrameRef.current !== null) window.cancelAnimationFrame(queuedFrameRef.current);
 
-      queuedFrameRef.current = window.requestAnimationFrame(() => {
-        queuedFrameRef.current = null;
-        const target = resolveTarget();
-        if (!target?.isConnected) return;
-        void scrollNoteEditorTargetIntoView(target).then(() => {
-          // 新导航已开始或组件已卸载时不再闪烁，避免旧目标在新导航结束后闪一下
-          if (navigationIdRef.current !== navigationId) return;
-          const blockId = options.flash ? resolveAnchorHighlightBlockId(target) : null;
-          if (blockId) flashBlock(blockId);
-        });
+    queuedFrameRef.current = window.requestAnimationFrame(() => {
+      queuedFrameRef.current = null;
+      const target = resolveTarget();
+      if (!target?.isConnected) return;
+      void scrollNoteEditorTargetIntoView(target).then(() => {
+        // 新导航已开始或组件已卸载时不再闪烁，避免旧目标在新导航结束后闪一下
+        if (navigationIdRef.current !== navigationId) return;
+        const blockId = options.flash ? resolveAnchorHighlightBlockId(target) : null;
+        if (blockId) flashBlock(blockId);
       });
-    }
-  );
+    });
+  };
 
   /** 返回是否在文档中命中目标块，调用方据此决定重试或失败提示。 */
-  const scrollToAnchor = useMemoizedFn((anchor: NoteEditorAnchor): boolean => {
+  const scrollToAnchor = (anchor: NoteEditorAnchor): boolean => {
     if (anchor.kind === 'block') {
       if (!editor.getBlock(anchor.blockId)) return false;
       try {
@@ -102,7 +103,7 @@ export function useNoteEditorScroll(editor: CustomBlockNoteEditor) {
       { flash: true }
     );
     return true;
-  });
+  };
 
   return { scrollToAnchor, scrollToTarget };
 }

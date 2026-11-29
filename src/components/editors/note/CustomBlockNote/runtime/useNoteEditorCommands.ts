@@ -1,5 +1,4 @@
 import { TextSelection } from '@tiptap/pm/state';
-import { useMemoizedFn } from 'ahooks';
 
 import { AI_DIFF_DISPLAY_MODE } from '@/domains/Note';
 
@@ -45,17 +44,17 @@ export function useNoteEditorCommands(
   const { titleContainer } = useNoteEditorSessionContext();
   const dispatch = useNoteInteractionStore((state) => state.dispatch);
   const displayMode = useNoteInteractionStore((state) => state.review.displayMode);
-  const dispatchSearchMeta = useMemoizedFn((meta: SearchExtensionMeta) => {
+  const dispatchSearchMeta = (meta: SearchExtensionMeta) => {
     const view = editor.prosemirrorView;
     view.dispatch(view.state.tr.setMeta(searchPluginKey, meta).setMeta('addToHistory', false));
-  });
+  };
 
-  const clearFind = useMemoizedFn(() => {
+  const clearFind = () => {
     dispatchSearchMeta({ query: '', matches: [], activeIndex: -1 });
     dispatch({ type: 'FIND_RESULT_CHANGED', result: null });
-  });
+  };
 
-  const collapseSelection = useMemoizedFn(() => {
+  const collapseSelection = () => {
     const view = editor.prosemirrorView;
     const { selection } = view.state;
     if (selection.empty) return;
@@ -64,9 +63,9 @@ export function useNoteEditorCommands(
     tr.setSelection(TextSelection.create(view.state.doc, selection.head));
     tr.setMeta('addToHistory', false);
     view.dispatch(tr);
-  });
+  };
 
-  const findMatches = useMemoizedFn((query: string): NoteFindResult | null => {
+  const findMatches = (query: string): NoteFindResult | null => {
     const trimmedQuery = query.trim();
     if (!trimmedQuery) {
       clearFind();
@@ -98,9 +97,9 @@ export function useNoteEditorCommands(
 
     dispatch({ type: 'FIND_RESULT_CHANGED', result: null });
     return null;
-  });
+  };
 
-  const findNext = useMemoizedFn((): NoteFindResult | null => {
+  const findNext = (): NoteFindResult | null => {
     const state = searchPluginKey.getState(editor.prosemirrorView.state);
     if (!state || state.matches.length === 0) return null;
     const activeIndex = (state.activeIndex + 1) % state.matches.length;
@@ -121,9 +120,9 @@ export function useNoteEditorCommands(
     const result = { current: activeIndex + 1, total: state.matches.length };
     dispatch({ type: 'FIND_RESULT_CHANGED', result });
     return result;
-  });
+  };
 
-  const findPrev = useMemoizedFn((): NoteFindResult | null => {
+  const findPrev = (): NoteFindResult | null => {
     const state = searchPluginKey.getState(editor.prosemirrorView.state);
     if (!state || state.matches.length === 0) return null;
     const activeIndex = state.activeIndex <= 0 ? state.matches.length - 1 : state.activeIndex - 1;
@@ -144,15 +143,15 @@ export function useNoteEditorCommands(
     const result = { current: activeIndex + 1, total: state.matches.length };
     dispatch({ type: 'FIND_RESULT_CHANGED', result });
     return result;
-  });
+  };
 
-  const getSearchResult = useMemoizedFn((): NoteFindResult | null => {
+  const getSearchResult = (): NoteFindResult | null => {
     const state = searchPluginKey.getState(editor.prosemirrorView.state);
     if (!state || state.matches.length === 0) return null;
     return { current: state.activeIndex + 1, total: state.matches.length };
-  });
+  };
 
-  const replaceMatches = useMemoizedFn((replacement: string, replaceAll: boolean) => {
+  const replaceMatches = (replacement: string, replaceAll: boolean) => {
     if (!canReplace) return { replaced: 0, result: getSearchResult() };
 
     const view = editor.prosemirrorView;
@@ -172,10 +171,10 @@ export function useNoteEditorCommands(
     const result = getSearchResult();
     if (result) scrollToTarget(() => findActiveSearchMatchElement(editor.prosemirrorView.dom));
     return { replaced: operations.length, result };
-  });
+  };
 
-  const replaceCurrent = useMemoizedFn((replacement: string) => replaceMatches(replacement, false));
-  const replaceAll = useMemoizedFn((replacement: string) => replaceMatches(replacement, true));
+  const replaceCurrent = (replacement: string) => replaceMatches(replacement, false);
+  const replaceAll = (replacement: string) => replaceMatches(replacement, true);
 
   return {
     focus: () => {

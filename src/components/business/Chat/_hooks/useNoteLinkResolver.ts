@@ -1,5 +1,3 @@
-import { useMemoizedFn } from 'ahooks';
-import { useMemo } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
 
 import type { MarkdownResourceResolver } from '@/components/base/Markdown';
@@ -20,6 +18,10 @@ function readOpenNoteId(pathname: string): string | null {
   return match.params.resourceId?.trim() || null;
 }
 
+function resolveUrl(url: string, kind: 'link' | 'image') {
+  return kind === 'link' && parseNoteLinkUrl(url) ? url : undefined;
+}
+
 /**
  * 助手消息中的原文链接解析器。
  *
@@ -33,11 +35,7 @@ export function useNoteLinkResolver(): MarkdownResourceResolver {
     (state) => state.requestExternalNavigation
   );
 
-  const resolveUrl = useMemoizedFn((url: string, kind: 'link' | 'image') =>
-    kind === 'link' && parseNoteLinkUrl(url) ? url : undefined
-  );
-
-  const onLinkClick = useMemoizedFn((url: string) => {
+  const onLinkClick = (url: string) => {
     const target = parseNoteLinkUrl(url);
     if (!target) return false;
 
@@ -51,14 +49,7 @@ export function useNoteLinkResolver(): MarkdownResourceResolver {
       openResource({ resourceId: target.resourceId, resourceType: RESOURCE_KIND.NOTE });
     }
     return true;
-  });
+  };
 
-  /**
-   * @wisepen-manual-memo
-   * 为什么：resolver 会作为 Markdown 上下文值下发，身份变化会让该消息的渲染树整体重渲染。
-   * 收益：只有分发依赖（当前位置、打开资源能力、派发函数）变化时才更新 resolver 身份。
-   * 失效条件：把渲染期易变值（如时间戳或每帧变化的位置）纳入 resolver 时，需要改为按需读取。
-   */
-  const resolver = useMemo(() => ({ onLinkClick, resolveUrl }), [onLinkClick, resolveUrl]);
-  return resolver;
+  return { onLinkClick, resolveUrl };
 }

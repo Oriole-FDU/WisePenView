@@ -36,8 +36,10 @@ export default defineConfig([
     plugins: {
       'simple-import-sort': simpleImportSort,
       'unused-imports': unusedImports,
+      wisepen: wisePenPlugin,
     },
     rules: {
+      'wisepen/no-memoized-fn': 'warn',
       'no-unused-vars': 'off',
       'unused-imports/no-unused-imports': 'error',
       'unused-imports/no-unused-vars': [
@@ -102,7 +104,6 @@ export default defineConfig([
       'no-restricted-syntax': ['error', ...projectRestrictedSyntaxRules],
       'wisepen/no-use-effect': 'warn',
       'wisepen/domain-conventions': 'warn',
-      'wisepen/no-memoized-fn': 'warn',
       'wisepen/no-memoization': 'warn',
     },
   },

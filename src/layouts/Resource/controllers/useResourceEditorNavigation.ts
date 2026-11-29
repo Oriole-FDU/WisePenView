@@ -1,4 +1,3 @@
-import { useMemoizedFn } from 'ahooks';
 import { useEffect } from 'react';
 import { useBeforeUnload, useBlocker } from 'react-router-dom';
 
@@ -21,21 +20,19 @@ export function useResourceEditorNavigation(
   host: ReturnType<typeof createEditorHost>,
   requestExit: (reason: EditorExitReason) => Promise<boolean>
 ) {
-  const shouldBlock = useMemoizedFn(
-    ({
-      currentLocation,
-      nextLocation,
-    }: {
-      currentLocation: { pathname: string; search: string };
-      nextLocation: { pathname: string; search: string };
-    }) => {
-      if (!host.getSnapshot()) return false;
-      if (currentLocation.pathname !== nextLocation.pathname) return true;
-      return (
-        stripChatSessionParam(currentLocation.search) !== stripChatSessionParam(nextLocation.search)
-      );
-    }
-  );
+  const shouldBlock = ({
+    currentLocation,
+    nextLocation,
+  }: {
+    currentLocation: { pathname: string; search: string };
+    nextLocation: { pathname: string; search: string };
+  }) => {
+    if (!host.getSnapshot()) return false;
+    if (currentLocation.pathname !== nextLocation.pathname) return true;
+    return (
+      stripChatSessionParam(currentLocation.search) !== stripChatSessionParam(nextLocation.search)
+    );
+  };
   const blocker = useBlocker(shouldBlock);
   useBeforeUnload(
     (event) => {
@@ -45,12 +42,8 @@ export function useResourceEditorNavigation(
     },
     { capture: true }
   );
-  const resolveNavigation = useMemoizedFn((allowed: boolean) => {
-    if (blocker.state !== 'blocked') return;
-    if (allowed) blocker.proceed();
-    else blocker.reset();
-  });
   const blockedKey = blocker.state === 'blocked' ? blocker.location.key : undefined;
+  const { proceed, reset } = blocker;
   /**
    * @wisepen-manual-effect
    * 执行时机：路由器提交新的离开意图并进入 blocked 状态时。
@@ -58,14 +51,16 @@ export function useResourceEditorNavigation(
    * cleanup：中止旧意图并忽略迟到结果，禁止恢复已失效的跳转。
    */
   useEffect(() => {
-    if (!blockedKey) return;
+    if (!blockedKey || !proceed || !reset) return;
     let active = true;
     void requestExit('leave-page').then((allowed) => {
-      if (active) resolveNavigation(allowed);
+      if (!active) return;
+      if (allowed) proceed();
+      else reset();
     });
     return () => {
       active = false;
       host.cancelExit();
     };
-  }, [blockedKey, host, requestExit, resolveNavigation]);
+  }, [blockedKey, host, proceed, requestExit, reset]);
 }

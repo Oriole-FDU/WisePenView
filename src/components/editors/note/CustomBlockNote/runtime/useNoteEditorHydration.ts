@@ -1,5 +1,4 @@
 import { toast } from '@heroui/react';
-import { useMemoizedFn } from 'ahooks';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type * as Y from 'yjs';
@@ -114,36 +113,6 @@ export function useNoteEditorHydration({
   scheduleBodyContentHashRefresh: () => void;
 }) {
   const { t } = useTranslation('note');
-  const applyPendingMarkdownImport = useMemoizedFn(() => {
-    if (!collaborationReady) {
-      return;
-    }
-
-    const pendingImport = usePendingNoteImportStore.getState().pendingByResourceId[resourceId];
-    if (!pendingImport) {
-      return;
-    }
-
-    try {
-      const blocks = importNoteMarkdown(editor, notePluginRegistry, pendingImport.markdown);
-      if (blocks.length > 0) {
-        editor.replaceBlocks(editor.document, blocks);
-      }
-      usePendingNoteImportStore.getState().removePendingImport(resourceId);
-      toast.success(t('import.success', { fileName: pendingImport.sourceFileName }));
-    } catch (error) {
-      usePendingNoteImportStore.getState().removePendingImport(resourceId);
-      reportError(error, {
-        message: (message) => t('import.failed', { message }),
-      });
-    }
-  });
-
-  const persistInitialEmptyBlock = useMemoizedFn(() => {
-    if (!collaborationReady || !canWrite || aiDiffPreview) return;
-    persistInitialEmptyNoteBlock(editor);
-  });
-
   /**
    * @wisepen-manual-effect
    * 执行时机：协作编辑器就绪或资源切换后初始化空正文并消费该资源待导入的 Markdown。
@@ -152,24 +121,26 @@ export function useNoteEditorHydration({
    * cleanup：导入是同步事务且消费后立即移除待办，无需清理。
    */
   useEffect(() => {
-    applyPendingMarkdownImport();
-    persistInitialEmptyBlock();
-  }, [
-    aiDiffPreview,
-    applyPendingMarkdownImport,
-    canWrite,
-    collaborationReady,
-    persistInitialEmptyBlock,
-    resourceId,
-  ]);
+    if (!collaborationReady) return;
 
-  const applyAiDiffPreview = useMemoizedFn(() => {
-    if (!collaborationReady || !aiDiffPreview) return;
-    if (initializeAiDiffPreview({ doc, editor, preview: aiDiffPreview })) {
-      undoManager.clear();
-      scheduleBodyContentHashRefresh();
+    const pendingImport = usePendingNoteImportStore.getState().pendingByResourceId[resourceId];
+    if (pendingImport) {
+      try {
+        const blocks = importNoteMarkdown(editor, notePluginRegistry, pendingImport.markdown);
+        if (blocks.length > 0) {
+          editor.replaceBlocks(editor.document, blocks);
+        }
+        usePendingNoteImportStore.getState().removePendingImport(resourceId);
+        toast.success(t('import.success', { fileName: pendingImport.sourceFileName }));
+      } catch (error) {
+        usePendingNoteImportStore.getState().removePendingImport(resourceId);
+        reportError(error, {
+          message: (message) => t('import.failed', { message }),
+        });
+      }
     }
-  });
+    if (canWrite && !aiDiffPreview) persistInitialEmptyNoteBlock(editor);
+  }, [aiDiffPreview, canWrite, collaborationReady, editor, resourceId, t]);
 
   /**
    * @wisepen-manual-effect
@@ -178,6 +149,18 @@ export function useNoteEditorHydration({
    * cleanup：初始化是同步且按 Y.Doc 幂等记录的事务，无需清理。
    */
   useEffect(() => {
-    applyAiDiffPreview();
-  }, [aiDiffPreview, applyAiDiffPreview, collaborationReady, resourceId]);
+    if (!collaborationReady || !aiDiffPreview) return;
+    if (initializeAiDiffPreview({ doc, editor, preview: aiDiffPreview })) {
+      undoManager.clear();
+      scheduleBodyContentHashRefresh();
+    }
+  }, [
+    aiDiffPreview,
+    collaborationReady,
+    doc,
+    editor,
+    resourceId,
+    scheduleBodyContentHashRefresh,
+    undoManager,
+  ]);
 }

@@ -1,5 +1,5 @@
 import { Alert } from '@heroui/react';
-import { useMemoizedFn, useUnmount } from 'ahooks';
+import { useUnmount } from 'ahooks';
 import { Download, History } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -141,7 +141,7 @@ function NoteWorkspace({ resourceId, noteInfoDisplay, onRefreshNoteInfo }: NoteW
     }
   });
 
-  const handleMainScroll = useMemoizedFn(() => {
+  const handleMainScroll = () => {
     setIsMainScrolling(true);
     if (scrollBarHideTimerRef.current !== null) {
       window.clearTimeout(scrollBarHideTimerRef.current);
@@ -150,7 +150,7 @@ function NoteWorkspace({ resourceId, noteInfoDisplay, onRefreshNoteInfo }: NoteW
       setIsMainScrolling(false);
       scrollBarHideTimerRef.current = null;
     }, 700);
-  });
+  };
 
   /**
    * @wisepen-manual-effect

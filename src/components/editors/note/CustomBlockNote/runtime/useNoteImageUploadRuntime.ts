@@ -41,26 +41,26 @@ export function useNoteImageUploadRuntime({
   const tasksRef = useRef(new Map<string, NoteImageUploadTask>());
   const [pendingCount, setPendingCount] = useState(0);
 
-  const syncPendingCount = useMemoizedFn(() => {
+  const syncPendingCount = () => {
     const count = tasksRef.current.size;
     setPendingCount(count);
     onPendingCountChange?.(count);
-  });
+  };
 
-  const startUpload = useMemoizedFn((blockId: string | undefined) => {
+  const startUpload = (blockId: string | undefined) => {
     if (!blockId) return;
     tasksRef.current.set(blockId, { failed: false });
     syncPendingCount();
-  });
+  };
 
-  const markUploadFailed = useMemoizedFn((blockId: string | undefined, error: unknown) => {
+  const markUploadFailed = (blockId: string | undefined, error: unknown) => {
     if (!blockId) return;
     const task = tasksRef.current.get(blockId);
     if (task) {
       task.failed = true;
       task.error = error;
     }
-  });
+  };
 
   const finishUpload = useMemoizedFn((blockId: string | undefined) => {
     if (!blockId) return false;
@@ -74,10 +74,10 @@ export function useNoteImageUploadRuntime({
     return task.failed;
   });
 
-  const dispose = useMemoizedFn(() => {
+  const dispose = () => {
     tasksRef.current.clear();
     syncPendingCount();
-  });
+  };
 
   const uploadFile = useMemoizedFn<NoteUploadFile>(async (file, blockId) => {
     startUpload(blockId);

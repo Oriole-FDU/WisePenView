@@ -70,9 +70,9 @@ function NoteEditorSessionRuntime({
     aiDiffControls: null,
     title: null,
   });
-  const setSlot = useMemoizedFn((name: NoteEditorSlotName, node: HTMLElement | null) => {
+  const setSlot = (name: NoteEditorSlotName, node: HTMLElement | null) => {
     setSlots((current) => (current[name] === node ? current : { ...current, [name]: node }));
-  });
+  };
   const isConnected = status === 'connected';
   const isDisconnected = useSmoothFlag(status === 'disconnected', 2000, 2000);
   const value = {

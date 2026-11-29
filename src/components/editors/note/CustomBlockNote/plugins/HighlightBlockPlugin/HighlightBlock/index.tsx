@@ -1,7 +1,6 @@
 // TODO：该入口导出 BlockNote 插件或 spec，非独立组件，HighlightBlockRenderProps 依赖本地运行值的 typeof 推导；需结合插件契约单独处理。
 /* eslint-disable react-refresh/only-export-components -- BlockNote block spec 与展示组件同文件 */
 import { createReactBlockSpec, type ReactCustomBlockRenderProps } from '@blocknote/react';
-import { useMemoizedFn } from 'ahooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -24,13 +23,13 @@ function HighlightIconPicker({ block, editor }: HighlightBlockRenderProps) {
   const [open, setOpen] = useState(false);
   const props = readHighlightBlockProps(block as unknown as Record<string, unknown>);
 
-  const handleSelect = useMemoizedFn((emojiId: string) => {
+  const handleSelect = (emojiId: string) => {
     const icon = emojiId.trim();
     if (!icon) return;
     editor.updateBlock(block, { props: { icon } });
     setOpen(false);
     window.setTimeout(() => editor.focus());
-  });
+  };
 
   return (
     <AppPopover isOpen={open} onOpenChange={setOpen} deferContent={false}>

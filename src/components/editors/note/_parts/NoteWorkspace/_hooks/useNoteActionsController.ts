@@ -1,5 +1,4 @@
 import { toast } from '@heroui/react';
-import { useMemoizedFn } from 'ahooks';
 import type { TFunction } from 'i18next';
 import { type RefObject, useEffect, useState } from 'react';
 
@@ -71,7 +70,7 @@ export function useNoteActionsController({
         revision,
       });
   }, [noteClientContentSignature, resourceId]);
-  const handlePrintPdf = useMemoizedFn(async () => {
+  const handlePrintPdf = async () => {
     const bodyApi = bodyEditorRef.current;
     if (!bodyApi) {
       toast.info(t('export.editorNotReady'));
@@ -90,9 +89,9 @@ export function useNoteActionsController({
     } finally {
       setExportPending(false);
     }
-  });
+  };
 
-  const handleDownloadMarkdown = useMemoizedFn(async () => {
+  const handleDownloadMarkdown = async () => {
     const bodyApi = bodyEditorRef.current;
     if (!bodyApi) {
       toast.info(t('export.editorNotReady'));
@@ -113,9 +112,9 @@ export function useNoteActionsController({
     } finally {
       setExportPending(false);
     }
-  });
+  };
 
-  const handleDownloadDocx = useMemoizedFn(async () => {
+  const handleDownloadDocx = async () => {
     const bodyApi = bodyEditorRef.current;
     if (!bodyApi) {
       toast.info(t('export.editorNotReady'));
@@ -135,7 +134,7 @@ export function useNoteActionsController({
     } finally {
       setExportPending(false);
     }
-  });
+  };
 
   const noteChatStateProvider = createNoteChatStateProvider({
     resourceId,
@@ -143,7 +142,7 @@ export function useNoteActionsController({
     isClientContentSignaturePending: isNoteClientContentSignaturePending,
   });
 
-  const handleAskAi = useMemoizedFn((selection: NoteSelectionSnapshot) => {
+  const handleAskAi = (selection: NoteSelectionSnapshot) => {
     const { context, entries } = createNoteSelectionChatContext(resourceId, selection);
     setFrontendStates({
       source: FRONTEND_STATE_SOURCE.SELECTION,
@@ -152,7 +151,7 @@ export function useNoteActionsController({
     });
     setChatContext(context);
     openChatPanel();
-  });
+  };
 
   return {
     exportPending,

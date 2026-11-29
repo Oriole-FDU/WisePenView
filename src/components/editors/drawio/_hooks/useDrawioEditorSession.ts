@@ -1,4 +1,4 @@
-import { useEventListener, useLatest, useMemoizedFn } from 'ahooks';
+import { useEventListener, useLatest } from 'ahooks';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -21,6 +21,14 @@ interface UseDrawioEditorSessionOptions {
   resourceId: string;
 }
 
+function postToEditor(
+  iframe: HTMLIFrameElement | null,
+  origin: string,
+  message: DrawioEditorCommand
+) {
+  iframe?.contentWindow?.postMessage(JSON.stringify(message), origin);
+}
+
 export function useDrawioEditorSession({
   canEdit,
   drawioOrigin,
@@ -34,11 +42,9 @@ export function useDrawioEditorSession({
   const [editorReady, setEditorReady] = useState(false);
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [editorError, setEditorError] = useState<unknown>();
-  const postToEditor = useMemoizedFn((message: DrawioEditorCommand) => {
-    iframeRef.current?.contentWindow?.postMessage(JSON.stringify(message), drawioOrigin);
-  });
   const options = useLatest({
-    exportXml: () => postToEditor({ action: 'export', format: 'xml' }),
+    exportXml: () =>
+      postToEditor(iframeRef.current, drawioOrigin, { action: 'export', format: 'xml' }),
     persistXml: (xml: string, version: number) =>
       noteService.saveDrawIoSnapshot({
         resourceId,
@@ -94,7 +100,7 @@ export function useDrawioEditorSession({
     if (!message?.event) return;
     if (message.event === 'init') {
       setEditorReady(true);
-      postToEditor({
+      postToEditor(iframeRef.current, drawioOrigin, {
         action: 'load',
         autosave: canEdit ? 1 : 0,
         modified: false,
@@ -143,13 +149,13 @@ export function useDrawioEditorSession({
    */
   useEffect(() => {
     if (save.saveState === 'saved' || save.saveState === 'failed') {
-      postToEditor({
+      postToEditor(iframeRef.current, drawioOrigin, {
         action: 'status',
         message: t(`drawio.status.${save.saveState}`),
         modified: save.saveState !== 'saved',
       });
     }
-  }, [save.saveState, t, postToEditor]);
+  }, [drawioOrigin, save.saveState, t]);
   return {
     iframeRef,
     currentVersion: save.version,
