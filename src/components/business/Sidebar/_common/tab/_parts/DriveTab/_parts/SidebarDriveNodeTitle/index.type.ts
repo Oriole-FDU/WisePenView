@@ -18,4 +18,4 @@ export interface SidebarDriveNodeTitleProps {
 }
 
 export type SidebarDriveCreateAction =
-  'folder' | 'note' | 'importNote' | 'drawio' | 'skill' | 'agent' | 'upload';
+  'folder' | 'note' | 'importNote' | 'drawio' | 'skill' | 'agent' | 'upload' | 'uploadVideo';

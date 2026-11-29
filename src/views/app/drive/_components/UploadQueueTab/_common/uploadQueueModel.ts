@@ -1,12 +1,17 @@
 import type { TFunction } from 'i18next';
 
-import type { DriveUploadQueueItem } from '@/components/business/Drive/_store/useDriveUploadQueueStore';
+import type {
+  DriveUploadQueueItem,
+  DriveUploadQueueKind,
+} from '@/components/business/Drive/_store/useDriveUploadQueueStore';
 import type { DocumentProcessStatus, PendingDocItem } from '@/domains/Document';
 import {
   DOCUMENT_PROCESS,
   isDocumentCancelableStatus,
   isDocumentRetryableStatus,
 } from '@/domains/Document';
+import type { MediaProcessStatus, PendingMediaItem } from '@/domains/Media';
+import { isMediaCancelableStatus, isMediaRetryableStatus, MEDIA_PROCESS } from '@/domains/Media';
 
 export type UploadProgressPresentation =
   | { kind: 'loading'; label: string }
@@ -16,7 +21,8 @@ export type UploadProgressPresentation =
 
 export type UploadQueueRow = {
   queueRowKey: string;
-  documentId?: string;
+  taskKind: DriveUploadQueueKind;
+  taskId?: string;
   documentName: string;
   fileType: string;
   size: number;
@@ -36,54 +42,82 @@ const documentStatusKeyMap: Record<string, string> = {
   [DOCUMENT_PROCESS.FAILED]: 'uploadQueue.status.document.FAILED',
 };
 
+const mediaStatusKeyMap: Record<string, string> = {
+  [MEDIA_PROCESS.UPLOADING]: 'uploadQueue.status.media.UPLOADING',
+  [MEDIA_PROCESS.UPLOADED]: 'uploadQueue.status.media.UPLOADED',
+  [MEDIA_PROCESS.PROCESSING]: 'uploadQueue.status.media.PROCESSING',
+  [MEDIA_PROCESS.REGISTERING_RES]: 'uploadQueue.status.media.REGISTERING_RES',
+  [MEDIA_PROCESS.READY]: 'uploadQueue.status.media.READY',
+  [MEDIA_PROCESS.TRANSFER_TIMEOUT]: 'uploadQueue.status.media.TRANSFER_TIMEOUT',
+  [MEDIA_PROCESS.REGISTERING_RES_TIMEOUT]: 'uploadQueue.status.media.REGISTERING_RES_TIMEOUT',
+  [MEDIA_PROCESS.FAILED]: 'uploadQueue.status.media.FAILED',
+};
+
+const getTaskKey = (kind: DriveUploadQueueKind, taskId: string): string => `${kind}:${taskId}`;
+
 export function buildUploadQueueRows(
   localUploads: DriveUploadQueueItem[],
-  pendingItems: PendingDocItem[],
+  pendingDocuments: PendingDocItem[],
+  pendingMedia: PendingMediaItem[],
   completedRows: UploadQueueRow[],
   t: TFunction<'drive'>
 ): UploadQueueRow[] {
-  const localUploadByDocumentId = new Map<string, DriveUploadQueueItem>();
+  const localUploadByTask = new Map<string, DriveUploadQueueItem>();
   localUploads.forEach((upload) => {
-    if (upload.documentId) {
-      localUploadByDocumentId.set(upload.documentId, upload);
-    }
+    if (upload.taskId) localUploadByTask.set(getTaskKey(upload.kind, upload.taskId), upload);
   });
 
-  const backendDocumentIds = new Set(
-    [...pendingItems, ...completedRows].flatMap((item) =>
-      item.documentId ? [item.documentId] : []
-    )
-  );
+  const backendTaskKeys = new Set([
+    ...pendingDocuments.map((item) => getTaskKey('document', item.documentId)),
+    ...pendingMedia.map((item) => getTaskKey('video', item.mediaId)),
+    ...completedRows.flatMap((item) =>
+      item.taskId ? [getTaskKey(item.taskKind, item.taskId)] : []
+    ),
+  ]);
   const localRows = localUploads
-    .filter((upload) => !upload.documentId || !backendDocumentIds.has(upload.documentId))
-    .map((upload) => mapLocalUploadToRow(upload, t));
-  const pendingRows = pendingItems.map((item, index) =>
-    mapPendingItemToRow(
-      item,
-      index,
-      item.documentId ? localUploadByDocumentId.get(item.documentId) : undefined,
-      t
+    .filter(
+      (upload) => !upload.taskId || !backendTaskKeys.has(getTaskKey(upload.kind, upload.taskId))
     )
+    .map((upload) => mapLocalUploadToRow(upload, t));
+  const documentRows = pendingDocuments.map((item) =>
+    mapPendingDocumentToRow(item, localUploadByTask.get(getTaskKey('document', item.documentId)), t)
   );
-  const activeRowKeys = new Set([...localRows, ...pendingRows].map((row) => row.queueRowKey));
+  const mediaRows = pendingMedia.map((item) =>
+    mapPendingMediaToRow(item, localUploadByTask.get(getTaskKey('video', item.mediaId)), t)
+  );
+  const activeRows = [...localRows, ...documentRows, ...mediaRows];
+  const activeRowKeys = new Set(activeRows.map((row) => row.queueRowKey));
 
-  return [
-    ...completedRows.filter((row) => !activeRowKeys.has(row.queueRowKey)),
-    ...localRows,
-    ...pendingRows,
-  ];
+  return [...completedRows.filter((row) => !activeRowKeys.has(row.queueRowKey)), ...activeRows];
 }
 
-export function mapCompletedPendingItemToRow(
+export function mapCompletedPendingDocumentToRow(
   item: PendingDocItem,
-  index: number,
   t: TFunction<'drive'>
 ): UploadQueueRow {
   return {
-    queueRowKey: getPendingQueueRowKey(item, index),
-    documentId: item.documentId,
+    queueRowKey: getPendingDocumentRowKey(item),
+    taskKind: 'document',
+    taskId: item.documentId,
     documentName: item.uploadMeta.documentName,
     fileType: item.uploadMeta.fileType,
+    size: item.uploadMeta.size,
+    presentation: { kind: 'done', label: t('uploadQueue.status.done') },
+    retryable: false,
+    cancelable: false,
+  };
+}
+
+export function mapCompletedPendingMediaToRow(
+  item: PendingMediaItem,
+  t: TFunction<'drive'>
+): UploadQueueRow {
+  return {
+    queueRowKey: getPendingMediaRowKey(item),
+    taskKind: 'video',
+    taskId: item.mediaId,
+    documentName: item.uploadMeta.originalFilename,
+    fileType: item.uploadMeta.sourceExtension,
     size: item.uploadMeta.size,
     presentation: { kind: 'done', label: t('uploadQueue.status.done') },
     retryable: false,
@@ -105,7 +139,8 @@ export function formatFileType(fileType: string): string {
 function mapLocalUploadToRow(upload: DriveUploadQueueItem, t: TFunction<'drive'>): UploadQueueRow {
   return {
     queueRowKey: `local:${upload.id}`,
-    documentId: upload.documentId,
+    taskKind: upload.kind,
+    taskId: upload.taskId,
     documentName: upload.filename,
     fileType: upload.fileType,
     size: upload.size,
@@ -115,23 +150,41 @@ function mapLocalUploadToRow(upload: DriveUploadQueueItem, t: TFunction<'drive'>
   };
 }
 
-function mapPendingItemToRow(
+function mapPendingDocumentToRow(
   item: PendingDocItem,
-  index: number,
   localUpload: DriveUploadQueueItem | undefined,
   t: TFunction<'drive'>
 ): UploadQueueRow {
   const status = item.documentStatus.status;
-  const hasDocumentId = Boolean(item.documentId);
   return {
-    queueRowKey: getPendingQueueRowKey(item, index),
-    documentId: item.documentId,
+    queueRowKey: getPendingDocumentRowKey(item),
+    taskKind: 'document',
+    taskId: item.documentId,
     documentName: item.uploadMeta.documentName,
     fileType: item.uploadMeta.fileType,
     size: item.uploadMeta.size,
-    presentation: resolvePendingUploadPresentation(item.documentStatus, localUpload, t),
-    retryable: hasDocumentId && isDocumentRetryableStatus(status),
-    cancelable: hasDocumentId && isDocumentCancelableStatus(status),
+    presentation: resolvePendingDocumentPresentation(item.documentStatus, localUpload, t),
+    retryable: isDocumentRetryableStatus(status),
+    cancelable: isDocumentCancelableStatus(status),
+  };
+}
+
+function mapPendingMediaToRow(
+  item: PendingMediaItem,
+  localUpload: DriveUploadQueueItem | undefined,
+  t: TFunction<'drive'>
+): UploadQueueRow {
+  const status = item.mediaStatus.status;
+  return {
+    queueRowKey: getPendingMediaRowKey(item),
+    taskKind: 'video',
+    taskId: item.mediaId,
+    documentName: item.uploadMeta.originalFilename,
+    fileType: item.uploadMeta.sourceExtension,
+    size: item.uploadMeta.size,
+    presentation: resolvePendingMediaPresentation(item.mediaStatus, localUpload, t),
+    retryable: isMediaRetryableStatus(status),
+    cancelable: isMediaCancelableStatus(status),
   };
 }
 
@@ -158,7 +211,7 @@ function resolveLocalUploadPresentation(
   return { kind: 'error', label: upload.errorMessage ?? t('uploadQueue.status.failed') };
 }
 
-function resolvePendingUploadPresentation(
+function resolvePendingDocumentPresentation(
   documentStatus: DocumentProcessStatus,
   localUpload: DriveUploadQueueItem | undefined,
   t: TFunction<'drive'>
@@ -166,7 +219,11 @@ function resolvePendingUploadPresentation(
   if (localUpload?.phase === 'failed') {
     return { kind: 'error', label: localUpload.errorMessage ?? t('uploadQueue.status.failed') };
   }
-  if (isFailedDocumentStatus(documentStatus.status)) {
+  if (
+    documentStatus.status === DOCUMENT_PROCESS.FAILED ||
+    documentStatus.status === DOCUMENT_PROCESS.TRANSFER_TIMEOUT ||
+    documentStatus.status === DOCUMENT_PROCESS.REGISTERING_RES_TIMEOUT
+  ) {
     return {
       kind: 'error',
       label:
@@ -190,15 +247,49 @@ function resolvePendingUploadPresentation(
   return { kind: 'loading', label: t('uploadQueue.status.processing') };
 }
 
-function isFailedDocumentStatus(status: string): boolean {
-  return (
-    status === DOCUMENT_PROCESS.FAILED ||
-    status === DOCUMENT_PROCESS.TRANSFER_TIMEOUT ||
-    status === DOCUMENT_PROCESS.REGISTERING_RES_TIMEOUT
-  );
+function resolvePendingMediaPresentation(
+  mediaStatus: MediaProcessStatus,
+  localUpload: DriveUploadQueueItem | undefined,
+  t: TFunction<'drive'>
+): UploadProgressPresentation {
+  if (localUpload?.phase === 'failed') {
+    return { kind: 'error', label: localUpload.errorMessage ?? t('uploadQueue.status.failed') };
+  }
+  if (
+    mediaStatus.status === MEDIA_PROCESS.FAILED ||
+    mediaStatus.status === MEDIA_PROCESS.TRANSFER_TIMEOUT ||
+    mediaStatus.status === MEDIA_PROCESS.REGISTERING_RES_TIMEOUT
+  ) {
+    return {
+      kind: 'error',
+      label:
+        mediaStatus.errorMessage ??
+        t(mediaStatusKeyMap[mediaStatus.status] ?? 'uploadQueue.status.media.FAILED'),
+    };
+  }
+  if (mediaStatus.status === MEDIA_PROCESS.READY || localUpload?.phase === 'done') {
+    return { kind: 'done', label: t('uploadQueue.status.done') };
+  }
+  if (mediaStatus.status === MEDIA_PROCESS.UPLOADING && localUpload?.phase === 'uploading') {
+    return {
+      kind: 'progress',
+      label: t('uploadQueue.status.uploading'),
+      progress: localUpload.progress,
+    };
+  }
+  if (mediaStatus.status === MEDIA_PROCESS.UPLOADING) {
+    return { kind: 'loading', label: t('uploadQueue.status.uploading') };
+  }
+  return {
+    kind: 'loading',
+    label: t(mediaStatusKeyMap[mediaStatus.status] ?? 'uploadQueue.status.processing'),
+  };
 }
 
-function getPendingQueueRowKey(item: PendingDocItem, index: number): string {
-  if (item.documentId) return `pending:${item.documentId}`;
-  return `pending:${item.uploadMeta.documentName}:${item.uploadMeta.uploaderId ?? 'unknown'}:${String(index)}`;
+function getPendingDocumentRowKey(item: PendingDocItem): string {
+  return `pending:document:${item.documentId}`;
+}
+
+function getPendingMediaRowKey(item: PendingMediaItem): string {
+  return `pending:video:${item.mediaId}`;
 }

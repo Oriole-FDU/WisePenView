@@ -1,5 +1,5 @@
 import { useMount, useUnmount } from 'ahooks';
-import { PanelRightClose, PanelRightOpen, Video } from 'lucide-react';
+import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -78,14 +78,11 @@ function CourseLearningLayoutContent() {
   /**
    * @wisepen-manual-effect
    * 执行时机：课程离开可承载资源面板的节点时。
-   * 不可替代原因：大纲首页或视频节点没有资源编辑器上报可用性，需要课程工作区主动清理槽位。
+   * 不可替代原因：大纲首页没有资源编辑器上报可用性，需要课程工作区主动清理槽位。
    * cleanup：没有订阅或延迟任务，无需清理。
    */
   useEffect(() => {
-    if (
-      activePanelId !== 'chat' &&
-      (selectedNode?.nodeType !== 'RESOURCE' || selectedNode.viewer === 'video')
-    ) {
+    if (activePanelId !== 'chat' && selectedNode?.nodeType !== 'RESOURCE') {
       closePanel();
     }
   }, [activePanelId, closePanel, selectedNode]);
@@ -139,35 +136,25 @@ function CourseLearningLayoutContent() {
       />
 
       <div className={styles.studyWorkspace}>
-        {selectedNode?.nodeType === 'RESOURCE' && selectedNode.viewer !== 'video'
-          ? null
-          : workspaceHeader}
+        {selectedNode?.nodeType === 'RESOURCE' ? null : workspaceHeader}
         <main className={styles.studyMain}>
           {selectedNode ? (
             selectedNode.nodeType === 'RESOURCE' ? (
-              selectedNode.viewer === 'video' ? (
-                <div className={styles.resourceViewer}>
-                  <Video size={44} aria-hidden />
-                  <h2>{selectedNode.title}</h2>
-                  <p>{t('outline.videoUnsupported')}</p>
-                </div>
-              ) : (
-                <CourseResourceHost
-                  key={selectedNode.nodeId}
-                  courseId={course.courseId}
-                  target={{
-                    resourceId: selectedNode.resourceId,
-                    resourceType: selectedNode.resourceType,
-                    resourceName: selectedNode.title,
-                    viewer: selectedNode.viewer,
-                  }}
-                  fallbackHeader={workspaceHeader}
-                  onTargetChange={(target) => {
-                    if (target.resourceId) navigation.openResource(target.resourceId);
-                  }}
-                  onClose={navigation.openCourseHome}
-                />
-              )
+              <CourseResourceHost
+                key={selectedNode.nodeId}
+                courseId={course.courseId}
+                target={{
+                  resourceId: selectedNode.resourceId,
+                  resourceType: selectedNode.resourceType,
+                  resourceName: selectedNode.title,
+                  viewer: selectedNode.viewer,
+                }}
+                fallbackHeader={workspaceHeader}
+                onTargetChange={(target) => {
+                  if (target.resourceId) navigation.openResource(target.resourceId);
+                }}
+                onClose={navigation.openCourseHome}
+              />
             ) : (
               <CourseOutlineOverview
                 key={selectedNode.nodeId}

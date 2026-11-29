@@ -471,7 +471,6 @@
   background: var(--surface);
 }
 
-.resourceViewer,
 .emptyMain {
   display: grid;
   min-height: 0;
@@ -483,24 +482,6 @@
   color: var(--muted);
   text-align: center;
   @include scrollbar.appSubtleScrollbar();
-}
-
-.resourceViewer h2 {
-  margin: var(--space-md) 0 0;
-  color: var(--foreground);
-  font-size: var(--font-size-heading-3);
-  font-weight: 600;
-}
-
-.resourceViewer span {
-  margin-top: var(--space-xs);
-  font-size: var(--font-size-sm);
-}
-
-.resourceViewer p {
-  max-width: 480px;
-  margin: var(--space-xl) 0 0;
-  line-height: 1.7;
 }
 
 @media (max-width: breakpoints.$breakpoint-md) {

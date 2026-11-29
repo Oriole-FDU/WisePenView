@@ -28,6 +28,7 @@ const RESOURCE_TYPE_ICON_TYPE_MAP: Record<string, ResourceIconType> = {
   mp4: 'video',
   mov: 'video',
   webm: 'video',
+  m4v: 'video',
   file: 'file',
   document: 'file',
 };

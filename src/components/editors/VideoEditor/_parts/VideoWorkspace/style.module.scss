@@ -1,0 +1,29 @@
+.container {
+  min-height: 0;
+}
+
+.content {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  padding: var(--space-md);
+  background: var(--background);
+}
+
+.stage {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--app-radius-content);
+  background: var(--surface);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  gap: var(--space-sm);
+  color: var(--muted);
+}

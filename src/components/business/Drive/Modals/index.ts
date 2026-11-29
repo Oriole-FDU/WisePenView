@@ -24,3 +24,5 @@ export { default as UploadDocumentModal } from './UploadDocumentModal';
 export type { UploadDocumentModalProps } from './UploadDocumentModal/index.type';
 export { default as UploadFileToGroupModal } from './UploadFileToGroupModal';
 export type { UploadFileToGroupModalProps } from './UploadFileToGroupModal/index.type';
+export { default as UploadVideoModal } from './UploadVideoModal';
+export type { UploadVideoModalProps } from './UploadVideoModal/index.type';

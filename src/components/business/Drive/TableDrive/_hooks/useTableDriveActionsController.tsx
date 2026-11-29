@@ -1,13 +1,8 @@
 import { toast } from '@heroui/react';
-import { type ChangeEvent, type ReactElement, useRef, useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { HiddenFileInput } from '@/components/base/Input';
-import {
-  DRIVE_DOCUMENT_FILE_ACCEPT,
-  getSupportedDriveDocumentFiles,
-  useDriveDocumentUpload,
-} from '@/components/business/Drive/_common/useDriveDocumentUpload';
 import { requestDriveRefresh } from '@/components/business/Drive/driveRefresh';
 import {
   DriveCreateModal,
@@ -20,7 +15,9 @@ import {
   TagMountPermissionModal,
   TagPermissionModal,
   TrashDeleteModal,
+  UploadDocumentModal,
   UploadFileToGroupModal,
+  UploadVideoModal,
 } from '@/components/business/Drive/Modals';
 import { useNewNoteStore } from '@/components/editors/note/_common/store/useNewNoteStore';
 import {
@@ -37,6 +34,7 @@ import { createError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
 import type { DriveActionTarget } from '../../_common/driveComponentModel';
 import { resolveCurrentDriveContainer } from '../../_common/driveComponentModel';
 import type { CreateMenuItem } from '../_parts/CreateMenu/index.type';
+import type { UploadMenuItem } from '../_parts/UploadMenu/index.type';
 import type { DriveTableRow, TableDriveActionConfig } from '../index.type';
 
 interface UseTableDriveActionsControllerParams {
@@ -55,10 +53,13 @@ interface UseTableDriveActionsControllerParams {
 
 interface UseTableDriveActionsControllerReturn {
   showCreateMenu: boolean;
+  showUploadMenu: boolean;
   showUploadToGroup: boolean;
   showManagePermission: boolean;
   createMenuItems: CreateMenuItem[];
+  uploadMenuItems: UploadMenuItem[];
   handleCreateMenuSelect: (id: CreateMenuItem['id']) => void;
+  handleUploadMenuSelect: (id: UploadMenuItem['id']) => void;
   openUploadToGroup: () => void;
   openTagAccessPermission: (tagId: string) => void;
   openTagMountPermission: (tagId: string) => void;
@@ -128,6 +129,8 @@ export function useTableDriveActionsController({
   );
 
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadDocumentOpen, setUploadDocumentOpen] = useState(false);
+  const [uploadVideoOpen, setUploadVideoOpen] = useState(false);
   const [tagAccessPermissionTagId, setTagAccessPermissionTagId] = useState<string>();
   const [tagMountPermissionTagId, setTagMountPermissionTagId] = useState<string>();
   const [resourcePermissionTarget, setResourcePermissionTarget] =
@@ -173,8 +176,6 @@ export function useTableDriveActionsController({
       });
     },
   });
-  const documentFileInputRef = useRef<HTMLInputElement>(null);
-  const { queueDocuments } = useDriveDocumentUpload({ pathTagId: mountTagId, onSuccess: refresh });
 
   const { loading: creatingNote, run: runCreateNote } = useApi(
     async () => {
@@ -222,29 +223,27 @@ export function useTableDriveActionsController({
   const ModalHost = (
     <>
       <HiddenFileInput
-        ref={documentFileInputRef}
-        accept={DRIVE_DOCUMENT_FILE_ACCEPT}
-        multiple
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          const files = Array.from(event.target.files ?? []);
-          event.target.value = '';
-          if (files.length === 0) return;
-          const supportedFiles = getSupportedDriveDocumentFiles(files);
-          if (supportedFiles.length !== files.length) {
-            toast.warning(t('upload.feedback.unsupportedType'));
-          }
-          if (supportedFiles.length === 0) return;
-          queueDocuments(supportedFiles);
-          toast.success(t('upload.feedback.queued', { count: supportedFiles.length }));
-        }}
-        hidden
-      />
-      <HiddenFileInput
         ref={markdownFileInputRef}
         accept={MARKDOWN_NOTE_FILE_ACCEPT}
         onChange={handleMarkdownFileChange}
         hidden
       />
+      {mountTagId && uploadDocumentOpen ? (
+        <UploadDocumentModal
+          isOpen
+          pathTagId={mountTagId}
+          onOpenChange={setUploadDocumentOpen}
+          onSuccess={refresh}
+        />
+      ) : null}
+      {mountTagId && uploadVideoOpen ? (
+        <UploadVideoModal
+          isOpen
+          pathTagId={mountTagId}
+          onOpenChange={setUploadVideoOpen}
+          onSuccess={refresh}
+        />
+      ) : null}
       {groupId && uploadOpen ? (
         <UploadFileToGroupModal
           isOpen={uploadOpen}
@@ -383,17 +382,24 @@ export function useTableDriveActionsController({
       case 'note':
         handleCreateNote();
         break;
+    }
+  };
+
+  const handleUploadMenuSelect = (id: UploadMenuItem['id']) => {
+    switch (id) {
       case 'importNote':
         openMarkdownFilePicker();
         break;
-      case 'upload':
-        documentFileInputRef.current?.click();
+      case 'uploadDocument':
+        setUploadDocumentOpen(true);
+        break;
+      case 'uploadVideo':
+        setUploadVideoOpen(true);
         break;
     }
   };
 
   const canCreateInCurrentFolder = Boolean(mountTagId);
-  const showUploadDocument = canCreateInCurrentFolder && !isTrashView;
 
   const showCreateMenu = Boolean(
     !disabled &&
@@ -403,9 +409,9 @@ export function useTableDriveActionsController({
         (toolbarConfig.canCreateNote ||
           toolbarConfig.canCreateDrawio ||
           toolbarConfig.canCreateSkill ||
-          toolbarConfig.canCreateAgent ||
-          showUploadDocument)))
+          toolbarConfig.canCreateAgent)))
   );
+  const showUploadMenu = Boolean(!disabled && !isTrashView && canCreateInCurrentFolder);
 
   const createMenuItems = (() => {
     if (!showCreateMenu) return [];
@@ -413,34 +419,44 @@ export function useTableDriveActionsController({
     if (toolbarConfig.canCreateFolder && canCreateFolder) {
       items.push({ id: 'folder', label: t('create.folder') });
     }
-    if (canCreateInCurrentFolder && toolbarConfig.canCreateDrawio) {
-      items.push({ id: 'drawio', label: t('create.drawio') });
-    }
     if (canCreateInCurrentFolder && toolbarConfig.canCreateNote) {
       items.push({ id: 'note', label: t('create.note'), disabled: creatingNote });
-      items.push({
-        id: 'importNote',
-        label: t('create.importNote'),
-        disabled: importingMarkdownNote,
-      });
+    }
+    if (canCreateInCurrentFolder && toolbarConfig.canCreateDrawio) {
+      items.push({ id: 'drawio', label: t('create.drawio') });
     }
     if (canCreateInCurrentFolder && toolbarConfig.canCreateSkill) {
       items.push({ id: 'skill', label: t('create.skill') });
     }
     if (canCreateInCurrentFolder && toolbarConfig.canCreateAgent)
       items.push({ id: 'agent', label: t('create.agent') });
-    if (showUploadDocument) {
-      items.push({ id: 'upload', label: t('create.upload') });
-    }
     return items;
   })() satisfies CreateMenuItem[];
 
+  const uploadMenuItems = (() => {
+    if (!showUploadMenu) return [];
+    const items: UploadMenuItem[] = [];
+    if (toolbarConfig.canCreateNote) {
+      items.push({
+        id: 'importNote',
+        label: t('create.importNote'),
+        disabled: importingMarkdownNote,
+      });
+    }
+    items.push({ id: 'uploadDocument', label: t('create.uploadDocument') });
+    items.push({ id: 'uploadVideo', label: t('create.uploadVideo') });
+    return items;
+  })() satisfies UploadMenuItem[];
+
   return {
     showCreateMenu,
+    showUploadMenu,
     showUploadToGroup: Boolean(!disabled && toolbarConfig.canUploadToGroup && groupId),
     showManagePermission: Boolean(toolbarConfig.canManageTagPermission && groupId),
     createMenuItems,
+    uploadMenuItems,
     handleCreateMenuSelect,
+    handleUploadMenuSelect,
     openUploadToGroup,
     openTagAccessPermission: setTagAccessPermissionTagId,
     openTagMountPermission: setTagMountPermissionTagId,

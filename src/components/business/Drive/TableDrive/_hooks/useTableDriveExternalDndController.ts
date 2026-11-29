@@ -1,6 +1,15 @@
+import { toast } from '@heroui/react';
 import { type DragEvent, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { useDriveDocumentUpload } from '@/components/business/Drive/_common/useDriveDocumentUpload';
+import {
+  getSupportedDriveDocumentFiles,
+  useDriveDocumentUpload,
+} from '@/components/business/Drive/_common/useDriveDocumentUpload';
+import {
+  getSupportedDriveVideoFiles,
+  useDriveVideoUpload,
+} from '@/components/business/Drive/_common/useDriveVideoUpload';
 import type { DriveNode } from '@/domains/Drive';
 
 import type { DriveTableRow } from '../index.type';
@@ -42,7 +51,9 @@ export function useTableDriveExternalDndController({
   pathNodes,
   onUploadSuccess,
 }: UseTableDriveExternalDndControllerParams) {
+  const { t } = useTranslation('drive');
   const { queueDocuments } = useDriveDocumentUpload({ pathTagId, onSuccess: onUploadSuccess });
+  const { queueVideos } = useDriveVideoUpload({ pathTagId, onSuccess: onUploadSuccess });
   const [activeDropTarget, setActiveDropTarget] = useState<ExternalFileDropTarget | null>(null);
   const fileDragDepthRef = useRef(0);
 
@@ -108,7 +119,13 @@ export function useTableDriveExternalDndController({
     clearFileDragState();
     const files = Array.from(event.dataTransfer.files);
     if (target && files.length > 0) {
-      queueDocuments(files, target.pathTagId);
+      const documents = getSupportedDriveDocumentFiles(files);
+      const videos = getSupportedDriveVideoFiles(files);
+      if (documents.length + videos.length !== files.length) {
+        toast.warning(t('upload.feedback.unsupportedDropType'));
+      }
+      if (documents.length > 0) queueDocuments(documents, target.pathTagId);
+      if (videos.length > 0) queueVideos(videos, target.pathTagId);
     }
   };
 
