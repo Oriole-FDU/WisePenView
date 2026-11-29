@@ -94,14 +94,6 @@ export function useNoteOutlineRuntime({
     syncActiveItem(true);
   });
 
-  const scheduleFullRefresh = useMemoizedFn(() => {
-    if (refreshFrameRef.current !== null) return;
-    refreshFrameRef.current = window.requestAnimationFrame(() => {
-      refreshFrameRef.current = null;
-      refresh();
-    });
-  });
-
   const updateChangedBlocks = useMemoizedFn((changedBlockIds: readonly string[]) => {
     if (changedBlockIds.length === 0) return;
     const snapshots = [...blockSnapshotsRef.current];
@@ -149,7 +141,12 @@ export function useNoteOutlineRuntime({
     const cleanup = transactions.subscribe(editor, (analysis) => {
       if (!analysis.docChanged) return;
       if (requiresOutlineFullRefresh(analysis) || analysis.structureChanged) {
-        scheduleFullRefresh();
+        if (refreshFrameRef.current === null) {
+          refreshFrameRef.current = window.requestAnimationFrame(() => {
+            refreshFrameRef.current = null;
+            refresh();
+          });
+        }
         return;
       }
       updateChangedBlocks(analysis.changedBlocks.map(({ id }) => id));
@@ -162,7 +159,7 @@ export function useNoteOutlineRuntime({
         refreshFrameRef.current = null;
       }
     };
-  }, [editor, refresh, scheduleFullRefresh, transactions, updateChangedBlocks]);
+  }, [editor, refresh, transactions, updateChangedBlocks]);
 
   return { syncActiveItem };
 }
