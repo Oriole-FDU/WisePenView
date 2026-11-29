@@ -41,11 +41,11 @@ export function useNoteImageUploadRuntime({
   const tasksRef = useRef(new Map<string, NoteImageUploadTask>());
   const [pendingCount, setPendingCount] = useState(0);
 
-  const syncPendingCount = useMemoizedFn(() => {
+  const syncPendingCount = () => {
     const count = tasksRef.current.size;
     setPendingCount(count);
     onPendingCountChange?.(count);
-  });
+  };
 
   const startUpload = (blockId: string | undefined) => {
     if (!blockId) return;
