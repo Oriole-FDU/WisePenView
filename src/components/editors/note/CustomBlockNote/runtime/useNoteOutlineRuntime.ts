@@ -44,7 +44,7 @@ export function useNoteOutlineRuntime({
   const selectionBlockIdRef = useRef<string | undefined>(undefined);
   const emittedActiveItemIdRef = useRef<string | undefined>(undefined);
 
-  const syncActiveItem = useMemoizedFn((force = false) => {
+  const syncActiveItem = (force = false) => {
     const onChange = callbacksLatest.current.onActiveItemChange;
     if (!onChange) return;
     let currentBlockId: string | undefined;
@@ -63,7 +63,7 @@ export function useNoteOutlineRuntime({
     if (emittedActiveItemIdRef.current === activeItemId) return;
     emittedActiveItemIdRef.current = activeItemId;
     onChange(activeItemId);
-  });
+  };
 
   const emitItems = (items: readonly NoteOutlineItem[], force = false) => {
     const callbacks = callbacksLatest.current;
