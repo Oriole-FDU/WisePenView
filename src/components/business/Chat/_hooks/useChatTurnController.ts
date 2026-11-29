@@ -14,7 +14,6 @@ import { reportError } from '@/utils/error';
 
 import type { SendOptions } from '../_common/send.type';
 import type { ChatProps } from '../index.type';
-import { hasRenderableChatContent } from './chatTurnModel';
 import { useChatToolApproval } from './useChatToolApproval';
 import { useChatTurnHistory } from './useChatTurnHistory';
 
@@ -23,6 +22,8 @@ interface UseChatTurnControllerOptions {
   ensureSession: (agentParams?: CreateSessionRequest) => Promise<string | undefined>;
   isNewlyCreatedSession: (sessionId: string) => boolean;
   clearNewlyCreatedSession: (sessionId: string) => void;
+  /** 发送入口接受本轮消息后通知共同父层，不等待流完成。 */
+  onSendAccepted: (sessionId: string) => void;
   resourceChat?: ChatProps['resourceChat'];
   resourceId?: string;
 }
@@ -38,6 +39,7 @@ export function useChatTurnController({
   ensureSession,
   isNewlyCreatedSession,
   clearNewlyCreatedSession,
+  onSendAccepted,
   resourceChat,
   resourceId,
 }: UseChatTurnControllerOptions) {
@@ -157,6 +159,7 @@ export function useChatTurnController({
       reportError(error, { operation: 'chat.send' });
     });
 
+    onSendAccepted(targetSessionId);
     frontendState.finishSend();
     if (resourceChatContext) {
       clearResourceChatContext?.(resourceChatContext);
@@ -186,7 +189,6 @@ export function useChatTurnController({
     cancel,
     cancelling: cancellingSessionId === currentSessionId,
     currentModel,
-    hasRenderableChatContent: hasRenderableChatContent(messages),
     history,
     isEmpty: messages.length === 0,
     messages,

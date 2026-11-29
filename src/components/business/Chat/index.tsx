@@ -1,5 +1,5 @@
 import { useLatest } from 'ahooks';
-import { memo, useEffect } from 'react';
+import { memo } from 'react';
 
 import type { ChatProps } from '@/components/business/Chat/index.type';
 import { useFrontendStateValue } from '@/frontendState';
@@ -32,21 +32,11 @@ function Chat({
     ensureSession: session.ensureSession,
     isNewlyCreatedSession: session.isNewlyCreatedSession,
     clearNewlyCreatedSession: session.clearNewlyCreatedSession,
+    onSendAccepted: session.notifySendAccepted,
     resourceChat,
     resourceId,
   });
-  const { syncNewSessionHistoryRefresh } = session;
   const pendingToolApproval = turn.approval.pending;
-
-  /**
-   * @wisepen-manual-effect
-   * 执行时机：新建会话的首个可渲染内容到达后。
-   * 不可替代原因：新建标记属于会话域、可渲染状态属于对话域，只有顶层能同时观察两者。
-   * cleanup：没有订阅或延迟任务，无需清理。
-   */
-  useEffect(() => {
-    syncNewSessionHistoryRefresh(turn.hasRenderableChatContent);
-  }, [syncNewSessionHistoryRefresh, turn.hasRenderableChatContent]);
 
   /**
    * 发送前先过登录，再交给宿主的发送前置守卫；守卫挂起期间路由已切换时放弃发送，
