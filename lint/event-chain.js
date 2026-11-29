@@ -132,7 +132,7 @@ const isEffect = (node, sourceCode) => {
   );
 };
 
-const isDomRefCall = (rawNode) => {
+const isRefCall = (rawNode) => {
   let node = unwrap(rawNode);
   while (node?.type === 'MemberExpression') {
     if (propertyName(node) === 'current') return true;
@@ -220,7 +220,7 @@ const noEventEffectRelayRule = {
               }
               if (node.type !== 'CallExpression') return;
               const callee = unwrap(node.callee);
-              if (variableFor(callee, sourceCode) === setter || isDomRefCall(callee)) return;
+              if (variableFor(callee, sourceCode) === setter || isRefCall(callee)) return;
               if (
                 callee.type === 'Identifier' &&
                 ['Boolean', 'Number', 'String'].includes(callee.name) &&

@@ -10,7 +10,7 @@ import { eventChainRules } from './event-chain.js';
 export const lintContracts = {
   'event-chain': {
     rules: eventChainRules,
-    severity: 'warn',
+    severity: 'error',
   },
   component: {
     rules: componentRules,

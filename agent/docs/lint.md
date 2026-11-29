@@ -10,7 +10,7 @@
 - `eslint.config.js`：通过 `contractRuleSettings` 启用规则；适用文件范围与目录例外仍由配置或专题规则负责。
 - `scripts/check-contract-lint.mjs`：运行项目 ESLint 配置，统一筛选、格式化诊断并设置退出码。
 
-当前 `error` 专题已接入错误契约的六条规则与原生错误语法限制；`component` 专题已接入组件目录、类型和私有边界契约，默认级别为 error。后续专题扩展自己的规则，公共注册和专项检查会直接读取新的规则对象，不复制检查脚本。
+当前 `error` 专题已接入错误契约的六条规则与原生错误语法限制；`component` 专题已接入组件目录、类型和私有边界契约，默认级别为 error。`event-chain` 专题阻止可追踪的异步完成标志中继，默认级别为 error。后续专题扩展自己的规则，公共注册和专项检查会直接读取新的规则对象，不复制检查脚本。
 
 ```bash
 pnpm lint                    # 全项目检查，遵守配置中的 error / warn 级别

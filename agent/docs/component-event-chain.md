@@ -68,7 +68,7 @@ Chat 的发送接受与流完成是不同时间点。现有发送入口接受后
 
 ## 静态门禁
 
-`lint/event-chain.js` 的 `wisepen/no-event-effect-relay` 通过 [公共契约入口](lint.md) 登记为 `event-chain` 专题。最终默认级别为 `error`，由既有 `pnpm lint`、预推送和 CI 执行，不另建扫描脚本。
+`lint/event-chain.js` 的 `wisepen/no-event-effect-relay` 通过 [公共契约入口](lint.md) 登记为 `event-chain` 专题。默认级别为 `error`，由既有 `pnpm lint`、预推送和 CI 执行，不另建扫描脚本。
 
 ```bash
 pnpm lint:event-chain
@@ -78,8 +78,8 @@ pnpm lint
 规则只阻止可以在单文件内追踪的完成标志中继：
 
 1. React `useState` 创建布尔标志。
-2. 同一词法作用域内的异步函数在 `await` 后直接调用 setter 写入布尔值。
-3. Effect 读取该标志，并直接调用后续函数；只重置标志或同步 DOM ref 的调用不作为业务命令报告。
+2. 本文件内可追踪到 setter 的异步函数在 `await` 后直接调用 setter 写入布尔值。
+3. Effect 读取该标志，并直接调用后续函数；只重置标志或通过 `ref.current` 调用的形态不报告；后者必须人工确认是真实外部同步，不得把业务命令换成 ref 调用来规避检查。
 4. Effect 不包含资源释放返回值；含释放的同步过程留给人工审查，不能据此认定业务命令合法。
 
 根据实际 import 绑定识别 React Effect、ahooks 生命周期包装，以及命名别名、命名空间、静态属性和局部 const 转发；同名普通函数和参数遮蔽不误报。Effect 的具名本地函数也参与检查。没有路径白名单、整文件豁免或存量总数基线。
@@ -95,3 +95,12 @@ pnpm lint
 - 一次性规则探针留在仓库外，覆盖正反例、别名、遮蔽、重复操作和失败路径；不为本项新增逐业务常驻测试。
 
 依据：React 的 [你可能不需要 Effect](https://react.dev/learn/you-might-not-need-an-effect) 中事件处理与计算链的区分，以及 [将事件与 Effect 分开](https://react.dev/learn/separating-events-from-effects)。
+
+## 本批迁移记录
+
+- 基线：从 `main@0c80c3ad` 建立 `refactor/event-chain`，参考分支为 `codex/component-hook-contracts@112d8159`。先提交文档，再实现 warning 规则，再迁移生产调用，最后升为 error。
+- 首次盘点：`9ae0b38b` 加入待提交规则、生产迁移前运行 `pnpm lint:event-chain` 为 0 命中。该扫描仅覆盖上文的布尔标志结构；不把它解释为全仓不存在拆散的事件链。
+- 人工沿调用链确认 Chat 的旧链路为 `turn.hasRenderableChatContent -> Chat Effect -> session.syncNewSessionHistoryRefresh`。该字段包含用户消息，不能解释成服务端已经完成响应。迁移为 `turn.send -> onSendAccepted(sessionId) -> session.notifySendAccepted`，删除旧 Effect、公开状态和只服务该状态的模型文件。
+- 保留边界：NoteWorkspace 的批注定位 Effect 负责侧栏布局提交后的编辑器滚动；资源面板的关闭后焦点恢复也依赖 DOM 提交，均不在本批改成同步业务调用。会话列表的跨视图失效订阅继续沿现有协议执行。
+- 规则探针 20 项通过，覆盖反例、事件正例、具名回调、别名、命名空间、生命周期包装、遮蔽、DOM ref 和资源释放。源码函数配依赖桩的事件链探针 16 项通过，覆盖发送接受、重复通知、创建失败、发送守卫、会话切换、卸载与流失败；不等同于 React 挂载或页面运行态验证。
+- `pnpm lint` 通过：0 error、358 条既有 warning；`pnpm typecheck`、`pnpm build:app`、`git diff --check` 通过；构建保留既有包体积 warning。升为 error 后，`pnpm lint:event-chain` 为 0 命中，默认项目 ESLint 配置对删除反例报 1 条 error。未启动 dev、mock 或浏览器，未验证真实流响应、侧栏刷新时序和页面交互。
