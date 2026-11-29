@@ -10,8 +10,7 @@ import { useChatTurn } from '@/domains/ChatTurn';
 import { readFrontendStates } from '@/frontendState';
 import { useChatSessionRoute } from '@/hooks/useChatSessionRoute';
 import { useAppAuth } from '@/layouts/App/_context';
-import { captureException } from '@/observability';
-import { parseErrorMessage } from '@/utils/error';
+import { reportError } from '@/utils/error';
 
 import type { ChatProps } from '../index.type';
 import type { SendOptions } from '../send.type';
@@ -63,8 +62,8 @@ export function useChatTurnController({
       streamChatCompletion: chatTurnService.streamChatCompletion,
       recoverChatStream: chatTurnService.recoverChatStream,
       reconnectChatStream: chatTurnService.reconnectChatStream,
-      onError: (error) => {
-        toast.danger(parseErrorMessage(error));
+      onError: (error, operation) => {
+        reportError(error, { operation });
       },
     });
 
@@ -115,7 +114,7 @@ export function useChatTurnController({
     try {
       targetSessionId = await ensureSession(agentParams);
     } catch (error) {
-      toast.danger(parseErrorMessage(error));
+      reportError(error, { operation: 'chat.send' });
       return false;
     }
     if (!targetSessionId) return false;
@@ -155,11 +154,7 @@ export function useChatTurnController({
       toolSelectionOverrides: opts?.toolSelectionOverrides,
       onDemandSkillIds,
     }).catch((error) => {
-      captureException(error, {
-        detector: 'application-handled',
-        operation: 'chat.send',
-      });
-      toast.danger(parseErrorMessage(error));
+      reportError(error, { operation: 'chat.send' });
     });
 
     frontendState.finishSend();
@@ -178,7 +173,9 @@ export function useChatTurnController({
     try {
       await chatTurnService.cancelTurn(targetSessionId);
     } catch (error) {
-      toast.danger(t('input.cancelFailed', { error: parseErrorMessage(error) }));
+      reportError(error, {
+        message: (message) => t('input.cancelFailed', { error: message }),
+      });
     } finally {
       setCancellingSessionId((sessionId) => (sessionId === targetSessionId ? null : sessionId));
     }

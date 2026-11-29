@@ -1,4 +1,3 @@
-import { toast } from '@heroui/react';
 import { useMemoizedFn } from 'ahooks';
 import { History, Save } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
@@ -267,9 +266,7 @@ function DrawioViewConnected({ resourceId, data, onRefreshDrawioInfo }: DrawioVi
           size="sm"
           variant="primary"
           isDisabled={!editorLoaded || saveState === 'saved' || saveState === 'saving'}
-          onPress={() =>
-            void requestSave().catch((error) => toast.danger(parseErrorMessage(error)))
-          }
+          onPress={() => void requestSave().catch(() => undefined)}
           aria-label={t('actions.save', { ns: 'common' })}
         >
           <Save size={16} />

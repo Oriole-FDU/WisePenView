@@ -1,4 +1,3 @@
-import { toast } from '@heroui/react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { clsx } from 'clsx';
 import { CheckCheck, ChevronDown, ChevronUp, ExternalLink, RotateCw } from 'lucide-react';
@@ -11,8 +10,8 @@ import { EmptyState, ErrorState, ResultState, Spin } from '@/components/base/Fee
 import PageHeader from '@/components/base/PageHeader';
 import { useMessageService } from '@/domains';
 import type { UserMessage } from '@/domains/Message';
-import { useApi, useApiInfiniteScroll } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { useApiInfiniteScroll } from '@/hooks/useApi';
+import { parseErrorMessage, reportError } from '@/utils/error';
 import { formatRelativeTimestamp, formatTimestampToDateTime } from '@/utils/format/formatTime';
 import { extractMarkdownPlainText } from '@/utils/markdown/extractMarkdownPlainText';
 import { buildNotificationPath } from '@/utils/navigation/appRoute';
@@ -72,8 +71,7 @@ function NotificationsPage() {
     {
       target: messageListRef,
       isNoMore: (data) => Boolean(data && data.page >= data.totalPage),
-      showErrorToast: false,
-      onErrorEffect: (error) => toast.warning(parseErrorMessage(error)),
+      errorReport: { toast: 'warning' },
     }
   );
 
@@ -96,33 +94,23 @@ function NotificationsPage() {
       ? messageVirtualizer.getTotalSize() - (virtualItems[virtualItems.length - 1]?.end ?? 0)
       : 0;
 
-  const { runAsync: readMessages } = useApi(
-    (messageIds: string[]) => messageService.readMessages({ messageIds }),
-    { manual: true }
-  );
-
-  const markLoadedMessageAsRead = (messageId: string) => {
-    messagesRequest.mutate((data) =>
-      data
-        ? {
+  const markMessagesAsRead = async (messageIds: string[]) => {
+    if (messageIds.length === 0) return;
+    try {
+      await messageService.readMessages({ messageIds });
+      const readIds = new Set(messageIds);
+      messagesRequest.mutate(
+        (data) =>
+          data && {
             ...data,
             list: data.list.map((message) =>
-              message.messageId === messageId ? { ...message, read: true } : message
+              readIds.has(message.messageId) ? { ...message, read: true } : message
             ),
           }
-        : data
-    );
-  };
-
-  const markLoadedMessagesAsRead = () => {
-    messagesRequest.mutate((data) =>
-      data
-        ? {
-            ...data,
-            list: data.list.map((message) => ({ ...message, read: true })),
-          }
-        : data
-    );
+      );
+    } catch (error) {
+      reportError(error, { toast: 'warning' });
+    }
   };
 
   const handleRefreshMessages = () => {
@@ -131,13 +119,7 @@ function NotificationsPage() {
 
   const handleSelectMessage = async (message: UserMessage) => {
     navigate(buildNotificationPath(message.messageId));
-    if (message.read) return;
-    try {
-      await readMessages([message.messageId]);
-      markLoadedMessageAsRead(message.messageId);
-    } catch (error: unknown) {
-      toast.warning(parseErrorMessage(error));
-    }
+    if (!message.read) await markMessagesAsRead([message.messageId]);
   };
 
   const handleToggleMessage = async (message: UserMessage) => {
@@ -148,16 +130,10 @@ function NotificationsPage() {
     await handleSelectMessage(message);
   };
 
-  const handleMarkAllAsRead = async () => {
-    const unreadMessages = messages.filter((message) => !message.read);
-    if (unreadMessages.length === 0) return;
-    try {
-      await readMessages(unreadMessages.map((message) => message.messageId));
-      markLoadedMessagesAsRead();
-    } catch (error: unknown) {
-      toast.warning(parseErrorMessage(error));
-    }
-  };
+  const handleMarkAllAsRead = () =>
+    markMessagesAsRead(
+      messages.filter((message) => !message.read).map((message) => message.messageId)
+    );
 
   const handleOpenJumpUrl = (message: UserMessage) => {
     if (!message.jumpUrl) return;

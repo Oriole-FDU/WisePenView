@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { buildApiUrl } from '@/apis/buildApiUrl';
-import { createClientError, FRONTEND_CLIENT_ERROR, isWisePenError } from '@/utils/error';
+import { createError, FRONTEND_CLIENT_ERROR, normalizeError } from '@/utils/error';
 
 import type { PdfViewerProps } from './index.type';
 import { DEFAULT_PDF_VIEWER_CONFIG } from './pdf.config';
@@ -50,12 +50,24 @@ function PdfViewer({ resourceId, sourceUrl, config, className, onLoadError }: Pd
   const loadDocument = async () => {
     if (!resourceId || !viewerRef.current) return;
 
+    const handleLoadError = (error: unknown) => {
+      onLoadError?.(
+        normalizeError(error, {
+          code: FRONTEND_CLIENT_ERROR.DOCUMENT_LOAD_FAILED,
+          source: 'client',
+        })
+      );
+    };
+
     try {
       const registry = await viewerRef.current.registry;
       if (!registry) return;
       const docManager = registry.getPlugin<DocumentManagerPlugin>('document-manager')?.provides();
       if (!docManager) {
-        const err = createClientError(FRONTEND_CLIENT_ERROR.PDF_MANAGER_UNAVAILABLE);
+        const err = createError({
+          code: FRONTEND_CLIENT_ERROR.PDF_MANAGER_UNAVAILABLE,
+          source: 'client',
+        });
         onLoadError?.(err);
         return;
       }
@@ -63,11 +75,7 @@ function PdfViewer({ resourceId, sourceUrl, config, className, onLoadError }: Pd
         const cleanup = docManager.onDocumentError(({ reason, message }) => {
           const error = reason ?? message;
           console.error('[PdfViewer] 文档事件错误:', error);
-          onLoadError?.(
-            isWisePenError(error)
-              ? error
-              : createClientError(FRONTEND_CLIENT_ERROR.DOCUMENT_LOAD_FAILED, undefined, error)
-          );
+          handleLoadError(error);
         });
         if (typeof cleanup === 'function') {
           onDocumentErrorCleanupRef.current = cleanup;
@@ -93,11 +101,7 @@ function PdfViewer({ resourceId, sourceUrl, config, className, onLoadError }: Pd
         .toPromise();
     } catch (error) {
       console.error('[PdfViewer] 文档加载失败:', error);
-      onLoadError?.(
-        isWisePenError(error)
-          ? error
-          : createClientError(FRONTEND_CLIENT_ERROR.DOCUMENT_LOAD_FAILED, undefined, error)
-      );
+      handleLoadError(error);
     }
   };
 

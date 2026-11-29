@@ -10,7 +10,7 @@ import { publicAppConfig } from '@/config/runtimeConfig';
 import { useDocumentService, useResourceInteractionService } from '@/domains';
 import type { ResourceItem } from '@/domains/Resource';
 import { useApi } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { parseErrorMessage, reportError } from '@/utils/error';
 import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 
 import { EditorSurfaceProvider, useEditorSurface } from '../_context';
@@ -92,6 +92,7 @@ function PdfEditorContent() {
     if (!currentResourceId) {
       return;
     }
+    reportError(error, { toast: 'silence', operation: 'pdf.sdk' });
     setViewerErrorMap((prev) => ({
       ...prev,
       [currentResourceId]: error,

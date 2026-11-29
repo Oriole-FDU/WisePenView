@@ -1,11 +1,9 @@
-import { toast } from '@heroui/react';
 import { useEventListener, useLatest, useMemoizedFn } from 'ahooks';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { INoteService } from '@/domains/Note';
-import { captureException } from '@/observability';
-import { createClientError, FRONTEND_CLIENT_ERROR, parseErrorMessage } from '@/utils/error';
+import { createError, FRONTEND_CLIENT_ERROR, reportError } from '@/utils/error';
 
 import {
   type DrawioEditorCommand,
@@ -49,7 +47,11 @@ export function useDrawioEditorSession({
         plainText: extractDrawioPlainText(xml),
       }),
   });
-  const createFailure = () => createClientError(FRONTEND_CLIENT_ERROR.DRAWIO_SAVE_FAILED);
+  const createFailure = () =>
+    createError({ code: FRONTEND_CLIENT_ERROR.DRAWIO_SAVE_FAILED, source: 'client' });
+  const reportSaveError = (error: unknown) => {
+    reportError(error, { operation: 'drawio.save' });
+  };
   const [session] = useState(() =>
     createDrawioSaveSession({
       initialXml,
@@ -59,6 +61,7 @@ export function useDrawioEditorSession({
         await options.current.persistXml(xml, version);
       },
       createFailure,
+      onSaveError: reportSaveError,
     })
   );
   const save = useSyncExternalStore(session.subscribe, session.getSnapshot);
@@ -73,11 +76,14 @@ export function useDrawioEditorSession({
     return () => session.dispose();
   }, [session]);
 
-  const notifyFailure = (error: unknown) => toast.danger(parseErrorMessage(error));
   const requestSave = () => {
     if (!canEdit || !editorLoaded) {
       const error = createFailure();
-      toast.warning(t(!canEdit ? 'drawio.noEditPermission' : 'drawio.editorNotReady'));
+      reportError(error, {
+        operation: 'drawio.save',
+        toast: 'warning',
+        message: t(!canEdit ? 'drawio.noEditPermission' : 'drawio.editorNotReady'),
+      });
       return Promise.reject(error);
     }
     return session.requestSave();
@@ -109,7 +115,7 @@ export function useDrawioEditorSession({
       return;
     }
     if (message.event === 'save' && canEdit && typeof message.xml === 'string') {
-      void session.saveXml(message.xml).catch(notifyFailure);
+      void session.saveXml(message.xml).catch(() => undefined);
       return;
     }
     if (message.event === 'export' && canEdit) {
@@ -117,16 +123,15 @@ export function useDrawioEditorSession({
       return;
     }
     if (message.event === 'error') {
-      const error = createClientError(FRONTEND_CLIENT_ERROR.DRAWIO_SAVE_FAILED, {
-        detail: message.message,
-      });
-      captureException(error, {
-        detector: 'application-handled',
-        operation: 'drawio.save',
+      const error = createError({
+        code: FRONTEND_CLIENT_ERROR.DRAWIO_SAVE_FAILED,
+        source: 'client',
+        meta: {
+          detail: message.message,
+        },
       });
       setEditorError(error);
-      session.fail(error);
-      notifyFailure(error);
+      if (!session.fail(error)) reportSaveError(error);
     }
   };
   useEventListener('message', handleMessage);

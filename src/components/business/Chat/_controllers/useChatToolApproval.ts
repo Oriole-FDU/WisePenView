@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import type { WisePenUIMessage } from '@/domains/ChatSession';
 import type { ToolApprovalStatusRequest } from '@/domains/ChatTurn';
+import { reportError } from '@/utils/error';
 
 import { listToolApprovalRequests } from './toolApprovalModel';
 
@@ -48,13 +49,17 @@ export function useChatToolApproval({
       tool_call_id: pendingId,
       approved: nextDecisions[pendingId] ?? false,
     }));
-    void recover(toolApprovalStatus).finally(() => {
-      setDecisions((current) =>
-        Object.fromEntries(
-          Object.entries(current).filter(([id]) => !pendingToolCallIds.includes(id))
-        )
-      );
-    });
+    void recover(toolApprovalStatus)
+      .catch((error) => {
+        reportError(error, { operation: 'chat.recover' });
+      })
+      .finally(() => {
+        setDecisions((current) =>
+          Object.fromEntries(
+            Object.entries(current).filter(([id]) => !pendingToolCallIds.includes(id))
+          )
+        );
+      });
   };
 
   return {

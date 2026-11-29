@@ -1,5 +1,3 @@
-import { captureException } from '@/observability';
-
 import type { DrawioSaveState } from './drawioProtocol';
 
 export interface DrawioSaveSnapshot {
@@ -13,6 +11,7 @@ interface DrawioSaveSessionOptions {
   exportXml(): void;
   persistXml(xml: string, version: number): Promise<void>;
   createFailure(): unknown;
+  onSaveError?(error: unknown): void;
 }
 
 /** 导出与保存属于同一次任务；保存期间的新修改不能被旧响应标记为已保存。 */
@@ -40,17 +39,13 @@ export function createDrawioSaveSession(options: DrawioSaveSessionOptions) {
   };
   const fail = (error: unknown) => {
     const task = pending;
-    if (!task) return;
+    if (!task) return false;
     clearTimeout(task.timer);
     pending = undefined;
-    if (!disposed) {
-      captureException(error, {
-        detector: 'application-handled',
-        operation: 'drawio.save',
-      });
-    }
     publish('failed', error);
     task.reject(error);
+    if (!disposed) options.onSaveError?.(error);
+    return true;
   };
   const begin = () => {
     const { promise, resolve, reject } = Promise.withResolvers<void>();
@@ -124,6 +119,7 @@ export function createDrawioSaveSession(options: DrawioSaveSessionOptions) {
       void persist(xml, capturedRevision);
     },
     saveXml(xml: string) {
+      if (disposed) return Promise.reject(options.createFailure());
       observeXml(xml);
       if (pending) return pending.promise;
       const task = begin();
