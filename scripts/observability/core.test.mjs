@@ -18,6 +18,19 @@ const root = fileURLToPath(new URL('../..', import.meta.url));
 const aliasPlugin = {
   name: 'wise-pen-aliases',
   setup(buildContext) {
+    buildContext.onResolve({ filter: /^@heroui\/react$/ }, () => ({
+      path: 'test-toast',
+      namespace: 'stub',
+    }));
+    buildContext.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
+      contents: `
+        export const toasts = [];
+        export const toast = {
+          danger: message => toasts.push(['danger', message]),
+          warning: message => toasts.push(['warning', message]),
+        };
+      `,
+    }));
     buildContext.onResolve({ filter: /^@\// }, (args) => {
       const base = path.join(root, 'src', args.path.slice(2));
       const candidates = [
@@ -47,9 +60,12 @@ const loadObservability = async (context) => {
       export { startPipeline } from '@/observability/pipeline';
       export { sanitizeDiagnosticText, sanitizeRequestUrl } from '@/observability/privacy';
       export { sanitizeSpanUrl } from '@/observability/otel';
-      export { createClientError } from '@/utils/error/createClientError';
+      export { createError, normalizeError } from '@/utils/error/createError';
+      export { reportError } from '@/utils/error/reportError';
       export { FRONTEND_CLIENT_ERROR, FRONTEND_NETWORK_ERROR } from '@/utils/error/codes';
       export { WisePenError } from '@/utils/error/WisePenError';
+      export { parseErrorMessage } from '@/utils/error/parseErrorMessage';
+      export { toasts } from '@heroui/react';
     `
   );
   await build({
@@ -165,7 +181,7 @@ test('异常进入统一聚合管线并过滤未提供的可选属性', async (c
 
   const error = new Error('render failed');
   telemetry.captureException(error, {
-    detector: 'application-handled',
+    detector: 'error-consumed',
     operation: 'chat.send',
   });
   assert.equal(logs.length, 1);
@@ -189,7 +205,7 @@ test('异常进入统一聚合管线并过滤未提供的可选属性', async (c
       code: telemetry.FRONTEND_NETWORK_ERROR.CANCELED,
       source: 'network',
     }),
-    { detector: 'application-handled', operation: 'chat.stream' }
+    { detector: 'error-consumed', operation: 'chat.stream' }
   );
   assert.equal(logs.length, 1);
 
@@ -206,7 +222,7 @@ test('异常进入统一聚合管线并过滤未提供的可选属性', async (c
   });
 });
 
-test('客户端错误在创建时立即上报，后续捕获不重复记录', async (context) => {
+test('客户端错误创建时不上报，消费后捕获且同一对象不重复记录', async (context) => {
   const telemetry = await loadObservability(context);
   const logs = [];
   const attributes = telemetry.createInitialContextAttributes('test');
@@ -228,19 +244,49 @@ test('客户端错误在创建时立即上报，后续捕获不重复记录', as
   );
   context.after(stop);
 
-  const error = telemetry.createClientError(telemetry.FRONTEND_CLIENT_ERROR.INTERNAL_STATE, {
-    operation: 'resource.move',
+  const error = telemetry.createError({
+    code: telemetry.FRONTEND_CLIENT_ERROR.INTERNAL_STATE,
+    source: 'client',
   });
+  assert.equal(telemetry.normalizeError(error), error);
+  const unknown = { code: 42, source: 'other' };
+  const normalized = telemetry.normalizeError(unknown);
+  assert.equal(normalized.cause, unknown);
+  assert.equal(normalized.code, telemetry.FRONTEND_CLIENT_ERROR.UNKNOWN);
 
+  assert.equal(logs.length, 0);
+  const id = telemetry.reportError(error, {
+    toast: 'warning',
+    message: (message) => `保存失败：${message}`,
+    operation: 'drawio.save',
+  });
   assert.equal(logs.length, 1);
+  assert.equal(logs[0].attributes['error.id'], id);
   assert.equal(logs[0].attributes['event.name'], 'frontend.error');
-  assert.equal(logs[0].attributes['error.detector'], 'error-created');
+  assert.equal(logs[0].attributes['error.detector'], 'error-consumed');
   assert.equal(logs[0].attributes['error.code'], telemetry.FRONTEND_CLIENT_ERROR.INTERNAL_STATE);
   assert.equal(logs[0].attributes['error.source'], 'client');
-  assert.equal(logs[0].attributes['operation.name'], undefined);
+  assert.equal(logs[0].attributes['operation.name'], 'drawio.save');
+  assert.deepEqual(telemetry.toasts, [
+    ['warning', `保存失败：${telemetry.parseErrorMessage(error)}`],
+  ]);
 
-  telemetry.captureException(error, { detector: 'window-unhandled-rejection' });
+  assert.equal(telemetry.reportError(error, { toast: 'silence' }), id);
   assert.equal(logs.length, 1);
+  assert.equal(telemetry.toasts.length, 1);
+
+  const nativeError = new Error('load failed https://api.example.test/file?token=fixture');
+  telemetry.reportError(nativeError);
+  telemetry.reportError(new Error('decode failed'), { toast: 'silence' });
+  assert.equal(logs.length, 3);
+  assert.notEqual(logs[1].attributes['error.fingerprint'], logs[2].attributes['error.fingerprint']);
+  assert.equal(
+    logs[1].attributes['exception.message'],
+    'load failed https://api.example.test/file'
+  );
+  assert.match(logs[1].attributes['exception.stacktrace'], /load failed/);
+  assert.doesNotMatch(logs[1].attributes['exception.stacktrace'], /token=fixture/);
+  assert.deepEqual(telemetry.toasts.at(-1), ['danger', telemetry.parseErrorMessage(undefined)]);
 });
 
 test('聚合摘要和预算使用同一套 occurrence 计数', async (context) => {

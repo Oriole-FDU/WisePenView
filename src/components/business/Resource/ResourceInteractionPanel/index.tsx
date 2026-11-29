@@ -1,4 +1,3 @@
-import { toast } from '@heroui/react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useInfiniteScroll } from 'ahooks';
 import { type Key, useEffect, useRef, useState } from 'react';
@@ -17,7 +16,7 @@ import {
 } from '@/domains';
 import type { CommentSortBy, ResourceComment } from '@/domains/ResourceComment';
 import { useApi } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { parseErrorMessage, reportError } from '@/utils/error';
 
 import styles from './_common/style.module.scss';
 import { updateCommentLikeCount } from './_common/utils';
@@ -80,7 +79,9 @@ function ResourceInteractionPanel({
 
   const notifyResourceChanged = () => {
     void Promise.resolve(onResourceChanged?.())
-      .catch((error) => toast.danger(parseErrorMessage(error)))
+      .catch((error) => {
+        reportError(error);
+      })
       .finally(refreshInteraction);
   };
 
@@ -188,7 +189,7 @@ function ResourceInteractionPanel({
       }
       return liked;
     } catch (error) {
-      toast.danger(parseErrorMessage(error));
+      reportError(error);
       return wasLiked;
     } finally {
       setPendingLikeIds((current) => {

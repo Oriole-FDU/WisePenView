@@ -1,12 +1,16 @@
 import { useChat } from '@ai-sdk/react';
 import { useLatest } from 'ahooks';
-import { DefaultChatTransport } from 'ai';
+import {
+  DefaultChatTransport,
+  JSONParseError,
+  TypeValidationError,
+  UIMessageStreamError,
+} from 'ai';
 import { useMemo, useRef } from 'react';
 
 import { buildApiUrl } from '@/apis/buildApiUrl';
 import type { ChatMessageMetadata, WisePenUIMessage } from '@/domains/ChatSession';
-import { captureException } from '@/observability';
-import { createClientError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
+import { createError, FRONTEND_CLIENT_ERROR, FRONTEND_NETWORK_ERROR } from '@/utils/error';
 
 import type { ChatRecoverApiRequest } from '../apis/ChatStreamApi.schema';
 import {
@@ -86,8 +90,12 @@ const createChatTransport = (
     prepareReconnectToStreamRequest: ({ body }) => {
       const sessionId = body?.session_id;
       if (typeof sessionId !== 'string' || sessionId === '') {
-        throw createClientError(FRONTEND_CLIENT_ERROR.INTERNAL_STATE, {
-          reason: '重连聊天流时缺少 session_id',
+        throw createError({
+          code: FRONTEND_CLIENT_ERROR.INTERNAL_STATE,
+          source: 'client',
+          meta: {
+            reason: '重连聊天流时缺少 session_id',
+          },
         });
       }
       const params = new URLSearchParams({ session_id: sessionId });
@@ -123,11 +131,14 @@ export const useChatTurn = ({
   const chat = useChat<WisePenUIMessage>({
     experimental_throttle: CHAT_STREAM_THROTTLE_MS,
     onError: (error) => {
-      captureException(error, {
-        detector: 'application-handled',
-        operation: 'chat.stream',
-      });
-      onError?.(error);
+      // SDK 的校验错误可能包含原始事件。
+      const streamError =
+        JSONParseError.isInstance(error) ||
+        TypeValidationError.isInstance(error) ||
+        UIMessageStreamError.isInstance(error)
+          ? createError({ code: FRONTEND_NETWORK_ERROR.INVALID_RESPONSE, source: 'http' })
+          : error;
+      onError?.(streamError, 'chat.stream');
     },
     transport: chatTransport,
   });
@@ -192,13 +203,7 @@ export const useChatTurn = ({
         ) {
           return;
         }
-        captureException(error, {
-          detector: 'application-handled',
-          operation: 'chat.resume',
-        });
-        if (error instanceof Error) {
-          latestOnError.current?.(error);
-        }
+        latestOnError.current?.(error, 'chat.resume');
       }
     })();
 
@@ -244,25 +249,21 @@ export const useChatTurn = ({
   };
 
   const recoverTurn = async (toolApprovalStatus: ToolApprovalStatusRequest[]) => {
-    try {
-      if (!sessionId) {
-        throw createClientError(FRONTEND_CLIENT_ERROR.INTERNAL_STATE, {
+    if (!sessionId) {
+      throw createError({
+        code: FRONTEND_CLIENT_ERROR.INTERNAL_STATE,
+        source: 'client',
+        meta: {
           reason: '恢复聊天时缺少 session_id',
-        });
-      }
-      const requestBody: ChatRecoverApiRequest = {
-        session_id: sessionId,
-        client_tool_results: [],
-        tool_approval_status: toolApprovalStatus,
-      };
-      await chat.sendMessage(undefined, { body: requestBody });
-    } catch (error) {
-      captureException(error, {
-        detector: 'application-handled',
-        operation: 'chat.recover',
+        },
       });
-      throw error;
     }
+    const requestBody: ChatRecoverApiRequest = {
+      session_id: sessionId,
+      client_tool_results: [],
+      tool_approval_status: toolApprovalStatus,
+    };
+    await chat.sendMessage(undefined, { body: requestBody });
   };
 
   return {

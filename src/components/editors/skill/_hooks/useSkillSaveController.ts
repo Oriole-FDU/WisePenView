@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useSkillService } from '@/domains';
 import type { SkillDetail, UploadSkillAssetResult } from '@/domains/Skill';
 import { useApi } from '@/hooks/useApi';
-import { captureException } from '@/observability';
-import { createClientError, FRONTEND_CLIENT_ERROR, parseErrorMessage } from '@/utils/error';
+import { createError, FRONTEND_CLIENT_ERROR, parseErrorMessage, reportError } from '@/utils/error';
 
 import { resolveSkillSavePhase } from '../_common/model';
 import type { SkillConfigSaveSnapshot, SkillFileSaveSnapshot } from '../_common/workspaceDraft';
@@ -128,10 +127,6 @@ export function useSkillSaveController({
           }
         );
       } catch (error) {
-        captureException(error, {
-          detector: 'application-handled',
-          operation: 'skill.save',
-        });
         onFileSaveFailed(snapshots);
         const errorMessage = parseErrorMessage(error);
         const snapshotKeys = new Set(snapshots.map((snapshot) => snapshot.editorKey));
@@ -150,15 +145,14 @@ export function useSkillSaveController({
       for (const snapshot of snapshots) {
         const result = resultByKey.get(snapshot.editorKey);
         if (result && !result.error) continue;
-        captureException(
+        reportError(
           result?.error ??
-            createClientError(FRONTEND_CLIENT_ERROR.INTERNAL_STATE, {
-              reason: 'Skill 保存结果缺失',
+            createError({
+              code: FRONTEND_CLIENT_ERROR.INTERNAL_STATE,
+              source: 'client',
+              message: 'Skill 保存结果缺失',
             }),
-          {
-            detector: 'application-handled',
-            operation: 'skill.save',
-          }
+          { toast: 'silence', operation: 'skill.save' }
         );
       }
       setExecutionItems((current) =>
@@ -185,14 +179,19 @@ export function useSkillSaveController({
         return !result || Boolean(result.error);
       });
       if (failedResults.length > 0) {
-        throw createClientError(FRONTEND_CLIENT_ERROR.SKILL_BATCH_SAVE_FAILED, {
-          failedCount: failedResults.length,
+        throw createError({
+          code: FRONTEND_CLIENT_ERROR.SKILL_BATCH_SAVE_FAILED,
+          source: 'client',
+          meta: {
+            failedCount: failedResults.length,
+          },
         });
       }
       return { options };
     },
     {
       manual: true,
+      errorReport: { operation: 'skill.save' },
       onSuccess: (result) => {
         if (result?.options?.showToast !== false) toast.success(t('toast.saveSuccess'));
         if (result?.options?.refresh) refreshSkill();
@@ -210,7 +209,7 @@ export function useSkillSaveController({
       };
       setExecutionItems((current) => replaceQueueItems(current, [queueItem]));
       if (!snapshot.name || !snapshot.description) {
-        throw createClientError(FRONTEND_CLIENT_ERROR.SKILL_CONFIG_REQUIRED);
+        throw createError({ code: FRONTEND_CLIENT_ERROR.SKILL_CONFIG_REQUIRED, source: 'client' });
       }
       await skillService.updateSkillInfo(skill.resourceId, snapshot.name, snapshot.description);
       onConfigSaved(snapshot);

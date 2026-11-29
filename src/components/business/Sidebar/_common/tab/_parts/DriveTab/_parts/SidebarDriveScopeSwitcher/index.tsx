@@ -43,7 +43,7 @@ function SidebarDriveScopeSwitcher() {
         );
         setGroupTotalPage(result.totalPage);
       },
-      getErrorMessage: () => t('sidebar.loadGroupsFailed'),
+      errorReport: { message: t('sidebar.loadGroupsFailed') },
     }
   );
   const hasMoreGroups = groupPage < groupTotalPage;

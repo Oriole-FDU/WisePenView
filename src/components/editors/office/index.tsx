@@ -10,8 +10,13 @@ import EditorPresentationBinding from '@/components/editors/_runtime/EditorPrese
 import { publicAppConfig } from '@/config/runtimeConfig';
 import { useDocumentService, useResourceInteractionService } from '@/domains';
 import { useApi } from '@/hooks/useApi';
-import { captureException } from '@/observability';
-import { createClientError, FRONTEND_CLIENT_ERROR, parseErrorMessage } from '@/utils/error';
+import {
+  createError,
+  FRONTEND_CLIENT_ERROR,
+  parseErrorMessage,
+  reportError,
+  type WisePenError,
+} from '@/utils/error';
 import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 
 import { EditorSurfaceProvider, useEditorSurface } from '../_context';
@@ -63,13 +68,10 @@ function OfficeEditorHost({
     },
     (context, editor) => prepareOfficeExit(editor, context)
   );
-  const handleError = (nextError: unknown) => {
-    captureException(nextError, {
-      detector: 'application-handled',
-      operation: 'office.sdk',
-    });
-    dispatch({ type: 'error', error: nextError });
-    onError(nextError);
+  const handleError = (error: WisePenError) => {
+    reportError(error, { toast: 'silence', operation: 'office.sdk' });
+    dispatch({ type: 'error', error });
+    onError(error);
   };
 
   return (
@@ -87,18 +89,23 @@ function OfficeEditorHost({
         events_onDocumentStateChange={(event) => dispatch({ type: 'modified', event })}
         events_onError={(event) =>
           handleError(
-            createClientError(
-              FRONTEND_CLIENT_ERROR.OFFICE_LOAD_FAILED,
-              { errorCode: 'unknown' },
-              event
-            )
+            createError({
+              code: FRONTEND_CLIENT_ERROR.OFFICE_LOAD_FAILED,
+              source: 'client',
+              meta: { errorCode: 'unknown' },
+              cause: event,
+            })
           )
         }
         onLoadComponentError={(errorCode, errorDescription) => {
           handleError(
-            createClientError(FRONTEND_CLIENT_ERROR.OFFICE_LOAD_FAILED, {
-              errorCode,
-              errorDescription,
+            createError({
+              code: FRONTEND_CLIENT_ERROR.OFFICE_LOAD_FAILED,
+              source: 'client',
+              meta: {
+                errorCode,
+                errorDescription,
+              },
             })
           );
         }}
