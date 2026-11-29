@@ -1,5 +1,4 @@
 import { DocumentEditor } from '@onlyoffice/document-editor-react';
-import { useMemoizedFn } from 'ahooks';
 import { useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -166,10 +165,10 @@ function OfficeEditorContent() {
   };
 
   // 刷新权限与评论数据时保留当前 Office 编辑实例。
-  const refreshResourceInfo = useMemoizedFn(async () => {
+  const refreshResourceInfo = async () => {
     const docInfo = await documentService.getDocInfo(resourceId as string);
     if (data) mutateOfficeData({ ...data, docInfo });
-  });
+  };
 
   if (!resourceId) {
     return (

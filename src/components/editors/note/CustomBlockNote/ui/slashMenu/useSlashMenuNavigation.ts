@@ -115,7 +115,7 @@ export function useSlashMenuNavigation({
     );
   });
 
-  const updateNavigation = useMemoizedFn((next: NavigationState) => {
+  const updateNavigation = (next: NavigationState) => {
     const current = navigationRef.current;
     navigationRef.current = next;
     if (current.mode !== next.mode || current.index !== next.index) {
@@ -126,7 +126,7 @@ export function useSlashMenuNavigation({
     } else {
       editor.domElement?.setAttribute('aria-activedescendant', getSlashMenuItemId(next.index));
     }
-  });
+  };
 
   const activateKeyboardItem = useMemoizedFn((index: number) => {
     if (!items[index]) return;

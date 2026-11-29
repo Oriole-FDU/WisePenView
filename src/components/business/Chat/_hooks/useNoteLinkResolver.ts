@@ -20,6 +20,10 @@ function readOpenNoteId(pathname: string): string | null {
   return match.params.resourceId?.trim() || null;
 }
 
+function resolveUrl(url: string, kind: 'link' | 'image') {
+  return kind === 'link' && parseNoteLinkUrl(url) ? url : undefined;
+}
+
 /**
  * 助手消息中的原文链接解析器。
  *
@@ -31,10 +35,6 @@ export function useNoteLinkResolver(): MarkdownResourceResolver {
   const openResource = useOpenResource();
   const requestExternalNavigation = useNoteExternalNavigationStore(
     (state) => state.requestExternalNavigation
-  );
-
-  const resolveUrl = useMemoizedFn((url: string, kind: 'link' | 'image') =>
-    kind === 'link' && parseNoteLinkUrl(url) ? url : undefined
   );
 
   const onLinkClick = useMemoizedFn((url: string) => {
@@ -59,6 +59,6 @@ export function useNoteLinkResolver(): MarkdownResourceResolver {
    * 收益：只有分发依赖（当前位置、打开资源能力、派发函数）变化时才更新 resolver 身份。
    * 失效条件：把渲染期易变值（如时间戳或每帧变化的位置）纳入 resolver 时，需要改为按需读取。
    */
-  const resolver = useMemo(() => ({ onLinkClick, resolveUrl }), [onLinkClick, resolveUrl]);
+  const resolver = useMemo(() => ({ onLinkClick, resolveUrl }), [onLinkClick]);
   return resolver;
 }

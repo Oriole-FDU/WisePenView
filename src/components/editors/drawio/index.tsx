@@ -1,4 +1,3 @@
-import { useMemoizedFn } from 'ahooks';
 import { History, Save } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -195,10 +194,10 @@ function DrawioViewConnected({ resourceId, data, onRefreshDrawioInfo }: DrawioVi
     manual: true,
   });
 
-  const handleOpenVersions = useMemoizedFn(() => {
+  const handleOpenVersions = () => {
     setVersionOpen(true);
     runLoadVersions();
-  });
+  };
 
   const titleMeta = (
     <>
@@ -310,7 +309,6 @@ function DrawioEditorContent() {
       refreshDeps: [resourceId],
     }
   );
-  const refreshDrawioInfoStable = useMemoizedFn(refreshDrawioInfo);
 
   useApi(() => interactionService.recordResourceRead(resourceId as string), {
     ready: Boolean(resourceId),
@@ -404,7 +402,7 @@ function DrawioEditorContent() {
       key={drawioSessionKey}
       resourceId={resourceId}
       data={data}
-      onRefreshDrawioInfo={refreshDrawioInfoStable}
+      onRefreshDrawioInfo={refreshDrawioInfo}
     />
   );
 }

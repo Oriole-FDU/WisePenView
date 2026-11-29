@@ -45,7 +45,7 @@ export function useNoteEditorScroll(editor: CustomBlockNoteEditor) {
    * 装饰由 ProseMirror 写入 DOM。不能退回 classList —— 外部属性改动会被 DOMObserver
    * 判为 DOM 变更，目标块随即被重建，类名在绘制前就被抹掉。
    */
-  const flashBlock = useMemoizedFn((blockId: string) => {
+  const flashBlock = (blockId: string) => {
     const view = editor.prosemirrorView;
     if (flashTimerRef.current !== null) {
       window.clearTimeout(flashTimerRef.current);
@@ -60,7 +60,7 @@ export function useNoteEditorScroll(editor: CustomBlockNoteEditor) {
       flashTimerRef.current = null;
       setNoteAnchorHighlightBlock(view, null);
     }, NOTE_ANCHOR_HIGHLIGHT_DURATION_MS);
-  });
+  };
 
   const scrollToTarget = useMemoizedFn(
     (resolveTarget: NoteScrollTargetResolver, options: NoteScrollTargetOptions = {}) => {

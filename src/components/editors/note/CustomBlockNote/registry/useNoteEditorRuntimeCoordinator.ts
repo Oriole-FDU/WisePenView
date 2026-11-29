@@ -110,7 +110,7 @@ export function useNoteEditorRuntimeCoordinator(props: NoteEditorRuntimeProps) {
     outlineRuntime.syncActiveItem();
   });
 
-  const handleCreateInlineComment = useMemoizedFn(() => {
+  const handleCreateInlineComment = () => {
     if (!props.inlineComments) return;
     const draft = captureInlineCommentDraft(editor, notePluginRegistry);
     if (!draft) {
@@ -118,7 +118,7 @@ export function useNoteEditorRuntimeCoordinator(props: NoteEditorRuntimeProps) {
       return;
     }
     props.inlineComments.onCreateRequest(draft);
-  });
+  };
 
   return {
     editor,

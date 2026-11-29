@@ -65,7 +65,7 @@ export function useNoteOutlineRuntime({
     onChange(activeItemId);
   });
 
-  const emitItems = useMemoizedFn((items: readonly NoteOutlineItem[], force = false) => {
+  const emitItems = (items: readonly NoteOutlineItem[], force = false) => {
     const callbacks = callbacksLatest.current;
     if (!callbacks.onOutlineChange) return;
     const previous = emittedItemsRef.current;
@@ -82,7 +82,7 @@ export function useNoteOutlineRuntime({
     const nextItems = [...items];
     emittedItemsRef.current = nextItems;
     callbacks.onOutlineChange(nextItems);
-  });
+  };
 
   const refresh = useMemoizedFn((force = false) => {
     const callbacks = callbacksLatest.current;

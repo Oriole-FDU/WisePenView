@@ -59,12 +59,12 @@ export function useAgentDebugSendGuardController({
     });
   });
 
-  const cancel = useMemoizedFn(() => {
+  const cancel = () => {
     if (saving) return;
     settlePending(false);
-  });
+  };
 
-  const confirm = useMemoizedFn(async () => {
+  const confirm = async () => {
     if (!resolverRef.current) return;
     setSaving(true);
     try {
@@ -74,7 +74,7 @@ export function useAgentDebugSendGuardController({
     } finally {
       if (!unmountedRef.current) setSaving(false);
     }
-  });
+  };
 
   return { cancel, confirm, interceptSend, isDialogOpen, saving };
 }

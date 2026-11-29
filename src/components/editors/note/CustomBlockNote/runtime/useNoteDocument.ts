@@ -78,7 +78,7 @@ export function useNoteDocument({
     onAiDiffBodyContentHashChange?.(nextHash);
   });
 
-  const cancelPendingBodyContentHashRefresh = useMemoizedFn(() => {
+  const cancelPendingBodyContentHashRefresh = () => {
     if (bodyContentHashTimerRef.current !== null) {
       window.clearTimeout(bodyContentHashTimerRef.current);
       bodyContentHashTimerRef.current = null;
@@ -88,7 +88,7 @@ export function useNoteDocument({
       idleWindow.cancelIdleCallback?.(bodyContentHashIdleRef.current);
       bodyContentHashIdleRef.current = null;
     }
-  });
+  };
 
   const scheduleBodyContentHashRefresh = useMemoizedFn(() => {
     if (!bodyContentHashInvalidatedRef.current) {

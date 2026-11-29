@@ -56,12 +56,12 @@ const useSessionTab = () => {
 
   const hasMoreSessions = Boolean(sessionPageData) && !noMoreSessions;
 
-  const handleDeleted = useMemoizedFn((sessionId: string) => {
+  const handleDeleted = (sessionId: string) => {
     if (currentSessionId === sessionId) {
       void selectRouteSession(undefined, true);
     }
     removeSession(sessionId);
-  });
+  };
 
   const selectSession = (session: ChatSession) => {
     navigate(buildChatPath(session.id));
