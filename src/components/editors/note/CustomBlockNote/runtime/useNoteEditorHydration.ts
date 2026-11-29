@@ -114,31 +114,6 @@ export function useNoteEditorHydration({
   scheduleBodyContentHashRefresh: () => void;
 }) {
   const { t } = useTranslation('note');
-  const applyPendingMarkdownImport = useMemoizedFn(() => {
-    if (!collaborationReady) {
-      return;
-    }
-
-    const pendingImport = usePendingNoteImportStore.getState().pendingByResourceId[resourceId];
-    if (!pendingImport) {
-      return;
-    }
-
-    try {
-      const blocks = importNoteMarkdown(editor, notePluginRegistry, pendingImport.markdown);
-      if (blocks.length > 0) {
-        editor.replaceBlocks(editor.document, blocks);
-      }
-      usePendingNoteImportStore.getState().removePendingImport(resourceId);
-      toast.success(t('import.success', { fileName: pendingImport.sourceFileName }));
-    } catch (error) {
-      usePendingNoteImportStore.getState().removePendingImport(resourceId);
-      reportError(error, {
-        message: (message) => t('import.failed', { message }),
-      });
-    }
-  });
-
   const persistInitialEmptyBlock = useMemoizedFn(() => {
     if (!collaborationReady || !canWrite || aiDiffPreview) return;
     persistInitialEmptyNoteBlock(editor);
@@ -152,15 +127,33 @@ export function useNoteEditorHydration({
    * cleanup：导入是同步事务且消费后立即移除待办，无需清理。
    */
   useEffect(() => {
-    applyPendingMarkdownImport();
+    if (!collaborationReady) return;
+
+    const pendingImport = usePendingNoteImportStore.getState().pendingByResourceId[resourceId];
+    if (pendingImport) {
+      try {
+        const blocks = importNoteMarkdown(editor, notePluginRegistry, pendingImport.markdown);
+        if (blocks.length > 0) {
+          editor.replaceBlocks(editor.document, blocks);
+        }
+        usePendingNoteImportStore.getState().removePendingImport(resourceId);
+        toast.success(t('import.success', { fileName: pendingImport.sourceFileName }));
+      } catch (error) {
+        usePendingNoteImportStore.getState().removePendingImport(resourceId);
+        reportError(error, {
+          message: (message) => t('import.failed', { message }),
+        });
+      }
+    }
     persistInitialEmptyBlock();
   }, [
     aiDiffPreview,
-    applyPendingMarkdownImport,
     canWrite,
     collaborationReady,
+    editor,
     persistInitialEmptyBlock,
     resourceId,
+    t,
   ]);
 
   const applyAiDiffPreview = useMemoizedFn(() => {
