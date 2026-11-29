@@ -1,6 +1,5 @@
 import { useCreateBlockNote } from '@blocknote/react';
 import { toast } from '@heroui/react';
-import { useMemoizedFn } from 'ahooks';
 import { useTranslation } from 'react-i18next';
 
 import { captureInlineCommentDraft } from '../engines/inlineComments/relativePosition';
@@ -105,10 +104,10 @@ export function useNoteEditorRuntimeCoordinator(props: NoteEditorRuntimeProps) {
     openFind: commands.openFind,
     scrollToAnchor: scroll.scrollToAnchor,
   };
-  const handleSelectionChange = useMemoizedFn(() => {
+  const handleSelectionChange = () => {
     document.captureSelection();
     outlineRuntime.syncActiveItem();
-  });
+  };
 
   const handleCreateInlineComment = () => {
     if (!props.inlineComments) return;
