@@ -11,6 +11,7 @@ import type { IGroupService } from '@/domains/Group';
 import type { IHtmlPageService } from '@/domains/HtmlPage';
 import type { IImageService } from '@/domains/Image';
 import type { IInlineCommentService } from '@/domains/InlineComment';
+import type { IMediaService } from '@/domains/Media';
 import type { IMessageService } from '@/domains/Message';
 import type { INoteService } from '@/domains/Note';
 import type { IResourceService } from '@/domains/Resource';
@@ -52,6 +53,7 @@ export const useHtmlPageService = (): IHtmlPageService => useServicesContext().h
 export const useImageService = (): IImageService => useServicesContext().imageService;
 export const useInlineCommentService = (): IInlineCommentService =>
   useServicesContext().inlineCommentService;
+export const useMediaService = (): IMediaService => useServicesContext().mediaService;
 export const useMessageService = (): IMessageService => useServicesContext().messageService;
 export const useNoteService = (): INoteService => useServicesContext().noteService;
 export const useResourceAccessService = (): IResourceAccessService =>

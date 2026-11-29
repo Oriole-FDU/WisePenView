@@ -17,6 +17,7 @@ export { GroupApi, GroupMemberApi, GroupResConfigApi } from '@/domains/Group/api
 export { HtmlPageApi } from '@/domains/HtmlPage/apis/HtmlPageApi';
 export { ImageApi } from '@/domains/Image/apis/ImageApi';
 export { InlineCommentApi } from '@/domains/InlineComment/apis/InlineCommentApi';
+export { MediaApi } from '@/domains/Media/apis/MediaApi';
 export { MessageApi } from '@/domains/Message/apis/MessageApi';
 export { NoteApi } from '@/domains/Note/apis/NoteApi';
 export { ResourceItemApi } from '@/domains/Resource/apis/ResourceApi';

@@ -46,9 +46,8 @@ export const DocumentVersionInfoApiSchema = z.object({
   maxPreviewPages: z.number().int().nonnegative().nullable(),
 });
 
-/** listPendingDocs 的 Controller 静态类型是 Base；历史实现实际序列化版本实体。 */
 export const PendingDocItemApiSchema = z.object({
-  documentId: OpaqueIdSchema.optional(),
+  documentId: OpaqueIdSchema,
   version: z.number().int().nonnegative().optional(),
   uploadMeta: DocumentUploadMetaApiSchema,
   documentStatus: DocumentProcessStatusApiSchema,

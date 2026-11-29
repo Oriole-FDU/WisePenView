@@ -12,8 +12,12 @@ export const RESOURCE_TYPE = defineEnum([
   'PPTX',
   'XLS',
   'XLSX',
+  'IMAGE',
+  'VIDEO',
+  'AUDIO',
   'SKILL',
   'AGENT',
+  'QUESTIONNAIRE',
   'SINGLE_HTML_PAGE',
   'UNKNOWN',
 ] as const);
@@ -30,7 +34,7 @@ export const TAG_QUERY_LOGIC_MODE = defineEnum(['OR', 'AND'] as const);
 /** 全文搜索范围：与后端 SearchScope 枚举字面值一致 */
 export const SEARCH_SCOPE = defineEnum(['ALL', 'DOCUMENT', 'NOTE'] as const);
 
-/** 全文搜索可命中的资源细分类型：仅文档类 + 笔记（Skill/Agent 属 AI 资产，不进搜索）；小写值对齐后端 extension */
+/** 全局搜索可命中的资源细分类型：视频类 + 文档类 + 笔记（Skill/Agent 属 AI 资产，不进搜索）；小写值对齐后端 extension */
 const SEARCH_RESOURCE_TYPE = defineEnum({
   NOTE: 'note',
   DRAWIO: 'drawio',
@@ -41,6 +45,7 @@ const SEARCH_RESOURCE_TYPE = defineEnum({
   PPTX: 'pptx',
   XLS: 'xls',
   XLSX: 'xlsx',
+  VIDEO: 'video',
   UNKNOWN: 'unknown',
 } as const);
 

@@ -36,6 +36,10 @@ function CreateMenuIcon({ id }: CreateMenuIconProps) {
       );
     case 'upload':
       return <CloudUpload size={16} color="var(--accent)" aria-hidden="true" />;
+    case 'uploadVideo':
+      return (
+        <EntryIcon entryType="resource" resourceIconType="video" size={16} color="currentColor" />
+      );
   }
 }
 

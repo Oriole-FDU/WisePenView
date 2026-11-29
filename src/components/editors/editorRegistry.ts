@@ -8,6 +8,7 @@ export const editorRegistry = {
   drawio: lazy(() => import('./drawio')),
   office: lazy(() => import('./office')),
   html: lazy(() => import('./html')),
+  video: lazy(() => import('./VideoEditor')),
 } as const;
 
 export { resolveEditorKind } from './editorKind';

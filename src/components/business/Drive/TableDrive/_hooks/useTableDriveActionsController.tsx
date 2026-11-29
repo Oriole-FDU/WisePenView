@@ -8,6 +8,11 @@ import {
   getSupportedDriveDocumentFiles,
   useDriveDocumentUpload,
 } from '@/components/business/Drive/_common/useDriveDocumentUpload';
+import {
+  DRIVE_VIDEO_FILE_ACCEPT,
+  getSupportedDriveVideoFiles,
+  useDriveVideoUpload,
+} from '@/components/business/Drive/_common/useDriveVideoUpload';
 import { requestDriveRefresh } from '@/components/business/Drive/driveRefresh';
 import {
   DriveCreateModal,
@@ -174,7 +179,9 @@ export function useTableDriveActionsController({
     },
   });
   const documentFileInputRef = useRef<HTMLInputElement>(null);
+  const videoFileInputRef = useRef<HTMLInputElement>(null);
   const { queueDocuments } = useDriveDocumentUpload({ pathTagId: mountTagId, onSuccess: refresh });
+  const { queueVideos } = useDriveVideoUpload({ pathTagId: mountTagId, onSuccess: refresh });
 
   const { loading: creatingNote, run: runCreateNote } = useApi(
     async () => {
@@ -236,6 +243,24 @@ export function useTableDriveActionsController({
           if (supportedFiles.length === 0) return;
           queueDocuments(supportedFiles);
           toast.success(t('upload.feedback.queued', { count: supportedFiles.length }));
+        }}
+        hidden
+      />
+      <HiddenFileInput
+        ref={videoFileInputRef}
+        accept={DRIVE_VIDEO_FILE_ACCEPT}
+        multiple
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          const files = Array.from(event.target.files ?? []);
+          event.target.value = '';
+          if (files.length === 0) return;
+          const supportedFiles = getSupportedDriveVideoFiles(files);
+          if (supportedFiles.length !== files.length) {
+            toast.warning(t('videoUpload.feedback.unsupportedType'));
+          }
+          if (supportedFiles.length === 0) return;
+          queueVideos(supportedFiles);
+          toast.success(t('videoUpload.feedback.queued', { count: supportedFiles.length }));
         }}
         hidden
       />
@@ -389,6 +414,9 @@ export function useTableDriveActionsController({
       case 'upload':
         documentFileInputRef.current?.click();
         break;
+      case 'uploadVideo':
+        videoFileInputRef.current?.click();
+        break;
     }
   };
 
@@ -430,7 +458,8 @@ export function useTableDriveActionsController({
     if (canCreateInCurrentFolder && toolbarConfig.canCreateAgent)
       items.push({ id: 'agent', label: t('create.agent') });
     if (showUploadDocument) {
-      items.push({ id: 'upload', label: t('create.upload') });
+      items.push({ id: 'upload', label: t('create.uploadDocument') });
+      items.push({ id: 'uploadVideo', label: t('create.uploadVideo') });
     }
     return items;
   })() satisfies CreateMenuItem[];

@@ -112,6 +112,7 @@ export function useDriveDocumentUpload({ pathTagId, onSuccess }: UseDriveDocumen
       startUploads(
         supportedFiles.map((file, index) => ({
           id: uploadIds[index],
+          kind: 'document',
           filename: file.name,
           fileType: getDisplayFileType(file),
           size: file.size,
@@ -129,7 +130,7 @@ export function useDriveDocumentUpload({ pathTagId, onSuccess }: UseDriveDocumen
               pathTagId: uploadPathTagId,
               onUploadInitialized: (payload) => {
                 updateQueuedUpload(uploadId, {
-                  documentId: payload.documentId,
+                  taskId: payload.documentId,
                   phase: payload.flashUploaded ? 'confirming' : 'uploading',
                   progress: 0,
                 });
@@ -138,7 +139,7 @@ export function useDriveDocumentUpload({ pathTagId, onSuccess }: UseDriveDocumen
                 updateQueuedUpload(uploadId, { phase: 'uploading', progress });
               },
             });
-            updateQueuedUpload(uploadId, { documentId, phase: 'confirming' });
+            updateQueuedUpload(uploadId, { taskId: documentId, phase: 'confirming' });
             scheduleUploadSettlement(documentId, uploadId);
           } catch (error) {
             updateQueuedUpload(uploadId, {

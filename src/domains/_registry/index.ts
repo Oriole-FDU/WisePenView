@@ -21,6 +21,7 @@ export {
   useHtmlPageService,
   useImageService,
   useInlineCommentService,
+  useMediaService,
   useMessageService,
   useNoteService,
   useResourceAccessService,

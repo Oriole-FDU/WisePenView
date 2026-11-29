@@ -189,10 +189,21 @@ function SidebarDriveNodeTitle({
                         <Label>{t('drive:create.agent')}</Label>
                       </Dropdown.Item>
                       {canUploadDocument ? (
-                        <Dropdown.Item id="upload" textValue={t('drive:create.upload')}>
-                          <CloudUpload size={15} color="var(--accent)" aria-hidden="true" />
-                          <Label>{t('drive:create.upload')}</Label>
-                        </Dropdown.Item>
+                        <>
+                          <Dropdown.Item id="upload" textValue={t('drive:create.uploadDocument')}>
+                            <CloudUpload size={15} color="var(--accent)" aria-hidden="true" />
+                            <Label>{t('drive:create.uploadDocument')}</Label>
+                          </Dropdown.Item>
+                          <Dropdown.Item id="uploadVideo" textValue={t('drive:create.uploadVideo')}>
+                            <EntryIcon
+                              entryType="resource"
+                              resourceIconType="video"
+                              size={15}
+                              color="var(--accent)"
+                            />
+                            <Label>{t('drive:create.uploadVideo')}</Label>
+                          </Dropdown.Item>
+                        </>
                       ) : null}
                     </>
                   ) : null}

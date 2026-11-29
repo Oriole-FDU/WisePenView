@@ -8,6 +8,7 @@ export const RESOURCE_KIND = defineEnum({
   SKILL: 'skill',
   AGENT: 'agent',
   HTML: 'html',
+  VIDEO: 'video',
 } as const);
 
 export type ResourceKind = EnumValue<typeof RESOURCE_KIND>;
@@ -20,6 +21,7 @@ export const RESOURCE_VIEWER = defineEnum({
   SKILL: 'skill',
   AGENT: 'agent',
   HTML: 'html',
+  VIDEO: 'video',
 } as const);
 
 export type ResourceViewer = EnumValue<typeof RESOURCE_VIEWER>;
@@ -65,6 +67,7 @@ export const normalizeResourceKind = (resourceType?: string): ResourceKind | und
   if (normalized === RESOURCE_KIND.FILE) return RESOURCE_KIND.FILE;
   if (normalized === RESOURCE_KIND.SKILL) return RESOURCE_KIND.SKILL;
   if (normalized === RESOURCE_KIND.AGENT) return RESOURCE_KIND.AGENT;
+  if (normalized === RESOURCE_KIND.VIDEO) return RESOURCE_KIND.VIDEO;
   if (normalized === RESOURCE_KIND.HTML || normalized === 'single_html_page') {
     return RESOURCE_KIND.HTML;
   }
@@ -97,6 +100,7 @@ export const normalizeResourceViewer = (viewer?: string): ResourceViewer | undef
   if (normalized === RESOURCE_VIEWER.DRAWIO) return RESOURCE_VIEWER.DRAWIO;
   if (normalized === RESOURCE_VIEWER.SKILL) return RESOURCE_VIEWER.SKILL;
   if (normalized === RESOURCE_VIEWER.AGENT) return RESOURCE_VIEWER.AGENT;
+  if (normalized === RESOURCE_VIEWER.VIDEO) return RESOURCE_VIEWER.VIDEO;
   if (normalized === RESOURCE_VIEWER.HTML || normalized === 'single_html_page') {
     return RESOURCE_VIEWER.HTML;
   }
@@ -119,6 +123,7 @@ export const resolveResourceViewer = ({
   if (normalizedType === RESOURCE_KIND.SKILL) return RESOURCE_VIEWER.SKILL;
   if (normalizedType === RESOURCE_KIND.AGENT) return RESOURCE_VIEWER.AGENT;
   if (normalizedType === RESOURCE_KIND.HTML) return RESOURCE_VIEWER.HTML;
+  if (normalizedType === RESOURCE_KIND.VIDEO) return RESOURCE_VIEWER.VIDEO;
 
   if (normalizedType !== RESOURCE_KIND.FILE) return undefined;
 
@@ -142,6 +147,7 @@ export const isResourceViewerCompatible = (
   if (resourceType === RESOURCE_KIND.SKILL) return viewer === RESOURCE_VIEWER.SKILL;
   if (resourceType === RESOURCE_KIND.AGENT) return viewer === RESOURCE_VIEWER.AGENT;
   if (resourceType === RESOURCE_KIND.HTML) return viewer === RESOURCE_VIEWER.HTML;
+  if (resourceType === RESOURCE_KIND.VIDEO) return viewer === RESOURCE_VIEWER.VIDEO;
   if (resourceType === RESOURCE_KIND.FILE) {
     return viewer === RESOURCE_VIEWER.PDF_PREVIEW || viewer === RESOURCE_VIEWER.OFFICE;
   }
