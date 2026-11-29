@@ -1,5 +1,4 @@
 import { toast } from '@heroui/react';
-import { useMemoizedFn } from 'ahooks';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type * as Y from 'yjs';
@@ -143,14 +142,6 @@ export function useNoteEditorHydration({
     if (canWrite && !aiDiffPreview) persistInitialEmptyNoteBlock(editor);
   }, [aiDiffPreview, canWrite, collaborationReady, editor, resourceId, t]);
 
-  const applyAiDiffPreview = useMemoizedFn(() => {
-    if (!collaborationReady || !aiDiffPreview) return;
-    if (initializeAiDiffPreview({ doc, editor, preview: aiDiffPreview })) {
-      undoManager.clear();
-      scheduleBodyContentHashRefresh();
-    }
-  });
-
   /**
    * @wisepen-manual-effect
    * 执行时机：AI Diff 预览、协作就绪状态或资源变化时尝试灌入预览快照。
@@ -158,6 +149,18 @@ export function useNoteEditorHydration({
    * cleanup：初始化是同步且按 Y.Doc 幂等记录的事务，无需清理。
    */
   useEffect(() => {
-    applyAiDiffPreview();
-  }, [aiDiffPreview, applyAiDiffPreview, collaborationReady, resourceId]);
+    if (!collaborationReady || !aiDiffPreview) return;
+    if (initializeAiDiffPreview({ doc, editor, preview: aiDiffPreview })) {
+      undoManager.clear();
+      scheduleBodyContentHashRefresh();
+    }
+  }, [
+    aiDiffPreview,
+    collaborationReady,
+    doc,
+    editor,
+    resourceId,
+    scheduleBodyContentHashRefresh,
+    undoManager,
+  ]);
 }
