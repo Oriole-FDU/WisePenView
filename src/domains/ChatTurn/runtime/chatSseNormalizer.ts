@@ -33,56 +33,7 @@ function createChatStreamError(message: string | null) {
   });
 }
 
-type BackendToolApprovalRequestEvent = {
-  type: 'data-tool-approval-request';
-  approvalId: string;
-  toolCallId: string;
-  toolName: string;
-  input: unknown;
-};
-
-type BackendToolExecutionErrorEvent = {
-  type: 'data-tool-execution-error';
-  toolCallId: string;
-  errorText: string;
-};
-
-type BackendToolExecutionDeniedEvent = {
-  type: 'data-tool-execution-denied';
-  toolCallId: string;
-};
-
-function isToolApprovalRequestEvent(
-  value: Record<string, unknown>
-): value is BackendToolApprovalRequestEvent {
-  return (
-    value.type === 'data-tool-approval-request' &&
-    typeof value.approvalId === 'string' &&
-    typeof value.toolCallId === 'string' &&
-    typeof value.toolName === 'string'
-  );
-}
-
-function isToolExecutionErrorEvent(
-  value: Record<string, unknown>
-): value is BackendToolExecutionErrorEvent {
-  return (
-    value.type === 'data-tool-execution-error' &&
-    typeof value.toolCallId === 'string' &&
-    typeof value.errorText === 'string'
-  );
-}
-
-function isToolExecutionDeniedEvent(
-  value: Record<string, unknown>
-): value is BackendToolExecutionDeniedEvent {
-  return value.type === 'data-tool-execution-denied' && typeof value.toolCallId === 'string';
-}
-
-/**
- * 后端为高危工具发送扁平 data-* 事件，AI SDK 6 要求 data-* 使用 data 字段。
- * 在传输边界转换成 SDK 标准工具事件，审批说明统一由前端文案展示。
- */
+/** 校验后端 SSE 的基础结构，并将业务错误归一化为前端错误 */
 export function normalizeChatSseData(data: string): string[] {
   if (data === '[DONE]') return [data];
 
@@ -116,44 +67,6 @@ export function normalizeChatSseData(data: string): string[] {
   if (event.type === 'error') {
     if (typeof event.errorText === 'string') throw createChatStreamError(event.errorText);
     throw createError({ code: FRONTEND_NETWORK_ERROR.INVALID_RESPONSE, source: 'http' });
-  }
-
-  if (isToolApprovalRequestEvent(event)) {
-    return [
-      JSON.stringify({
-        type: 'tool-approval-request',
-        approvalId: event.approvalId,
-        toolCallId: event.toolCallId,
-      }),
-      JSON.stringify({
-        type: 'data-tool-approval-request',
-        data: {
-          approvalId: event.approvalId,
-          toolCallId: event.toolCallId,
-          toolName: event.toolName,
-          input: event.input,
-        },
-      }),
-    ];
-  }
-
-  if (isToolExecutionErrorEvent(event)) {
-    return [
-      JSON.stringify({
-        type: 'tool-output-error',
-        toolCallId: event.toolCallId,
-        errorText: event.errorText,
-      }),
-    ];
-  }
-
-  if (isToolExecutionDeniedEvent(event)) {
-    return [
-      JSON.stringify({
-        type: 'tool-output-denied',
-        toolCallId: event.toolCallId,
-      }),
-    ];
   }
 
   return [data];

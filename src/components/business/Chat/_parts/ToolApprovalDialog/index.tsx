@@ -17,9 +17,15 @@ function formatToolPayload(value: unknown): string {
 }
 
 /**
- * 高危工具审批展示；目标选择、决策记录和恢复对话由 turn 域维护。
+ * 高危工具审批展示；目标选择、决策记录和轮次续跑由 turn 域维护。
  */
-function ToolApprovalDialog({ name, input, submitting, onDecision }: ToolApprovalDialogProps) {
+function ToolApprovalDialog({
+  name,
+  input,
+  reason,
+  submitting,
+  onDecision,
+}: ToolApprovalDialogProps) {
   const { t } = useTranslation('chat');
   const inputText = input === undefined ? '' : formatToolPayload(input);
 
@@ -53,6 +59,9 @@ function ToolApprovalDialog({ name, input, submitting, onDecision }: ToolApprova
     >
       <div className={styles.body}>
         <p className={styles.target}>{t('message.tool.approval.target', { name })}</p>
+        {reason ? (
+          <p className={styles.reason}>{t('message.tool.approval.reason', { reason })}</p>
+        ) : null}
         {inputText ? <pre className={styles.payload}>{inputText}</pre> : null}
       </div>
     </AppAlertDialog>

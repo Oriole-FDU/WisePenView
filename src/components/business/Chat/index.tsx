@@ -106,6 +106,7 @@ function Chat({
           key={pendingToolApproval.toolCallId}
           name={pendingToolApproval.name}
           input={pendingToolApproval.input}
+          reason={pendingToolApproval.reason}
           submitting={turn.approval.submitting}
           onDecision={(approved) => turn.approval.decide(pendingToolApproval.toolCallId, approved)}
         />

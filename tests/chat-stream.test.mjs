@@ -8,6 +8,7 @@ import { build } from 'esbuild';
 const { outputFiles } = await build({
   stdin: {
     contents: `
+      export { listToolApprovalRequests } from './src/components/business/Chat/_hooks/toolApprovalModel';
       export { normalizeChatSseResponse } from './src/domains/ChatTurn/runtime/chatSseNormalizer';
       export { parseErrorMessage } from './src/utils/error/parseErrorMessage';
     `,
@@ -19,7 +20,7 @@ const { outputFiles } = await build({
   tsconfig: 'tsconfig.app.json',
   write: false,
 });
-const { normalizeChatSseResponse, parseErrorMessage } = await import(
+const { listToolApprovalRequests, normalizeChatSseResponse, parseErrorMessage } = await import(
   `data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`
 );
 
@@ -46,6 +47,56 @@ test('聊天流在终止错误之前保留已收到的回复', async () => {
   await chat.sendMessage({ text: '你好' });
   assert.equal(chat.error?.code, 208);
   assert.equal(chat.messages.at(-1).parts[0].text, '已收到');
+});
+
+test('最新版 AI SDK 6 保留工具审批描述符', async () => {
+  const approvalDescriptor = {
+    title: '删除文件',
+    toolName: 'delete_file',
+    toolDesc: '删除指定文件',
+    input: { path: '/tmp/example' },
+    reason: '用户要求删除临时文件',
+  };
+  const chat = new Chat({
+    transport: new DefaultChatTransport({
+      fetch: () =>
+        normalizeChatSseResponse(
+          streamResponse(
+            { type: 'start', messageId: 'assistant-message' },
+            {
+              type: 'tool-input-available',
+              toolCallId: 'tool-call',
+              toolName: 'delete_file',
+              title: '删除文件',
+              input: approvalDescriptor.input,
+            },
+            {
+              type: 'tool-approval-request',
+              approvalId: 'tool-call',
+              toolCallId: 'tool-call',
+              approvalDescriptor,
+              reason: approvalDescriptor.reason,
+            },
+            { type: 'finish' }
+          )
+        ),
+    }),
+  });
+
+  await chat.sendMessage({ text: '删除临时文件' });
+
+  const toolPart = chat.messages.at(-1).parts.find((part) => part.type === 'tool-delete_file');
+  assert.equal(toolPart?.state, 'approval-requested');
+  assert.deepEqual(toolPart?.approval?.descriptor, approvalDescriptor);
+  assert.deepEqual(listToolApprovalRequests(chat.messages), [
+    {
+      approvalId: 'tool-call',
+      toolCallId: 'tool-call',
+      name: '删除文件',
+      input: approvalDescriptor.input,
+      reason: approvalDescriptor.reason,
+    },
+  ]);
 });
 
 test('聊天传输在 SDK 消费前识别已知错误并隔离未知响应正文', async () => {

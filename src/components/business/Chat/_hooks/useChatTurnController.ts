@@ -54,18 +54,26 @@ export function useChatTurnController({
   const [currentModel, setCurrentModel] = useState<ChatModel | null>(null);
   const [cancellingSessionId, setCancellingSessionId] = useState<string | null>(null);
 
-  const { messages, status, setMessages, sendTurnMessage, recoverTurn, stop, resumeTurnStream } =
-    useChatTurn({
-      sessionId: currentSessionId ?? '',
-      model: currentModel?.modelId,
-      getActiveTurnId: chatTurnService.getActiveTurnId,
-      streamChatCompletion: chatTurnService.streamChatCompletion,
-      recoverChatStream: chatTurnService.recoverChatStream,
-      reconnectChatStream: chatTurnService.reconnectChatStream,
-      onError: (error, operation) => {
-        reportError(error, { operation });
-      },
-    });
+  const {
+    messages,
+    status,
+    setMessages,
+    sendTurnMessage,
+    addToolApprovalResponse,
+    recoverTurn,
+    stop,
+    resumeTurnStream,
+  } = useChatTurn({
+    sessionId: currentSessionId ?? '',
+    model: currentModel?.modelId,
+    getActiveTurnId: chatTurnService.getActiveTurnId,
+    streamChatCompletion: chatTurnService.streamChatCompletion,
+    recoverChatStream: chatTurnService.recoverChatStream,
+    reconnectChatStream: chatTurnService.reconnectChatStream,
+    onError: (error, operation) => {
+      reportError(error, { operation });
+    },
+  });
 
   const history = useChatTurnHistory({
     setMessages,
@@ -78,6 +86,8 @@ export function useChatTurnController({
     sessionId: currentSessionId,
     messages,
     status,
+    addToolApprovalResponse,
+    respond: chatTurnService.respondToToolApproval,
     recover: recoverTurn,
   });
 

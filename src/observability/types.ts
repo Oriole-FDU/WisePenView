@@ -19,6 +19,7 @@ export type ExceptionOperation =
   | 'chat.send'
   | 'chat.stream'
   | 'chat.recover'
+  | 'chat.respond'
   | 'chat.resume'
   | 'office.sdk'
   | 'pdf.sdk'

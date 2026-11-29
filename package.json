@@ -46,7 +46,7 @@
     "prepare": "husky install"
   },
   "dependencies": {
-    "@ai-sdk/react": "^3.0.156",
+    "@ai-sdk/react": "^3.0.342",
     "@base-ui/react": "^1.6.0",
     "@blocknote/code-block": "0.47.3",
     "@blocknote/core": "^0.47.1",
@@ -74,7 +74,7 @@
     "@tanstack/react-virtual": "^3.14.9",
     "@tiptap/pm": "3.20.1",
     "ahooks": "^3.9.7",
-    "ai": "^6.0.154",
+    "ai": "^6.0.339",
     "ali-oss": "^6.23.0",
     "axios": "^1.13.2",
     "clsx": "^2.1.1",

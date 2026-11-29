@@ -157,6 +157,7 @@ const enUSChat = {
         title: 'High-risk tool requires approval',
         description: 'This tool may modify data or perform an external action. Continue?',
         target: 'Tool: {{name}}',
+        reason: 'Reason: {{reason}}',
         reject: 'Reject',
         allow: 'Allow',
       },

@@ -1,6 +1,7 @@
 import { defineApiContract } from '@/apis/contract';
 import { EmptyApiResponseSchema } from '@/apis/schema';
 
+import { ChatRecoverApiRequestSchema } from './ChatStreamApi.schema';
 import {
   ActiveChatTurnApiRequestSchema,
   ActiveChatTurnApiResponseSchema,
@@ -15,6 +16,16 @@ export const GetActiveChatTurnApiContract = defineApiContract({
   transport: 'json',
   request: ActiveChatTurnApiRequestSchema,
   response: ActiveChatTurnApiResponseSchema,
+});
+
+export const RespondChatTurnApiContract = defineApiContract({
+  name: 'RespondChatTurnApi',
+  method: 'POST',
+  endpoint: '/chat/completions/respond',
+  requestPlacement: 'body',
+  transport: 'json',
+  request: ChatRecoverApiRequestSchema,
+  response: EmptyApiResponseSchema,
 });
 
 export const CancelChatTurnApiContract = defineApiContract({
