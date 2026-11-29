@@ -21,21 +21,19 @@ export function useResourceEditorNavigation(
   host: ReturnType<typeof createEditorHost>,
   requestExit: (reason: EditorExitReason) => Promise<boolean>
 ) {
-  const shouldBlock = useMemoizedFn(
-    ({
-      currentLocation,
-      nextLocation,
-    }: {
-      currentLocation: { pathname: string; search: string };
-      nextLocation: { pathname: string; search: string };
-    }) => {
-      if (!host.getSnapshot()) return false;
-      if (currentLocation.pathname !== nextLocation.pathname) return true;
-      return (
-        stripChatSessionParam(currentLocation.search) !== stripChatSessionParam(nextLocation.search)
-      );
-    }
-  );
+  const shouldBlock = ({
+    currentLocation,
+    nextLocation,
+  }: {
+    currentLocation: { pathname: string; search: string };
+    nextLocation: { pathname: string; search: string };
+  }) => {
+    if (!host.getSnapshot()) return false;
+    if (currentLocation.pathname !== nextLocation.pathname) return true;
+    return (
+      stripChatSessionParam(currentLocation.search) !== stripChatSessionParam(nextLocation.search)
+    );
+  };
   const blocker = useBlocker(shouldBlock);
   useBeforeUnload(
     (event) => {
