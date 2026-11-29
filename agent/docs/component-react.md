@@ -55,7 +55,8 @@ React 函数组件应先保证没有缓存也能正确工作。`useMemo` / `useC
 - 每个 warning 都要判断它保护的是计算、effect 依赖、Context 身份、ref 生命周期还是第三方引用契约。
 - 没有明确的引用身份契约或可重复基准时，删除 `useMemo` / `useCallback`，恢复普通计算或普通函数。
 - 删除缓存后行为必须保持正确；只是“看起来更快”不构成保留理由。
-- `wisepen/no-memoized-fn` 会把所有 `useMemoizedFn` 和 `ahooks.useMemoizedFn` 调用标记为 warning，注释不能豁免。
+- `wisepen/no-memoized-fn` 在项目 ESLint 检查范围内把 ahooks `useMemoizedFn` 调用统一标记为 warning，用于盘点和逐项审查，暂不阻塞 CI，也不自动修复。按实际导入绑定识别具名导入及别名、默认和命名空间导入、静态属性访问、`ahooks/es/useMemoizedFn` 与 `ahooks/lib/useMemoizedFn` 子路径，以及单文件内的局部 const 转发；同名普通函数和被参数遮蔽的绑定不报告。跨文件再导出、自定义包装和动态属性需要沿调用链补查。
+- 每个 warning 都要检查消费者是否要求稳定引用、为何必须读取最新闭包，以及是否可以通过调整职责和生命周期去除包装。用途说明不能豁免告警，也不能仅为消除告警机械替换为 `useCallback` 或新的通用包装。
 - 只有在第三方或 imperative API 明确要求函数引用永久稳定，同时回调又必须读取最新闭包时，才保留 `useMemoizedFn`；不得替代普通事件函数。
 
 不要缓存：

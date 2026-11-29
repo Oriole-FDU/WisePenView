@@ -1,5 +1,6 @@
 import { contractRules } from '../lint/contracts.js';
 import { domainConventionRule } from './domain-conventions.js';
+import { noMemoizedFnRule } from './no-memoized-fn.js';
 
 const noUseEffectRule = {
   meta: {
@@ -26,38 +27,6 @@ const noUseEffectRule = {
           node.callee.property.type === 'Identifier' &&
           node.callee.property.name === 'useEffect';
         if (isNamedUseEffect || isReactUseEffect) {
-          context.report({ node, messageId: 'forbidden' });
-        }
-      },
-    };
-  },
-};
-
-const noMemoizedFnRule = {
-  meta: {
-    type: 'problem',
-    docs: {
-      description: '默认禁止 useMemoizedFn，所有调用只暴露为 warning',
-    },
-    schema: [],
-    messages: {
-      forbidden:
-        'useMemoizedFn 会隐藏依赖关系并固化函数身份；仅第三方引用契约且必须读取最新闭包时使用。请优先使用普通函数或 useCallback，注释不能豁免。',
-    },
-  },
-  create(context) {
-    return {
-      CallExpression(node) {
-        const isNamedUseMemoizedFn =
-          node.callee.type === 'Identifier' && node.callee.name === 'useMemoizedFn';
-        const isAhooksUseMemoizedFn =
-          node.callee.type === 'MemberExpression' &&
-          !node.callee.computed &&
-          node.callee.object.type === 'Identifier' &&
-          node.callee.object.name === 'ahooks' &&
-          node.callee.property.type === 'Identifier' &&
-          node.callee.property.name === 'useMemoizedFn';
-        if (isNamedUseMemoizedFn || isAhooksUseMemoizedFn) {
           context.report({ node, messageId: 'forbidden' });
         }
       },
