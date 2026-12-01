@@ -5,6 +5,7 @@
  * `install.ts` 引用；不要在本文件 re-export 这些有独立生命周期的模块。
  */
 export { captureException, getSupportErrorId } from './capture';
+export { recordLoginNavigationObservation } from './navigation';
 export type {
   CaptureExceptionContext,
   ExceptionDetector,
