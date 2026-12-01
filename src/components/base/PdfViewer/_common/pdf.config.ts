@@ -55,6 +55,7 @@ const getDisabledCategories = (): string[] =>
     .filter(([, enabled]) => !enabled)
     .map(([category]) => category);
 
+/** PDF 查看器在资源页和笔记内嵌中共享安全默认配置。 */
 export const DEFAULT_PDF_VIEWER_CONFIG: Record<string, unknown> = {
   tabBar: 'never',
   documentManager: { maxDocuments: 5 },

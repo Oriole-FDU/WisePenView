@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppButton } from '@/components/base/Button';
 import { ResultState, Spin } from '@/components/base/Feedback';
+import VideoPlayer from '@/components/base/VideoPlayer';
 import { useEditorSurface } from '@/components/editors/_context';
 import EditorPresentationBinding from '@/components/editors/_runtime/EditorPresentationBinding';
 import { useEditorRuntime } from '@/components/editors/_runtime/useEditorRuntime';
@@ -14,7 +15,6 @@ import { RESOURCE_KIND } from '@/domains/Resource';
 import { useApi } from '@/hooks/useApi';
 import { parseErrorMessage, reportError } from '@/utils/error';
 
-import VideoPlayer from '../VideoPlayer';
 import styles from './style.module.scss';
 
 export default function VideoWorkspace() {

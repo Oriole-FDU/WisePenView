@@ -16,6 +16,7 @@ function createPlaybackError(reason: string, cause?: unknown) {
   });
 }
 
+/** HLS 与原生视频共用的基础播放器。 */
 export default function VideoPlayer({ sourceUrl, posterUrl, label, onError }: VideoPlayerProps) {
   const [attachVideoElement] = useState(
     () =>

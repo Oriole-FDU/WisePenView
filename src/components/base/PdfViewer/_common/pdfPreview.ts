@@ -1,3 +1,4 @@
+/** PDF 资源页与笔记内嵌预览共用的单页 mock 文档。 */
 function createMockPdfDataUrl(): string {
   const content = [
     'BT',

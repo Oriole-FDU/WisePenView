@@ -39,7 +39,14 @@ function createViewerConfig(
   };
 }
 
-function PdfViewer({ resourceId, sourceUrl, config, className, onLoadError }: PdfViewerProps) {
+export default function PdfViewer({
+  resourceId,
+  sourceUrl,
+  useMock = false,
+  config,
+  className,
+  onLoadError,
+}: PdfViewerProps) {
   const { i18n } = useTranslation();
   const pdfLocale = i18n.resolvedLanguage === 'en-US' ? 'en' : 'zh-CN';
   const viewerRef = useRef<PDFViewerRef | null>(null);
@@ -82,15 +89,19 @@ function PdfViewer({ resourceId, sourceUrl, config, className, onLoadError }: Pd
         }
       }
       const documentId = `doc-${resourceId}`;
+      const mockSourceUrl = useMock
+        ? (await import('./_common/pdfPreview')).MOCK_PDF_PREVIEW_URL
+        : undefined;
+      const effectiveSourceUrl = mockSourceUrl ?? sourceUrl;
       const resolvedSourceUrl =
-        sourceUrl ??
+        effectiveSourceUrl ??
         buildApiUrl(`/document/getDocPreview?resourceId=${encodeURIComponent(resourceId)}`);
       await docManager
         .openDocumentUrl({
           url: resolvedSourceUrl,
           documentId,
-          mode: sourceUrl ? 'full-fetch' : 'range-request',
-          requestOptions: sourceUrl ? undefined : { credentials: 'include' },
+          mode: effectiveSourceUrl ? 'full-fetch' : 'range-request',
+          requestOptions: effectiveSourceUrl ? undefined : { credentials: 'include' },
           permissions: {
             overrides: {
               print: false,
@@ -141,5 +152,3 @@ function PdfViewer({ resourceId, sourceUrl, config, className, onLoadError }: Pd
     />
   );
 }
-
-export default PdfViewer;

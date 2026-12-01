@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom';
 
 import { AppButton } from '@/components/base/Button';
 import { ResultState, Spin } from '@/components/base/Feedback';
+import PdfViewer from '@/components/base/PdfViewer';
 import EditorPresentationBinding from '@/components/editors/_runtime/EditorPresentationBinding';
-import PdfViewer from '@/components/editors/pdf/_parts/PdfViewer/index';
 import { publicAppConfig } from '@/config/runtimeConfig';
 import { useDocumentService, useResourceInteractionService } from '@/domains';
 import { useApi } from '@/hooks/useApi';
@@ -44,20 +44,10 @@ function PdfEditorContent() {
     error: docInfoError,
     loading: isDocInfoLoading,
     refresh: refreshDocInfo,
-  } = useApi(
-    async () => {
-      const info = await documentService.getDocInfo(resourceId as string);
-      if (publicAppConfig.mode === 'mock') {
-        const { MOCK_PDF_PREVIEW_URL } = await import('./mock/pdfPreview');
-        return { ...info, previewUrl: MOCK_PDF_PREVIEW_URL };
-      }
-      return info;
-    },
-    {
-      ready: Boolean(resourceId),
-      refreshDeps: [resourceId],
-    }
-  );
+  } = useApi(() => documentService.getDocInfo(resourceId as string), {
+    ready: Boolean(resourceId),
+    refreshDeps: [resourceId],
+  });
 
   // 进入页面时上报阅读
   useApi(() => interactionService.recordResourceRead(resourceId as string), {
@@ -208,6 +198,7 @@ function PdfEditorContent() {
               className={styles.viewer}
               resourceId={resourceId}
               sourceUrl={docInfo.previewUrl}
+              useMock={publicAppConfig.mode === 'mock'}
               onLoadError={handleViewerLoadError}
             />
           )}

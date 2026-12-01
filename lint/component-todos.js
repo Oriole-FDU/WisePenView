@@ -876,7 +876,6 @@ export const componentTodos = {
       '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 PdfPresentationBinding、PdfEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 根部仍混合公共模块、UI 或辅助实现；确认每个所列成员的归属后迁入 _parts/_hooks/_common，更新全部引用并移除旧路径。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
       'entry:src/components/editors/pdf/index.tsx',
-      'member:src/components/editors/pdf/mock/',
       'multiple:PdfPresentationBinding',
       'multiple:PdfEditorContent',
       'name:pdf -> PdfEditor',
