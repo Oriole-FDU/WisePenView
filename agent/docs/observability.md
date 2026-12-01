@@ -63,6 +63,7 @@
 - 会话字段：`session.id`、`user.id`、页面模板、资源 ID、编辑器类型、可见性和联网状态。
 - 近期事件最多 50 条、保留 2 分钟，只允许固定白名单字段。
 - 登录、登出和 401 会话切换会刷新 session ID 并清理旧 breadcrumb。
+- 每次通过 React Router 或整页 `window.location.replace` 进入 `/login` 时记录 `frontend.login_navigation`，包含来源、router action、跳转前路由、登录路由、登录后回跳路由和跳转前最近 2 分钟的 breadcrumb；只导出 pathname，不导出 query 或 fragment。
 - 存储受限时使用页面内匿名 ID；遥测初始化或认证回调失败不会阻断业务。
 
 ### 聚合与预算
@@ -72,6 +73,7 @@
 - 每分钟最多发送 200 条错误或摘要事件，`telemetry.events_dropped` 也占用预算。
 - `error.occurrence_count` 可求和；`error.total_count` 只表示窗口累计值。
 - 该预算覆盖异常和请求失败日志，不计算逻辑请求或自动网络 span。
+- `frontend.login_navigation` 属于低频调试日志，直接写入 OTel，不参与错误聚合和 200/min 错误事件预算。
 
 ### 业务故障
 
