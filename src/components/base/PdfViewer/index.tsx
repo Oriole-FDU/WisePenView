@@ -26,7 +26,10 @@ function createViewerConfig(
   config: Record<string, unknown> | undefined,
   locale: string
 ): Record<string, unknown> {
-  const baseConfig = config ?? DEFAULT_PDF_VIEWER_CONFIG;
+  const baseConfig = {
+    ...DEFAULT_PDF_VIEWER_CONFIG,
+    ...config,
+  };
   const i18nConfig = readConfigSection(baseConfig.i18n);
 
   return {
