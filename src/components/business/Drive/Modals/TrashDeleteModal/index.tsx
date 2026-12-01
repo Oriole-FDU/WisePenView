@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import AppAlertDialog from '@/components/business/AppAlertDialog';
 import { requestDriveRefresh } from '@/components/business/Drive/driveRefresh';
-import { clearNewNoteStore } from '@/components/editors/note/_common/store/useNewNoteStore';
-import { removePdfPreviewProgress } from '@/components/editors/pdf/_parts/PdfViewer/_common/store/usePdfPreviewProgressStore';
+import { clearNewNoteStore } from '@/components/editors/Note/_common/store/useNewNoteStore';
+import { removePdfPreviewProgress } from '@/components/editors/Pdf/_parts/PdfViewer/_common/store/usePdfPreviewProgressStore';
 import { useDriveService } from '@/domains';
 import { useApi } from '@/hooks/useApi';
 

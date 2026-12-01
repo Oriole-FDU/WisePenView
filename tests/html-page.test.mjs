@@ -38,7 +38,7 @@ const resourceModule = await bundleModule(`
   } from '@/domains/_shared/access';
   export { getSupportedResourcePermissionActions } from '@/domains/ResourceAccess';
   export { resolveEditorKind } from '@/components/editors/editorKind';
-  export { buildHtmlDocument, buildHtmlPageCsp } from '@/components/editors/html/_common/htmlDocument';
+  export { buildHtmlDocument, buildHtmlPageCsp } from '@/components/editors/Html/_common/htmlDocument';
   export { isHtmlPageReady } from '@/domains/HtmlPage/service/index.type';
 `);
 
@@ -144,7 +144,7 @@ test('HTML 样式表移除 crossorigin，避免沙箱 Blob 文档以不透明来
 });
 
 test('HTML iframe 只授予脚本权限，不使用 allow-same-origin', async () => {
-  const source = await readFile(join(root, 'src/components/editors/html/index.tsx'), 'utf8');
+  const source = await readFile(join(root, 'src/components/editors/Html/index.tsx'), 'utf8');
   assert.match(source, /sandbox="allow-scripts"/);
   assert.doesNotMatch(source, /allow-same-origin/);
 });
