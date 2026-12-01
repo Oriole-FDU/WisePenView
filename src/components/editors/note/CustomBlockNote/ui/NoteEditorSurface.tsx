@@ -18,6 +18,7 @@ import type { NoteEditorRuntimeCoordinator } from '../registry/useNoteEditorRunt
 import { useNoteInteractionStore } from '../runtime/_context';
 import type { NoteEditorRuntimeProps } from '../runtime/runtime.type';
 import editorStyles from '../style.module.scss';
+import ResourceEmbedPickerHost from './_parts/ResourceEmbedPickerHost';
 import FindBar from './findBar';
 import styles from './NoteEditorSurface.module.scss';
 import NoteSideMenu from './sideMenu';
@@ -182,29 +183,31 @@ export function NoteEditorSurface({
         />
         <NoteAiDiffControls portalContainer={aiDiffControlsPortalContainer} />
         <NoteEditorReadOnlyProvider value={bodyReadOnly}>
-          <BlockNoteView
-            className="bodyBlockNoteView"
-            editor={editor}
-            theme={resolvedTheme}
-            formattingToolbar={false}
-            slashMenu={false}
-            emojiPicker={false}
-            sideMenu={false}
-            tableHandles={false}
-            editable={!bodyReadOnly}
-            onSelectionChange={runtimeCoordinator.handleSelectionChange}
-          >
-            <NoteToolbar
-              onAskAi={runtimeCoordinator.document.handleAskAi}
-              onAddComment={runtimeCoordinator.inlineComments.handleCreate}
-              onOpenFind={runtimeCoordinator.editorHandle.openFind}
-              isFindModeActive={findActive}
-            />
-            <NoteEmojiPickerPopover />
-            <NoteSlashMenu editor={editor} plugins={notePluginRegistry.contentPlugins} />
-            <NoteSideMenu plugins={notePluginRegistry.contentPlugins} />
-            <NoteTableHandles />
-          </BlockNoteView>
+          <ResourceEmbedPickerHost editor={editor}>
+            <BlockNoteView
+              className="bodyBlockNoteView"
+              editor={editor}
+              theme={resolvedTheme}
+              formattingToolbar={false}
+              slashMenu={false}
+              emojiPicker={false}
+              sideMenu={false}
+              tableHandles={false}
+              editable={!bodyReadOnly}
+              onSelectionChange={runtimeCoordinator.handleSelectionChange}
+            >
+              <NoteToolbar
+                onAskAi={runtimeCoordinator.document.handleAskAi}
+                onAddComment={runtimeCoordinator.inlineComments.handleCreate}
+                onOpenFind={runtimeCoordinator.editorHandle.openFind}
+                isFindModeActive={findActive}
+              />
+              <NoteEmojiPickerPopover />
+              <NoteSlashMenu editor={editor} plugins={notePluginRegistry.contentPlugins} />
+              <NoteSideMenu plugins={notePluginRegistry.contentPlugins} />
+              <NoteTableHandles />
+            </BlockNoteView>
+          </ResourceEmbedPickerHost>
         </NoteEditorReadOnlyProvider>
       </div>
     </GuideAnchor>

@@ -14,6 +14,7 @@ import {
   WidthType,
 } from 'docx';
 
+import { buildResourceEmbedLink } from '@/components/editors/note/_common/resourceEmbedProtocol';
 import { isRecord } from '@/utils/type/typeGuards';
 
 import { renderNoteMermaidDiagram } from '../../plugins/MermaidPlugin/mermaidRuntime';
@@ -393,6 +394,16 @@ async function renderBlock(
     case 'mermaid':
       own = await renderMermaidBlock(block);
       break;
+    case 'resourceEmbed': {
+      const props = readProps(block);
+      const resourceId = readStringProp(props, 'resourceId');
+      const resourceType = readStringProp(props, 'resourceType');
+      own =
+        resourceId && resourceType
+          ? [createLinkParagraph('云盘资源', buildResourceEmbedLink(resourceId, resourceType))]
+          : [];
+      break;
+    }
     case 'video':
     case 'audio':
     case 'file': {

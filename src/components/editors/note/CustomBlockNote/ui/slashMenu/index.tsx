@@ -7,6 +7,7 @@ import ListBox, { ListBoxItem } from '@/components/base/ListBox';
 import { useNoteEditorReadOnlyContext } from '@/components/editors/note/CustomBlockNote/engines/editor/_context';
 
 import { blockNoteSchema, type CustomBlockNoteEditor } from '../../registry/noteEditorComposition';
+import { useNoteResourceEmbedPicker } from '../_common/context';
 import {
   getNoteSlashMenuItems,
   getSlashMenuItemKey,
@@ -115,6 +116,7 @@ function NoteSuggestionMenu({
 
 const NoteSlashMenu = ({ editor, plugins }: NoteSlashMenuProps) => {
   const readOnly = useNoteEditorReadOnlyContext();
+  const { openResourceEmbedPicker } = useNoteResourceEmbedPicker();
   if (readOnly) {
     return null;
   }
@@ -123,7 +125,8 @@ const NoteSlashMenu = ({ editor, plugins }: NoteSlashMenuProps) => {
     const items = getNoteSlashMenuItems(
       editor,
       plugins,
-      NOTE_EDITOR_HIDDEN_DEFAULT_SLASH_MENU_KEY_SET
+      NOTE_EDITOR_HIDDEN_DEFAULT_SLASH_MENU_KEY_SET,
+      openResourceEmbedPicker
     );
     return sortSuggestionItemsForDisplay(filterSuggestionItems(items, query));
   };

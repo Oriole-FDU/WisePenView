@@ -4,7 +4,7 @@
 
 ## 范围
 
-本文件拥有文字笔记的初始化、编辑、标题、导入、AI Diff 与 Chat 桥接流程。共用资源服务、协同 session 与 signature 投影由 [Note domain](../../../domains/Note/BUSINESS.md) 拥有，不在此重复定义。
+本文件拥有文字笔记的初始化、编辑、标题、导入、资源内嵌、AI Diff 与 Chat 桥接流程。共用资源服务、协同 session 与 signature 投影由 [Note domain](../../../domains/Note/BUSINESS.md) 拥有，不在此重复定义。
 
 ## 编辑、标题与退出
 
@@ -17,6 +17,13 @@
 - Markdown 导入先建立资源，再把正文放入 tab-scope 内存待办，协同 ready 后才写入编辑器。成功与解析失败都消费待办，没有对已建立资源的回滚；不能把新建成功当成正文已导入。依据：[useMarkdownNoteImport](hooks/useMarkdownNoteImport.ts)、[usePendingNoteImportStore](_store/usePendingNoteImportStore.ts)、[useNoteEditorHydration](CustomBlockNote/runtime/useNoteEditorHydration.ts)。
 - AI Diff 使用正文旁的 Yjs sidecar；接受／拒绝动作在同一 AI action origin 的 transaction 中更新正文与 sidecar，整块删除会清除子树的 sidecar。bulk review 只在有差异、compare 且可写时显示。依据：[applyNoteAiDiffAction](CustomBlockNote/engines/aiDiff/action.ts)、[removeBlockWithAiContent](CustomBlockNote/engines/aiDiff/action.ts)、[useNoteAiDiff](CustomBlockNote/runtime/useNoteAiDiff.ts)。
 - AI Diff preview 使用 localOnly session，不连协同服务；预览灌入不能当成正式协同或后端保存证据。依据：[NoteEditorSession](CustomBlockNote/NoteEditorSession.tsx)、[useNoteEditorHydration](CustomBlockNote/runtime/useNoteEditorHydration.ts)。
+
+## 内嵌资源
+
+- `/文档` 只发起选择意图，确认后才把锚点 block 替换为 `resourceEmbed`；取消不写正文，锚点已删除时不改写到其他位置。依据：[ResourceEmbedPlugin](CustomBlockNote/plugins/ResourceEmbedPlugin/index.ts)、[ResourceEmbedPickerHost](CustomBlockNote/ui/_parts/ResourceEmbedPickerHost/index.tsx)。
+- 正文只持久化 `resourceId`、`resourceType` 与 `collapsed`；名称、权限、预览地址等实时数据不进入 Yjs。block type 与三个字段是编辑器持久化契约，可打开链接由类型与 ID 重新生成。新插入资源默认展开，收起后才卸载重型预览；资源身份不完整时显示损坏块。依据：[resourceEmbedProtocol](_common/resourceEmbedProtocol.ts)。
+- PDF 与 Office 统一由 DocumentService 提供 PDF 预览数据，视频由 MediaService 提供元信息和播放清单；未知类型不猜测 Service，直接降级为稳定资源链接。依据：[ResourceEmbed](../../business/Resource/ResourceEmbed/index.tsx)、[展示能力映射](../../business/Resource/resourceEmbedCapabilities.ts)。
+- 资源 View 接近可视区域后才挂载；每个块独立请求并持有自己的元信息，不跨块缓存权限相关结果。依据：[useResourceEmbedVisibility](../../business/Resource/ResourceEmbed/_hooks/useResourceEmbedVisibility.ts)。
 
 ## Chat 与原文定位
 

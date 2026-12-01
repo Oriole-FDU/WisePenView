@@ -7,6 +7,7 @@ import { emojiEditorExtension } from '../plugins/EmojiPlugin/emojiExtension';
 import { createHighlightBlockPlugin } from '../plugins/HighlightBlockPlugin';
 import { latexPlugin } from '../plugins/LatexPlugin';
 import { mermaidPlugin } from '../plugins/MermaidPlugin';
+import { resourceEmbedPlugin } from '../plugins/ResourceEmbedPlugin';
 import { tablePlugin } from '../plugins/TablePlugin';
 import {
   collectNoteEditorExtensions,
@@ -34,6 +35,7 @@ const notePluginTree = {
     tablePlugin,
     latexPlugin,
     mermaidPlugin,
+    resourceEmbedPlugin,
   ],
 } satisfies NotePluginBundle;
 

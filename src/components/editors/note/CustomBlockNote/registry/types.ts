@@ -63,6 +63,8 @@ export interface NoteEditorServices {
   transactions: NoteTransactionService;
 }
 
+export type NoteResourceEmbedPickerHandler = (anchorBlockId: string) => void;
+
 export type NoteCapabilityDeclaration =
   | { support: 'default' }
   | { support: 'custom' }
@@ -282,7 +284,10 @@ interface NoteContentPluginBase extends NotePluginNodeBase {
   print?: NotePrintContribution;
   extensions?: (context: NotePluginContext) => ExtensionFactoryInstance[];
   editorProps?: (context: NotePluginContext) => Partial<EditorProps>;
-  slashMenu?: (ctx: { editor: PluginEditor }) => DefaultReactSuggestionItem[];
+  slashMenu?: (ctx: {
+    editor: PluginEditor;
+    openResourceEmbedPicker?: NoteResourceEmbedPickerHandler;
+  }) => DefaultReactSuggestionItem[];
   selection: NoteSelectionFacet;
 }
 

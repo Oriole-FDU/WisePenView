@@ -3,7 +3,11 @@ import { getDefaultReactSlashMenuItems } from '@blocknote/react';
 
 import { openNoteEmojiPicker } from '../../plugins/EmojiPlugin/emojiExtension';
 import type { CustomBlockNoteEditor } from '../../registry/noteEditorComposition';
-import type { NoteContentPlugin, PluginEditor } from '../../registry/types';
+import type {
+  NoteContentPlugin,
+  NoteResourceEmbedPickerHandler,
+  PluginEditor,
+} from '../../registry/types';
 
 /**
  * BlockNote 默认 slash 菜单项在源码中带稳定字段 `key`，但未对外公开类型；这里收敛窄化避免使用 any。
@@ -58,21 +62,25 @@ function getFilteredDefaultReactSlashMenuItems(
  */
 function collectPluginSlashMenuItems(
   plugins: readonly NoteContentPlugin[],
-  editor: CustomBlockNoteEditor
+  editor: CustomBlockNoteEditor,
+  openResourceEmbedPicker?: NoteResourceEmbedPickerHandler
 ): DefaultReactSuggestionItem[] {
   // BlockNoteEditor 的若干配置（如 dropCursor 回调）让 editor 类型在 callback 参数位置不变（invariant），
   // 因此具体 schema 的 editor 不能直接赋值给宽类型 PluginEditor，这里在边界处做一次断言。
   const pluginEditor = editor as unknown as PluginEditor;
-  return plugins.flatMap((plugin) => plugin.slashMenu?.({ editor: pluginEditor }) ?? []);
+  return plugins.flatMap(
+    (plugin) => plugin.slashMenu?.({ editor: pluginEditor, openResourceEmbedPicker }) ?? []
+  );
 }
 
 export function getNoteSlashMenuItems(
   editor: CustomBlockNoteEditor,
   plugins: readonly NoteContentPlugin[],
-  hiddenDefaultKeys: ReadonlySet<string> | readonly string[]
+  hiddenDefaultKeys: ReadonlySet<string> | readonly string[],
+  openResourceEmbedPicker?: NoteResourceEmbedPickerHandler
 ): DefaultReactSuggestionItem[] {
   return [
     ...getFilteredDefaultReactSlashMenuItems(editor, hiddenDefaultKeys),
-    ...collectPluginSlashMenuItems(plugins, editor),
+    ...collectPluginSlashMenuItems(plugins, editor, openResourceEmbedPicker),
   ];
 }
