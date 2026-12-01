@@ -24,7 +24,7 @@ import {
 import {
   MARKDOWN_NOTE_FILE_ACCEPT,
   useMarkdownNoteImport,
-} from '@/components/editors/note/_hooks/useMarkdownNoteImport';
+} from '@/components/editors/Note/_hooks/useMarkdownNoteImport';
 import { useGroupService, useNoteService } from '@/domains';
 import type { DriveResourceLocation, FolderNode, RootNode } from '@/domains/Drive';
 import { RESOURCE_KIND } from '@/domains/Resource/model/resourceTarget';

@@ -133,7 +133,7 @@ export default defineConfig([
   },
   {
     files: [
-      'src/components/editors/skill/**/*.{ts,tsx,js,jsx}',
+      'src/components/editors/Skill/**/*.{ts,tsx,js,jsx}',
       'src/domains/{Resource,Tag,Image,Document,Auth,User,Group,Wallet}/**/*.{ts,tsx,js,jsx}',
     ],
     ignores: [
@@ -207,12 +207,12 @@ export default defineConfig([
     // ChatInput 与富文本工具栏依赖底层 textarea/input 的特殊组合行为，单独留白名单。
     files: [
       'src/components/business/Chat/_parts/ChatConversation/_parts/ChatInput/index.tsx',
-      'src/components/editors/note/CustomBlockNote/ui/toolbar/components/FileButtons.tsx',
-      'src/components/editors/note/CustomBlockNote/ui/toolbar/components/LinkButton.tsx',
+      'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/FileButtons.tsx',
+      'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/LinkButton.tsx',
       'src/components/business/Resource/FavoriteCollectionPicker/_parts/CollectionPickerModal/index.tsx',
       'src/components/business/UserSearchCombobox/index.tsx',
       'src/views/app/course/CourseEditorPage/_parts/CourseEditorDateFields/index.tsx',
-      'src/components/editors/agent/_parts/AgentEditor/_parts/MemorySection/index.tsx',
+      'src/components/editors/Agent/_parts/AgentEditor/_parts/MemorySection/index.tsx',
     ],
     rules: {
       'no-restricted-imports': buildRestrictedImportsRule({ allowInputPrimitive: true }),

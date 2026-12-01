@@ -105,8 +105,8 @@
 **跨模块写法分歧**：
 
 - [`useChatHistory`](../../src/domains/ChatSession/session/useChatHistory.ts) 第 41、60、72 行通过请求版本和会话 ID 判定旧结果失效。
-- [`drawioSaveSession`](../../src/components/editors/drawio/_common/drawioSaveSession.ts) 第 22、69 行使用实例销毁标记与任务身份；[`editorRuntime`](../../src/components/editors/_runtime/editorRuntime.ts) 第 67、96 行使用 session 身份和 `AbortSignal` 协商退出。
-- [`useSkillWorkspaceCacheController`](../../src/components/editors/skill/_hooks/useSkillWorkspaceCacheController.ts) 的异步读取使用局部 `disposed`；课程封面预览在 [`useCourseEditorFormController`](../../src/views/app/course/CourseEditorPage/_hooks/useCourseEditorFormController.ts) 中另用请求序号。
+- [`drawioSaveSession`](../../src/components/editors/Drawio/_common/drawioSaveSession.ts) 第 22、69 行使用实例销毁标记与任务身份；[`editorRuntime`](../../src/components/editors/_runtime/editorRuntime.ts) 第 67、96 行使用 session 身份和 `AbortSignal` 协商退出。
+- [`useSkillWorkspaceCacheController`](../../src/components/editors/Skill/_hooks/useSkillWorkspaceCacheController.ts) 的异步读取使用局部 `disposed`；课程封面预览在 [`useCourseEditorFormController`](../../src/views/app/course/CourseEditorPage/_hooks/useCourseEditorFormController.ts) 中另用请求序号。
 - [`useDrivePagedTreeChildren`](../../src/components/business/Drive/_common/useDrivePagedTreeChildren.ts) 第 90、158 行自行维护请求后的缓存写入和 reset，与上层 `useApi` 并存。上层 hook 管理自身结果，并不等于下层异步函数内部的所有写入都归其管理。
 - Service 缓存也存在同一分歧：[`UserServices.impl.ts`](../../src/domains/User/service/UserServices.impl.ts) 第 77、93–98 行、[`TagServices.impl.ts`](../../src/domains/Tag/service/TagServices.impl.ts) 第 83、112–114、134–141 行清空缓存与异步回填分别实现；[`sessionCache.ts`](../../src/domains/ChatSession/session/sessionCache.ts) 第 20–40 行使用 snapshot 和 generation 保护提交；[`ossStsClient.ts`](../../src/domains/_shared/ossStsClient.ts) 第 58–61、83–105 行则同时检查代次和 pending Promise 身份。
 
@@ -241,7 +241,7 @@
 
 - [`persistence.ts`](../../src/store/persistence.ts) 第 7–33 行用 scope 命名空间统一处理 Zustand sessionStorage，清理不依赖某个懒加载模块是否已经注册。
 - [`App.tsx`](../../src/bootstrap/App.tsx) 第 28–35 行仍手工枚举 Skill 数据库和 Note room 前缀，使启动层掌握具体业务存储清单。
-- [`skillDraftCache.ts`](../../src/components/editors/skill/_common/skillDraftCache.ts) 第 25–31、55 行采用账号／资源 key，自管数据库与事务；[`useNoteSession`](../../src/domains/Note/session/useNoteSession.ts) 第 73–98、131 行自行创建与销毁 Yjs IndexedDB persistence。
+- [`skillDraftCache.ts`](../../src/components/editors/Skill/_common/skillDraftCache.ts) 第 25–31、55 行采用账号／资源 key，自管数据库与事务；[`useNoteSession`](../../src/domains/Note/session/useNoteSession.ts) 第 73–98、131 行自行创建与销毁 Yjs IndexedDB persistence。
 
 这些实现已经包含账号隔离，不能写成“项目没有隔离”。竞争范式在于如何接入项目生命周期，以及新增一种存储时，开发者需要记住到哪里补清理。
 
@@ -350,7 +350,7 @@ F1 可以由前端推进。后端 B3 权限聚合接口解决的是请求和聚�
 
 - [`copyText.ts`](../../src/utils/browser/copyText.ts) 已有纯文本入口，返回 boolean，内部实现 Clipboard API 与 `execCommand` 回退。
 - [`CopyButton`](../../src/components/base/Button/CopyButton/index.tsx) 第 24–41 行负责结果转错误、toast 和计时状态；[`InviteUserModal`](../../src/components/business/Group/MemberList/Modals/InviteUserModal/index.tsx) 第 36–65 行与 [`ErrorPage`](../../src/components/business/ErrorPage/ErrorPage.tsx) 第 40–52 行又各自编排复制结果与反馈。
-- [`Note sideMenu`](../../src/components/editors/note/CustomBlockNote/ui/sideMenu/index.tsx) 第 140–155 行自行增加 HTML 写入与纯文本回退，第 447–460 行再将 boolean 与剪切删除结合，失败时没有显式反馈。
+- [`Note sideMenu`](../../src/components/editors/Note/CustomBlockNote/ui/sideMenu/index.tsx) 第 140–155 行自行增加 HTML 写入与纯文本回退，第 447–460 行再将 boolean 与剪切删除结合，失败时没有显式反馈。
 
 复制按钮和剪切菜单可以有不同交互，值得统一的是平台能力、结果语义和反馈的明确选择，不能把所有差异都视作重复代码。
 

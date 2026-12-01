@@ -26,7 +26,7 @@
 - `src/components/editors`：资源编辑器层。六种编辑器（`agent`、`drawio`、`note`、`office`、`pdf`、`skill`）通过 `editor.type` 的契约与宿主通信，`_runtime` 负责快照上报、退出协商与展示信息绑定，`ResourceEditor` 按 `EditorTarget` 从 `editorRegistry` 分发并挂载编辑器。资源外壳（`ResourceLayout`、`ResourceLayoutHeader`、`ResourceToolbar`）属于资源布局，位于 `src/layouts/Resource/ResourceLayout/`；资源互动面板属于 `components/business/Resource`。`ResourceEditorWorkspace` 组合资源外壳、互动面板与 `ResourceEditor`，`ResourceWorkspacePresentation` 独立订阅展示信息并通过 `WorkspacePanelPortal` 把划词批注和互动内容送入统一右栏；`ResourceTargetResolver` 按资源和编辑器类型设置 key，隔离工作区生命周期。资源视图的三个平级右栏内容由 `src/views/app/resource/ResourceRouteBoundary` 统一组合，纯布局 `src/layouts/WorkspaceRightPanelLayout` 只负责唯一右侧槽位、宽度和容器结构（课程学习页同样复用该布局）。编辑器只上报领域展示信息，不持有宿主布局，也不判断顶栏／侧栏内容。
   - 加载入口通过 `useEditorLoadState` 只上报请求 loading/error；活动领域会话通过 `useEditorRuntime` 注册完整 `EditorSnapshot` 和退出策略，注销时一起失效并中止等待。入口刷新失败应保留已加载会话和草稿，首次加载失败才进入错误页；旧会话的更新与注销不得覆盖新会话。
   - `EditorResourcePresentation` 是编辑器与资源工具栏共用的展示契约，布局只补充面包屑和外部动作。展示更新直接替换上报，绑定卸载时只清理最后一次上报；Portal 的 Context 仍归编辑器会话。
-  - Office 从 SDK 就绪、修改和错误事件建立完整快照，退出等待修改送达编辑服务，不宣称已写回业务存储；Draw.io 的保存与退出业务规则见 [Draw.io workflow](../../src/components/editors/drawio/BUSINESS.md)。嵌入编辑器容器身份取自 EditorSurface，不读取 ResourceHost Context。
+  - Office 从 SDK 就绪、修改和错误事件建立完整快照，退出等待修改送达编辑服务，不宣称已写回业务存储；Draw.io 的保存与退出业务规则见 [Draw.io workflow](../../src/components/editors/Drawio/BUSINESS.md)。嵌入编辑器容器身份取自 EditorSurface，不读取 ResourceHost Context。
 - `src/components/_shadcn`：第三方与生成态基础组件，保持独立目录，不放业务逻辑。
 
 依赖方向单向：`business` 与 `editors` 可以依赖 `base`，`base` 不得依赖 `business` 或 `editors`。新增组件先判断是否带业务语义，再决定落在哪一层；分层只回答“通用还是业务”，不替代“是否该留在 `src/components`”的判断。

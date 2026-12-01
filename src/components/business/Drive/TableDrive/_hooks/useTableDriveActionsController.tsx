@@ -19,11 +19,11 @@ import {
   UploadFileToGroupModal,
   UploadVideoModal,
 } from '@/components/business/Drive/Modals';
-import { useNewNoteStore } from '@/components/editors/note/_common/store/useNewNoteStore';
+import { useNewNoteStore } from '@/components/editors/Note/_common/store/useNewNoteStore';
 import {
   MARKDOWN_NOTE_FILE_ACCEPT,
   useMarkdownNoteImport,
-} from '@/components/editors/note/_hooks/useMarkdownNoteImport';
+} from '@/components/editors/Note/_hooks/useMarkdownNoteImport';
 import { useDriveService, useNoteService } from '@/domains';
 import type { DriveNode, DriveNodeScope } from '@/domains/Drive';
 import { RESOURCE_KIND } from '@/domains/Resource/model/resourceTarget';

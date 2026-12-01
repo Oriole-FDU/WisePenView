@@ -15,7 +15,7 @@ const MOCK_HISTORY_BASE_TS = Date.parse('2026-03-01T08:00:00.000Z');
  * 原文引用链接（`wisepen://note/<noteId>#p_<blockId>`）的 mock 覆盖。
  *
  * 四个链接分别对应：打开并定位、跨笔记定位、失效块（应提示失败）、非 note 协议（应回落纯文本）。
- * 可用的 blockId 来自 `src/components/editors/note/mock/notePreview.ts` 的 mock 笔记正文。
+ * 可用的 blockId 来自 `src/components/editors/Note/mock/notePreview.ts` 的 mock 笔记正文。
  */
 const MOCK_NOTE_REFERENCE_LINES = [
   '- 参考原文：[顺序表实现](wisepen://note/mock-note-2#p_linear-list-array)',

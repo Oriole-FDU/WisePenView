@@ -30,5 +30,5 @@
 
 - 视频详情由 `getMediaInfo` 提供，播放授权由 `getPlayback` 提供。视频播放使用 `manifestUrl` 指向的 HLS 主清单，`coverUrl` 只作为封面，不能把封面或源文件下载地址当作播放地址。依据：[MediaApi](apis/MediaApi.ts)、[MediaServices](service/MediaServices.impl.ts)。
 - `durationMs` 是后端 Java Long，wire 层按字符串校验，只在 service 边界归一化为 number。ResourceAccess 只消费详情响应中的 `resourceInfo` 摘要，不依赖媒体处理状态或播放地址。依据：[MediaApi Schema](apis/MediaApi.schema.ts)、[getResourceAccessInfo](service/MediaServices.impl.ts)、[ResourceAccess](../ResourceAccess/BUSINESS.md)。
-- 播放需要 `VIEW`，源文件下载需要 `DOWNLOAD_ORIGINAL`；视频不支持编辑与行内评论，权限配置支持范围由 ResourceAccess 统一过滤。依据：[VideoWorkspace](../../components/editors/VideoEditor/_parts/VideoWorkspace/index.tsx)、[权限动作过滤](../ResourceAccess/enum/index.ts)。
-- 媒体服务上的 HLS 主清单与子清单需要携带当前登录 Cookie；清单内的 OSS 初始化片段和媒体分片已经由签名 URL 授权，必须使用匿名 CORS，不能向 OSS 发送 credentialed 请求。当前使用 `hls.js` 按请求来源区分凭据；原生 HLS 不能在同一媒体加载链中切换凭据策略，因此在 manifest 改为短时播放签名之前不作为 fallback。前端必须基于运行时 API 地址解析相对路径，不能写死域名。依据：[VideoPlayer](../../components/editors/VideoEditor/_parts/VideoPlayer/index.tsx)。
+- 播放需要 `VIEW`，源文件下载需要 `DOWNLOAD_ORIGINAL`；视频不支持编辑与行内评论，权限配置支持范围由 ResourceAccess 统一过滤。依据：[VideoWorkspace](../../components/editors/Video/_parts/VideoWorkspace/index.tsx)、[权限动作过滤](../ResourceAccess/enum/index.ts)。
+- 媒体服务上的 HLS 主清单与子清单需要携带当前登录 Cookie；清单内的 OSS 初始化片段和媒体分片已经由签名 URL 授权，必须使用匿名 CORS，不能向 OSS 发送 credentialed 请求。当前使用 `hls.js` 按请求来源区分凭据；原生 HLS 不能在同一媒体加载链中切换凭据策略，因此在 manifest 改为短时播放签名之前不作为 fallback。前端必须基于运行时 API 地址解析相对路径，不能写死域名。依据：[VideoPlayer](../../components/base/VideoPlayer/index.tsx)。
