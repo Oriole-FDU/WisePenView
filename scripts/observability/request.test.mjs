@@ -91,6 +91,7 @@ const loadRequestModules = async (context) => {
       export { context as otelContext, trace } from '@opentelemetry/api';
       export { ObservabilityContext, createInitialContextAttributes, setActiveContext } from '@/observability/context';
       export { startPipeline } from '@/observability/pipeline';
+      export { recordLoginNavigationObservation } from '@/observability/navigation';
       export { authSessionCoordinator } from '@/utils/auth/authSessionCoordinator';
     `
   );
@@ -184,6 +185,38 @@ const response = (config, data, status = 200, headers = {}) => ({
   status,
   statusText: '',
   headers,
+});
+
+test('登录导航日志记录来源、动作和脱敏路由', async (context) => {
+  const telemetry = await loadRequestModules(context);
+  const { logs, observabilityContext } = createHarness(telemetry, context);
+  observabilityContext.setRoute({ 'page.route': '/login', 'page.path': '/login' });
+  observabilityContext.identify('user-a', telemetry.authSessionCoordinator.getSessionVersion());
+  observabilityContext.addBreadcrumb('http.request', {
+    'api.endpoint': '/user/getUserInfo',
+    'http.response.status_code': 401,
+    'api.outcome': 'failure',
+  });
+
+  telemetry.recordLoginNavigationObservation({
+    source: 'router',
+    historyAction: 'REPLACE',
+    fromPath: '/drive/personal/123?token=secret#section',
+    toPath: '/login?redirect=%2Fdrive%2Fpersonal%2F123',
+    redirectPath: '/drive/personal/123?token=secret#section',
+  });
+
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].attributes['event.name'], 'frontend.login_navigation');
+  assert.equal(logs[0].attributes['navigation.source'], 'router');
+  assert.equal(logs[0].attributes['navigation.history_action'], 'REPLACE');
+  assert.equal(logs[0].attributes['auth.redirect_from'], '/drive/personal/:id');
+  assert.equal(logs[0].attributes['auth.redirect_to'], '/login');
+  assert.equal(logs[0].attributes['auth.redirect_after_login'], '/drive/personal/:id');
+  assert.equal(logs[0].attributes['page.route'], '/login');
+  assert.equal(logs[0].attributes['user.id'], 'user-a');
+  assert.equal(logs[0].attributes['telemetry.breadcrumbs'].includes('/user/getUserInfo'), true);
+  assert.equal(JSON.stringify(logs).includes('token=secret'), false);
 });
 
 test('成功请求只有一个逻辑 span，传输层位于其上下文，不生成成功日志', async (context) => {

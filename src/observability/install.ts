@@ -8,6 +8,7 @@ import type { RouterState } from 'react-router-dom';
 
 import { publicAppConfig } from '@/config/runtimeConfig';
 import { authSessionCoordinator } from '@/utils/auth/authSessionCoordinator';
+import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 
 import { captureException } from './capture';
 import {
@@ -17,6 +18,7 @@ import {
   readEnvironment,
   setActiveContext,
 } from './context';
+import { recordLoginNavigationObservation } from './navigation';
 import { startOtel } from './otel';
 import { flushObservabilityEvents, startPipeline } from './pipeline';
 
@@ -39,13 +41,27 @@ const installRouteObservation = (
   context: ObservabilityContext
 ): (() => void) => {
   let previousKey = '';
+  let previousPathname: string | undefined;
   const update = (state: RouterState): void => {
     const route = getRouteAttributes(state);
     context.setRoute(route);
     const locationKey = state.location?.key ?? '';
+    const pathname = state.location.pathname;
+    const previousPath = previousPathname;
+    previousPathname = pathname;
     if (locationKey === previousKey) return;
     previousKey = locationKey;
     context.addBreadcrumb('page.navigation', route);
+    if (pathname === APP_ROUTE_PATH.AUTH_LOGIN && previousPath !== APP_ROUTE_PATH.AUTH_LOGIN) {
+      const redirectPath = new URLSearchParams(state.location.search).get('redirect') ?? undefined;
+      recordLoginNavigationObservation({
+        source: previousPath === undefined ? 'router-initial' : 'router',
+        historyAction: state.historyAction,
+        fromPath: previousPath,
+        toPath: pathname,
+        redirectPath,
+      });
+    }
   };
   update(router.state);
   return router.subscribe(update);
