@@ -1,0 +1,75 @@
+@use '@/styles/mixins/breakpoints' as breakpoints;
+@use '@/styles/mixins/focusRing' as focusRing;
+
+.form {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.introduction {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-md);
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+.submitError {
+  margin: 0;
+  padding: var(--space-sm);
+  border-radius: var(--app-radius-content);
+  color: var(--danger-text);
+  background: var(--danger-soft);
+}
+
+.footer {
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--border-light);
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.completed {
+  display: grid;
+  gap: var(--space-xl);
+  justify-items: start;
+  padding: var(--space-2xl);
+  border: 1px solid var(--border-light);
+  border-radius: var(--app-radius-content);
+  background: var(--surface);
+}
+
+.completedCopy {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.completedCopy h2 {
+  margin: 0;
+  font-size: var(--font-size-heading-2);
+}
+
+.completedCopy h2:focus-visible {
+  @include focusRing.appFocusRing();
+}
+
+.completedCopy p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-md);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: breakpoints.$breakpoint-sm) {
+  .completed {
+    padding: var(--space-xl);
+  }
+}

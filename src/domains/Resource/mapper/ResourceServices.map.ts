@@ -1,5 +1,6 @@
 import {
   mapListResourceItemsRequest,
+  mapResourceBaseInfoFromApi,
   mapResourceItemFromApi,
   mapResourceListPageFromApi,
   mapSearchResultPageFromApi,
@@ -7,6 +8,7 @@ import {
 
 export const ResourceServicesMap = {
   mapListResourceItemsRequest,
+  mapResourceBaseInfoFromApi,
   mapResourceListPageFromApi,
   mapResourceItemFromApi,
   mapSearchResultPageFromApi,

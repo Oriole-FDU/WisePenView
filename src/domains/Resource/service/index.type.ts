@@ -24,6 +24,7 @@ export interface ResourceListPage {
 
 /** ResourceService 接口：供依赖注入使用 */
 export interface IResourceService {
+  getResourceBaseInfo(resourceId: string): Promise<ResourceItem>;
   getUserResources(params: GetUserResourcesRequest): Promise<ResourceListPage>;
   getGroupResources(params: GetGroupResourceRequest): Promise<ResourceListPage>;
   renameResource(params: RenameResourceRequest): Promise<void>;

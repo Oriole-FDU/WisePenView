@@ -1,0 +1,70 @@
+const zhCNQuestionnaire = {
+  fallbackName: '问卷',
+  type: {
+    exam: '测试',
+  },
+  questionType: {
+    text: '文本题',
+    singleChoice: '单选题',
+    multipleChoice: '多选题',
+    number: '数字题',
+    datetime: '日期时间题',
+    boolean: '判断题',
+    resource: '资源题',
+  },
+  questionMeta: '{{index}}. （{{type}}）',
+  fallbackQuestion: '题目 {{index}}',
+  pageFallback: '第 {{index}} 页',
+  progress: '第 {{current}} 页，共 {{total}} 页',
+  loading: '正在加载问卷...',
+  loadFailed: '无法加载问卷',
+  empty: '问卷内容为空',
+  retry: '重试',
+  boolean: {
+    true: '是',
+    false: '否',
+  },
+  resource: {
+    unsupported: '暂不支持选择资源；该题不会计入提交内容。',
+  },
+  validation: {
+    required: '请完成此题。',
+    minLength: '至少输入 {{count}} 个字符。',
+    maxLength: '最多输入 {{count}} 个字符。',
+    numberInvalid: '请输入有效数字。',
+    numberMin: '不能小于 {{value}}。',
+    numberMax: '不能大于 {{value}}。',
+    numberScale: '最多保留 {{count}} 位小数。',
+    selectionsMin: '至少选择 {{count}} 项。',
+    selectionsMax: '最多选择 {{count}} 项。',
+    choiceInvalid: '请选择有效选项。',
+    dateInvalid: '请选择有效的日期和时间。',
+    dateMin: '不能早于可选范围。',
+    dateMax: '不能晚于可选范围。',
+    resourceUnsupported: '此题为必填资源题，当前版本暂不支持填写。',
+  },
+  blocked: {
+    title: '当前问卷无法填写',
+    emptyDefinition: '问卷尚未包含可填写题目。',
+    invalidPage: '问卷页面引用了不存在的题目，请联系问卷发布者。',
+    hiddenRequired: '问卷包含不可见的必填题，无法完成提交。',
+  },
+  actions: {
+    previous: '上一页',
+    next: '下一页',
+    submit: '提交问卷',
+    submitting: '正在提交...',
+  },
+  leave: {
+    title: '问卷尚未提交',
+    description: '离开后，本次填写的内容不会保留。',
+    discard: '放弃并离开',
+  },
+  success: {
+    title: '问卷已提交',
+    defaultMessage: '你的答卷已提交。',
+    backToDrive: '返回云盘',
+  },
+};
+
+export default zhCNQuestionnaire;

@@ -7,6 +7,7 @@ export const RESOURCE_KIND = defineEnum({
   FILE: 'file',
   SKILL: 'skill',
   AGENT: 'agent',
+  QUESTIONNAIRE: 'questionnaire',
   HTML: 'html',
   VIDEO: 'video',
 } as const);
@@ -20,6 +21,7 @@ export const RESOURCE_VIEWER = defineEnum({
   DRAWIO: 'drawio',
   SKILL: 'skill',
   AGENT: 'agent',
+  QUESTIONNAIRE: 'questionnaire',
   HTML: 'html',
   VIDEO: 'video',
 } as const);
@@ -67,6 +69,7 @@ export const normalizeResourceKind = (resourceType?: string): ResourceKind | und
   if (normalized === RESOURCE_KIND.FILE) return RESOURCE_KIND.FILE;
   if (normalized === RESOURCE_KIND.SKILL) return RESOURCE_KIND.SKILL;
   if (normalized === RESOURCE_KIND.AGENT) return RESOURCE_KIND.AGENT;
+  if (normalized === RESOURCE_KIND.QUESTIONNAIRE) return RESOURCE_KIND.QUESTIONNAIRE;
   if (normalized === RESOURCE_KIND.VIDEO) return RESOURCE_KIND.VIDEO;
   if (normalized === RESOURCE_KIND.HTML || normalized === 'single_html_page') {
     return RESOURCE_KIND.HTML;
@@ -100,6 +103,7 @@ export const normalizeResourceViewer = (viewer?: string): ResourceViewer | undef
   if (normalized === RESOURCE_VIEWER.DRAWIO) return RESOURCE_VIEWER.DRAWIO;
   if (normalized === RESOURCE_VIEWER.SKILL) return RESOURCE_VIEWER.SKILL;
   if (normalized === RESOURCE_VIEWER.AGENT) return RESOURCE_VIEWER.AGENT;
+  if (normalized === RESOURCE_VIEWER.QUESTIONNAIRE) return RESOURCE_VIEWER.QUESTIONNAIRE;
   if (normalized === RESOURCE_VIEWER.VIDEO) return RESOURCE_VIEWER.VIDEO;
   if (normalized === RESOURCE_VIEWER.HTML || normalized === 'single_html_page') {
     return RESOURCE_VIEWER.HTML;
@@ -122,6 +126,7 @@ export const resolveResourceViewer = ({
   if (normalizedType === RESOURCE_KIND.DRAWIO) return RESOURCE_VIEWER.DRAWIO;
   if (normalizedType === RESOURCE_KIND.SKILL) return RESOURCE_VIEWER.SKILL;
   if (normalizedType === RESOURCE_KIND.AGENT) return RESOURCE_VIEWER.AGENT;
+  if (normalizedType === RESOURCE_KIND.QUESTIONNAIRE) return RESOURCE_VIEWER.QUESTIONNAIRE;
   if (normalizedType === RESOURCE_KIND.HTML) return RESOURCE_VIEWER.HTML;
   if (normalizedType === RESOURCE_KIND.VIDEO) return RESOURCE_VIEWER.VIDEO;
 
@@ -146,6 +151,9 @@ export const isResourceViewerCompatible = (
   if (resourceType === RESOURCE_KIND.DRAWIO) return viewer === RESOURCE_VIEWER.DRAWIO;
   if (resourceType === RESOURCE_KIND.SKILL) return viewer === RESOURCE_VIEWER.SKILL;
   if (resourceType === RESOURCE_KIND.AGENT) return viewer === RESOURCE_VIEWER.AGENT;
+  if (resourceType === RESOURCE_KIND.QUESTIONNAIRE) {
+    return viewer === RESOURCE_VIEWER.QUESTIONNAIRE;
+  }
   if (resourceType === RESOURCE_KIND.HTML) return viewer === RESOURCE_VIEWER.HTML;
   if (resourceType === RESOURCE_KIND.VIDEO) return viewer === RESOURCE_VIEWER.VIDEO;
   if (resourceType === RESOURCE_KIND.FILE) {
