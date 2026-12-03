@@ -16,6 +16,7 @@ import type { DriveNode } from '@/domains/Drive';
 import { useApi } from '@/hooks/useApi';
 
 import {
+  canMoveOrRemoveDriveNode,
   type DriveViewNode,
   isDriveActionTarget,
   isDriveSystemFolderNode,
@@ -33,7 +34,7 @@ interface UseTableDriveDndControllerParams {
 
 /** 判断表格行是否允许作为拖拽源。 */
 function isDriveDragSource(row: DriveTableRow): boolean {
-  return isDriveActionTarget(row.node) && !isDriveSystemFolderNode(row.node);
+  return isDriveActionTarget(row.node) && canMoveOrRemoveDriveNode(row.node);
 }
 
 /** 判断节点是否允许作为移动目标。 */

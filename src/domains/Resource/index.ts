@@ -42,5 +42,6 @@ export type {
   SetPersonalResourcesPathTagRequest,
   UnmountResourcesToGroupRequest,
 } from './service/index.type';
+export type { CourseOutlineEditRequest } from './service/index.type';
 export { isPersonalGroupId } from './utils/isPersonalGroupId';
 export { resolveResourceIconType } from './utils/resolveResourceIconType';

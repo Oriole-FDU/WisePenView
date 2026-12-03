@@ -79,6 +79,14 @@ export const GroupIdentityApiRequestSchema = z.strictObject({
   groupId: JavaLongIdSchema,
 });
 
+export const CreateCourseApiRequestSchema = z.strictObject({
+  requestId: z.uuid(),
+  groupName: NonBlankStringSchema,
+  groupDesc: NonBlankStringSchema,
+  term: NonBlankStringSchema,
+  category: OptionalStringSchema,
+});
+
 export const AddGroupApiRequestSchema = z.strictObject({
   groupName: NonBlankStringSchema,
   groupType: GroupTypeApiSchema,

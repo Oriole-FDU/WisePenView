@@ -1,11 +1,9 @@
-import { toast } from '@heroui/react';
 import { useTranslation } from 'react-i18next';
 
 import AppModal from '@/components/base/AppModal';
 import { AppButton } from '@/components/base/Button';
 import type { DriveSelectionItem } from '@/components/business/Drive/_common/driveComponentModel';
 import DriveNavigator from '@/components/business/Drive/DriveNavigator';
-import { useCourseService } from '@/domains';
 import { useApi } from '@/hooks/useApi';
 import { usePickerSelection } from '@/hooks/usePickerSelection';
 
@@ -14,14 +12,11 @@ import styles from './style.module.scss';
 
 function CourseResourcePickerModal({
   isOpen,
-  courseId,
-  targetNodeId,
   targetName,
   onOpenChange,
-  onSuccess,
+  onMount,
 }: CourseResourcePickerModalProps) {
   const { t } = useTranslation('course');
-  const courseService = useCourseService();
   const selection = usePickerSelection<string[]>({
     initialValue: [],
     getCount: (value) => value.length,
@@ -32,22 +27,10 @@ function CourseResourcePickerModal({
     onOpenChange(false);
   };
 
-  const { loading, run: mountResources } = useApi(
-    () =>
-      courseService.mountCourseOutlineResources({
-        courseId,
-        targetNodeId,
-        resourceIds: selection.value,
-      }),
-    {
-      manual: true,
-      onSuccess: () => {
-        toast.success(t('editor.outline.mountSuccess', { count: selection.count }));
-        onSuccess();
-        close();
-      },
-    }
-  );
+  const { loading, run: mountResources } = useApi(() => onMount(selection.value), {
+    manual: true,
+    onSuccess: selection.clear,
+  });
 
   const handleSelectionChange = (items: DriveSelectionItem[]) => {
     selection.setValue(

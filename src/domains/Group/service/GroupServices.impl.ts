@@ -152,6 +152,7 @@ export const createGroupServices = (): IGroupService => ({
   fetchGroupResConfig,
   updateGroupResConfig,
   createGroup,
+  createCourse: (params) => GroupApi.createCourse(params),
   editGroup,
   deleteGroup,
   fetchGroupMembers,

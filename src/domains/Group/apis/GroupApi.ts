@@ -16,6 +16,9 @@ import {
   ChangeGroupMemberTokenLimitApiContract,
   type ChangeGroupMemberTokenLimitApiRequest,
   type ChangeGroupMemberTokenLimitApiResponse,
+  CreateCourseApiContract,
+  type CreateCourseApiRequest,
+  type CreateCourseApiResponse,
   GetAllMyGroupTokenInfoApiContract,
   type GetAllMyGroupTokenInfoApiRequest,
   type GetAllMyGroupTokenInfoApiResponse,
@@ -91,6 +94,8 @@ export const GroupApi = {
   getGroupDetailInfo,
   getGroupBaseInfo,
   addGroup,
+  createCourse: (req: CreateCourseApiRequest): Promise<CreateCourseApiResponse> =>
+    executeApiContract(CreateCourseApiContract, req),
   changeGroup,
   removeGroup,
   joinGroup,

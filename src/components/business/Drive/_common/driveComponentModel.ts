@@ -106,6 +106,9 @@ export const isDriveSystemFolderNode = (
   node: DriveViewNode | null | undefined
 ): node is FolderNode => node?.type === 'folder' && Boolean(node.systemType);
 
+export const canMoveOrRemoveDriveNode = (node: DriveActionTarget): boolean =>
+  node.type !== 'folder' || (!node.systemType && !node.courseOutlineRoot);
+
 export const isDriveTrashFolderNode = (
   node: DriveViewNode | null | undefined
 ): node is FolderNode => {
