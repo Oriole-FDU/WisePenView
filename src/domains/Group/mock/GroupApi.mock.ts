@@ -1,4 +1,5 @@
 import { mockPage, mockResponse } from '@/domains/_shared/mock/response';
+import { markMockCourseOutlineRoot, TagApi } from '@/domains/Tag/mock/TagApi.mock';
 import { createError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
 
 import type {
@@ -150,7 +151,49 @@ export const getMockGroup = (id: string): GroupDetailApi => {
   return group;
 };
 
+const courseRequests = new Map<string, { fingerprint: string; result: Promise<string> }>();
+
 export const GroupApi: typeof GroupApiContract = {
+  createCourse: (req) => {
+    const fingerprint = JSON.stringify(req);
+    const pending = courseRequests.get(req.requestId);
+    if (pending) {
+      if (pending.fingerprint === fingerprint) return pending.result;
+      return Promise.reject(
+        createError({
+          code: FRONTEND_CLIENT_ERROR.VALIDATION,
+          source: 'client',
+        })
+      );
+    }
+    const result = (async () => {
+      const groupId = await GroupApi.addGroup({
+        groupName: req.groupName,
+        groupDesc: req.groupDesc,
+        groupType: 2,
+      });
+      const outlineRootTagId = await TagApi.addTag({ groupId, tagName: '大纲内容' });
+      await GroupApi.changeGroup({
+        groupId,
+        groupName: req.groupName,
+        groupDesc: req.groupDesc,
+        groupType: 2,
+        groupCoverUrl: '',
+        groupMetaInfo: JSON.stringify({
+          course: {
+            schema: 'wisepen.course.v1',
+            term: req.term,
+            category: req.category,
+            outlineRootTagId,
+          },
+        }),
+      });
+      markMockCourseOutlineRoot(groupId, outlineRootTagId);
+      return groupId;
+    })();
+    courseRequests.set(req.requestId, { fingerprint, result });
+    return result;
+  },
   list: (params): Promise<ListGroupApiResponse> => {
     const types = { NORMAL_GROUP: 1, ADVANCED_GROUP: 2, MARKET_GROUP: 3 };
     const rows = [...groups.values()]

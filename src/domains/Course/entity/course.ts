@@ -116,6 +116,7 @@ interface CourseOutlineNodeBase {
 export interface CourseOutlineContainerNode extends CourseOutlineNodeBase {
   nodeType: 'CHAPTER' | 'SECTION';
   description?: string;
+  resourceOrder: string[];
   children: CourseOutlineNode[];
 }
 
@@ -133,7 +134,7 @@ export interface CourseOutlineResourceNode extends CourseOutlineNodeBase {
 export type CourseOutlineNode = CourseOutlineContainerNode | CourseOutlineResourceNode;
 
 export interface CourseOutline {
-  courseId: string;
+  status: 'ready' | 'unconfigured' | 'missing';
   nodes: CourseOutlineNode[];
 }
 

@@ -9,7 +9,11 @@ import {
   type ResourceViewer,
 } from '@/domains/Resource/model/resourceTarget';
 
-import { type DriveActionTarget, isDriveActionTarget } from '../../_common/driveComponentModel';
+import {
+  canMoveOrRemoveDriveNode,
+  type DriveActionTarget,
+  isDriveActionTarget,
+} from '../../_common/driveComponentModel';
 import type { DriveTableRow } from '../index.type';
 
 interface UseTableDriveRowActionsControllerParams {
@@ -120,6 +124,8 @@ export function useTableDriveRowActionsController({
         onPress: () => onRename(actionTarget),
       });
     }
+
+    if (!canMoveOrRemoveDriveNode(actionTarget)) return actions;
 
     let deleteLabel: string;
     if (groupId != null) {

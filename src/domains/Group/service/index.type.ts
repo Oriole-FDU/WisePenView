@@ -14,6 +14,14 @@ import type { GroupQuotaInfo, UserGroupQuota } from '../entity/quota';
 import type { GroupRoleFilter } from '../enum';
 
 /** GroupService 接口：供依赖注入使用 */
+export interface CreateCourseGroupRequest {
+  requestId: string;
+  groupName: string;
+  groupDesc: string;
+  term: string;
+  category?: string;
+}
+
 export interface IGroupService {
   fetchUserGroupQuotas(
     page: number,
@@ -30,6 +38,7 @@ export interface IGroupService {
   /** POST /resource/groupConfig/changeConfig；仅 OWNER/ADMIN */
   updateGroupResConfig(params: UpdateGroupResConfigRequest): Promise<void>;
   /** POST /group/addGroup，成功时返回 data.groupId */
+  createCourse(params: CreateCourseGroupRequest): Promise<string>;
   createGroup(params: CreateGroupRequest): Promise<string>;
   editGroup(params: EditGroupRequest): Promise<void>;
   deleteGroup(params: DeleteGroupRequest): Promise<void>;

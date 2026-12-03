@@ -3,7 +3,9 @@ import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AppButton } from '@/components/base/Button';
 import AppIconButton from '@/components/base/Button/AppIconButton';
+import { Spin } from '@/components/base/Feedback';
 import { COURSE_ROLE } from '@/domains/Course';
 import { clearFrontendStates, FRONTEND_STATE_SOURCE, setFrontendStates } from '@/frontendState';
 import {
@@ -36,7 +38,7 @@ function CourseLearningLayoutContent() {
   const { t } = useTranslation('course');
   const { t: tResource } = useTranslation('resource');
   const { course } = useCourseContext();
-  const navigation = useCourseLearningNavigationController(course.courseId);
+  const navigation = useCourseLearningNavigationController(course);
   const { activePanelId, panelWidths, closePanel, togglePanel, setPanelWidth } =
     useWorkspaceRightPanel();
   // 课程学习页进入时收起右侧对话面板，宽度偏好仍由统一右栏 store 持久化。
@@ -45,7 +47,14 @@ function CourseLearningLayoutContent() {
   const resourceChatContext = useResourceChatContextStore((state) => state.context);
   const selectedNode = navigation.selectedNode;
   const openResource = selectedNode?.nodeType === 'RESOURCE' ? selectedNode : undefined;
-  const { snapshot: editorSnapshot } = useResourceEditor();
+  const { requestExit, snapshot: editorSnapshot } = useResourceEditor();
+  const editable =
+    course.myRole === COURSE_ROLE.TEACHER &&
+    navigation.status === 'ready' &&
+    !navigation.loading &&
+    !navigation.error;
+  const selectedPage = selectedNode && navigation.resourcePageStateMap.get(selectedNode.nodeId);
+  const retryOutline = () => void navigation.refresh().catch(() => undefined);
   const openedResource = editorSnapshot?.openedResource ?? openResource;
   const openResourceId = openedResource?.resourceId;
   const openResourceType = openedResource?.resourceType;
@@ -117,26 +126,54 @@ function CourseLearningLayoutContent() {
       <CourseOutlineSidebar
         courseId={course.courseId}
         courseName={course.name}
-        editable={course.myRole === COURSE_ROLE.TEACHER}
+        editable={editable}
         nodes={navigation.visibleNodes}
         allNodes={navigation.outlineNodes}
         selectedNodeId={selectedNode?.nodeId}
+        selectedChapterId={navigation.selectedChapterId}
         searchQuery={navigation.searchQuery}
-        expandSearchResults={Boolean(navigation.normalizedQuery)}
+        status={navigation.status}
         loading={navigation.loading}
         error={navigation.error}
         resourcePageStateMap={navigation.resourcePageStateMap}
         onSearchQueryChange={navigation.setSearchQuery}
-        onSelectNode={navigation.openOutlineNode}
-        onOpenCourseHome={navigation.openCourseHome}
+        onSelectNode={(nodeId) => void navigation.openOutlineNode(nodeId)}
+        onOpenCourseHome={() => void navigation.openCourseHome()}
         onExpandNode={navigation.expandOutlineNode}
         onLoadMoreResources={navigation.loadMoreOutlineResources}
         onRefresh={navigation.refresh}
-        onRetry={navigation.refresh}
+        onRetry={retryOutline}
       />
 
       <div className={styles.studyWorkspace}>
         {selectedNode?.nodeType === 'RESOURCE' ? null : workspaceHeader}
+        {openResource ? (
+          <div className={styles.resourceNavigation}>
+            {navigation.nextResource.failed ? (
+              <span role="status">{t('outline.nextResourceFailed')}</span>
+            ) : null}
+            {navigation.nextResource.atEnd ? (
+              <span role="status">{t('outline.noNextResource')}</span>
+            ) : null}
+            <AppButton
+              variant="secondary"
+              size="sm"
+              isDisabled={navigation.nextResource.atEnd}
+              isPending={navigation.nextResource.loading}
+              onPress={() => {
+                void requestExit('switch-resource').then((allowed) => {
+                  if (allowed) navigation.nextResource.run();
+                });
+              }}
+            >
+              {t(
+                navigation.nextResource.failed
+                  ? 'outline.retryNextResource'
+                  : 'outline.nextResource'
+              )}
+            </AppButton>
+          </div>
+        ) : null}
         <main className={styles.studyMain}>
           {selectedNode ? (
             selectedNode.nodeType === 'RESOURCE' ? (
@@ -153,7 +190,7 @@ function CourseLearningLayoutContent() {
                 onTargetChange={(target) => {
                   if (target.resourceId) navigation.openResource(target.resourceId);
                 }}
-                onClose={navigation.openCourseHome}
+                onClose={() => void navigation.openCourseHome()}
               />
             ) : (
               <CourseOutlineOverview
@@ -161,13 +198,36 @@ function CourseLearningLayoutContent() {
                 courseId={course.courseId}
                 node={selectedNode}
                 resources={navigation.selectedResources}
-                editable={course.myRole === COURSE_ROLE.TEACHER}
-                onOpenResource={(nodeId) => navigation.openOutlineNode(nodeId)}
-                onSaved={navigation.refresh}
+                editable={editable}
+                onOpenResource={(nodeId) => void navigation.openOutlineNode(nodeId)}
+                onSaved={retryOutline}
+                resourceTotal={selectedPage?.loaded ? selectedPage.total : undefined}
+                loadingResources={Boolean(selectedPage?.loading)}
+                canLoadMore={Boolean(selectedPage?.nextCursor || selectedPage?.failed)}
+                resourcesFailed={Boolean(selectedPage?.failed)}
+                onLoadMore={() => navigation.loadMoreOutlineResources(selectedNode.nodeId)}
               />
             )
           ) : (
-            <div className={styles.emptyMain}>{t('outline.empty')}</div>
+            <div className={styles.emptyMain}>
+              {navigation.loading || navigation.linkLoading ? <Spin /> : null}
+              {navigation.linkError ? (
+                <AppButton variant="secondary" onPress={navigation.retryLink}>
+                  {t('outline.retryResources')}
+                </AppButton>
+              ) : null}
+              {!navigation.loading && !navigation.linkLoading && !navigation.linkError
+                ? navigation.error
+                  ? t('common.loadFailed')
+                  : navigation.status === 'unconfigured'
+                    ? t('outline.unconfigured')
+                    : navigation.status === 'missing'
+                      ? t('outline.missingRoot')
+                      : navigation.selectedChapterId
+                        ? t('outline.resourceUnavailable')
+                        : t('outline.noChapters')
+                : null}
+            </div>
           )}
         </main>
       </div>
@@ -217,8 +277,9 @@ function CourseLearningLayoutContent() {
 }
 
 export default function CourseLearningLayout() {
+  const { course } = useCourseContext();
   return (
-    <ResourceEditorProvider>
+    <ResourceEditorProvider key={`${course.courseId}:${course.outlineRootTagId ?? ''}`}>
       <CourseLearningLayoutContent />
     </ResourceEditorProvider>
   );

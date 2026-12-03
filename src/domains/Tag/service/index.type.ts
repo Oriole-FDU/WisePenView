@@ -49,6 +49,7 @@ export interface TagCreateRequest {
 
 /** POST /resource/tag/changeTag */
 export interface TagUpdateRequest {
+  sortOrder?: number;
   groupId?: string;
   tagName?: string;
   tagDesc?: string;

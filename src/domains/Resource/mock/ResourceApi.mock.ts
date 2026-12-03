@@ -1,6 +1,7 @@
 import { mockPage, mockResponse } from '@/domains/_shared/mock/response';
 
 import type { ResourceItemApi as ResourceItemApiContract } from '../apis/ResourceApi';
+import { getMockCourseResourceOrder } from './ResourcePlacementApi.mock';
 import { getMockResource, mockResources } from './resourceStore';
 import { simulateGlobalSearch } from './searchMockData';
 
@@ -28,6 +29,16 @@ export const ResourceItemApi: typeof ResourceItemApiContract = {
         (a, b) =>
           a.resourceName.localeCompare(b.resourceName) * (params.sortDir === 'DESC' ? -1 : 1)
       );
+    if (params.sortBy === 'TAG_RESOURCE_ORDER' && params.groupId && params.tagIds?.[0]) {
+      const positions = getMockCourseResourceOrder(params.groupId, params.tagIds[0]);
+      rows.sort(
+        (a, b) =>
+          (positions.get(a.resourceId) ?? Number.MAX_SAFE_INTEGER) -
+            (positions.get(b.resourceId) ?? Number.MAX_SAFE_INTEGER) ||
+          b.createTime - a.createTime ||
+          a.resourceId.localeCompare(b.resourceId)
+      );
+    }
     return mockResponse(
       mockPage(
         rows.map((resource) => getMockResource(resource.resourceId)),

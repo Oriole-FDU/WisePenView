@@ -541,6 +541,11 @@ export const createDriveServices = (
     const targetTagId = target.tagId;
     let affectedCount = 0;
 
+    if (movingFolders.length > 0) {
+      const ids = normalizeIds(movingFolders.map((folder) => folder.tagId));
+      await tagService.moveTags({ groupId, targetTagIds: ids, newParentId: targetTagId });
+      affectedCount += ids.length;
+    }
     if (movingResources.length > 0 && resourceTargetTagId) {
       if (groupId) {
         affectedCount += await resourceService.moveResourcesInGroup({
@@ -558,12 +563,6 @@ export const createDriveServices = (
         });
       }
     }
-    if (movingFolders.length > 0) {
-      const ids = normalizeIds(movingFolders.map((folder) => folder.tagId));
-      await tagService.moveTags({ groupId, targetTagIds: ids, newParentId: targetTagId });
-      affectedCount += ids.length;
-    }
-
     return {
       requestedCount: normalizedNodes.length,
       affectedCount,
@@ -616,16 +615,16 @@ export const createDriveServices = (
     const folders = normalizedNodes.filter((node): node is FolderNode => node.type === 'folder');
     let affectedCount = 0;
 
+    if (folders.length > 0) {
+      const ids = normalizeIds(folders.map((folder) => folder.tagId));
+      await tagService.removeTags({ groupId, targetTagIds: ids });
+      affectedCount += ids.length;
+    }
     for (const resourceSourceTagMap of buildResourceUnmountRounds(resources)) {
       affectedCount += await resourceService.unmountResourcesToGroup({
         groupId,
         resourceSourceTagMap,
       });
-    }
-    if (folders.length > 0) {
-      const ids = normalizeIds(folders.map((folder) => folder.tagId));
-      await tagService.removeTags({ groupId, targetTagIds: ids });
-      affectedCount += ids.length;
     }
 
     return { requestedCount: normalizedNodes.length, affectedCount };

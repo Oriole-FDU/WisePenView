@@ -95,6 +95,10 @@ export const createResourceServices = (): IResourceService => ({
   movePersonalResourcesToTrash,
   replacePersonalNormalTags,
   mountResourcesToGroup,
+  getCourseOutlineBindings: (params) => ResourcePlacementApi.getCourseOutlineBindings(params),
+  editCourseOutline: async (params) => {
+    await ResourcePlacementApi.editCourseOutline(params);
+  },
   unmountResourcesToGroup,
   moveResourcesInGroup,
   globalSearch,

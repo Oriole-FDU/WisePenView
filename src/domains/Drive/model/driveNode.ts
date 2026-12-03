@@ -132,6 +132,7 @@ export const mapTagToFolderNode = (
     tagCreator: tag.tagCreator,
     creatorInfo: tag.creatorInfo,
     systemType: resolveDriveSystemFolderType(tag.tagName),
+    courseOutlineRoot: tag.courseOutlineRoot,
     description: tag.tagDesc,
     taggedResourceAclGrantScope: tag.taggedResourceAclGrantScope,
     tagMountPermissionScope: tag.tagMountPermissionScope,

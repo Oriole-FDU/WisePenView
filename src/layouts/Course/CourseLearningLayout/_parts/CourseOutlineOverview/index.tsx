@@ -17,6 +17,11 @@ function CourseOutlineOverview({
   editable,
   onOpenResource,
   onSaved,
+  resourceTotal,
+  loadingResources,
+  canLoadMore,
+  resourcesFailed,
+  onLoadMore,
 }: CourseOutlineOverviewProps) {
   const { t } = useTranslation('course');
   const description = useCourseOutlineDescriptionController({
@@ -87,9 +92,11 @@ function CourseOutlineOverview({
           )}
         </section>
 
-        <p className={styles.resourceCount}>
-          {t('outline.resourceCount', { count: resources.length })}
-        </p>
+        {resourceTotal !== undefined ? (
+          <p className={styles.resourceCount}>
+            {t('outline.resourceCount', { count: resourceTotal })}
+          </p>
+        ) : null}
         <div className={styles.resourceList}>
           {resources.map((resource) => (
             <AppPressable key={resource.nodeId} onClick={() => onOpenResource(resource.nodeId)}>
@@ -105,6 +112,11 @@ function CourseOutlineOverview({
             </AppPressable>
           ))}
         </div>
+        {canLoadMore || loadingResources ? (
+          <AppButton variant="secondary" isPending={loadingResources} onPress={onLoadMore}>
+            {t(resourcesFailed ? 'outline.retryResources' : 'outline.loadMore')}
+          </AppButton>
+        ) : null}
       </div>
     </div>
   );
