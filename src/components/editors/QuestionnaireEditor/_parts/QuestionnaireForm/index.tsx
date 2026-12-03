@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 
 import { AppButton } from '@/components/base/Button';
-import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 
+import { buildQuestionnaireAnswerReview } from '../../_common/questionnaireReview';
 import { useQuestionnaireFormController } from '../../_hooks/useQuestionnaireFormController';
 import QuestionnairePage from '../QuestionnairePage';
+import QuestionnaireResult from '../QuestionnaireResult';
 import type { QuestionnaireFormProps } from './index.type';
 import styles from './style.module.scss';
 
@@ -18,18 +18,20 @@ export default function QuestionnaireForm({
   const controller = useQuestionnaireFormController({ definition, pages, resourceName });
 
   if (controller.completed) {
+    const review = controller.submissionResult
+      ? buildQuestionnaireAnswerReview(pages, controller.values, controller.submissionResult)
+      : {
+          questions: [],
+          correctCount: 0,
+          supportedQuestionCount: 0,
+          ungradedQuestionCount: 0,
+        };
     return (
-      <div className={styles.completed} role="status">
-        <div className={styles.completedCopy}>
-          <h2 id="questionnaire-success-title" tabIndex={-1}>
-            {t('success.title')}
-          </h2>
-          <p>{controller.completionMessage}</p>
-        </div>
-        <Link to={APP_ROUTE_PATH.DRIVE_PERSONAL}>
-          <AppButton variant="primary">{t('success.backToDrive')}</AppButton>
-        </Link>
-      </div>
+      <QuestionnaireResult
+        completionMessage={controller.completionMessage}
+        questionnaireType={definition.questionnaireType}
+        review={review}
+      />
     );
   }
 

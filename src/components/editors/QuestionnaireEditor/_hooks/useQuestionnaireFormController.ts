@@ -60,6 +60,7 @@ export function useQuestionnaireFormController({
   });
 
   const {
+    data: submissionResult,
     loading: submitting,
     error: submitError,
     run: submitQuestionnaire,
@@ -184,6 +185,7 @@ export function useQuestionnaireFormController({
     submitting,
     submitError: submitError ? parseErrorMessage(submitError) : undefined,
     completionMessage: definition.completionMessage || t('success.defaultMessage'),
+    submissionResult,
     handleChange,
     handleBlur,
     handleNext,

@@ -62,8 +62,20 @@ const zhCNQuestionnaire = {
   },
   success: {
     title: '问卷已提交',
+    examTitle: '测试已完成',
     defaultMessage: '你的答卷已提交。',
     backToDrive: '返回云盘',
+  },
+  result: {
+    title: '答题结果',
+    summary: '答对 {{correct}} / {{total}} 题',
+    correct: '回答正确',
+    incorrect: '回答错误',
+    yourAnswer: '你的回答',
+    correctAnswer: '参考答案',
+    noAnswer: '未作答',
+    explanation: '解析',
+    ungraded: '另有 {{count}} 道题未返回标准答案，暂不展示判分。',
   },
 };
 

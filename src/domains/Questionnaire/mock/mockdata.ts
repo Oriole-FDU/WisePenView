@@ -1,9 +1,9 @@
 import type { QuestionnaireDefinitionApi } from '../apis/QuestionnaireApi.schema';
 
 export const QuestionnairesMockDefinition: QuestionnaireDefinitionApi = {
-  questionnaireType: 'QUESTIONNAIRE',
-  description: '用于预览问卷填写能力的示例问卷。',
-  completionMessage: '问卷已提交。',
+  questionnaireType: 'EXAM',
+  description: '用于预览客观题填写、提交判分和答案回顾的示例测试。',
+  completionMessage: '测试已提交。',
   columns: [
     {
       type: 'TEXT',
@@ -20,7 +20,8 @@ export const QuestionnairesMockDefinition: QuestionnaireDefinitionApi = {
       columnId: 'choices',
       name: '选择你关注的方向',
       required: true,
-      defaultValue: [],
+      defaultValue: ['learning', 'research'],
+      answerExplanation: '学习和科研是本次示例中配置的两个正确答案。',
       multiple: true,
       minSelections: 1,
       maxSelections: 2,
@@ -35,7 +36,8 @@ export const QuestionnairesMockDefinition: QuestionnaireDefinitionApi = {
       columnId: 'source',
       name: '你是通过什么渠道了解到这个项目的？',
       required: true,
-      defaultValue: '',
+      defaultValue: 'search',
+      answerExplanation: '示例将“搜索引擎”设置为唯一正确选项。',
       multiple: false,
       options: [
         { optionId: 'classmate', isImage: false, content: '同学或同事推荐', other: false },
@@ -68,7 +70,8 @@ export const QuestionnairesMockDefinition: QuestionnaireDefinitionApi = {
       columnId: 'contact',
       name: '是否接受后续联系',
       required: true,
-      defaultValue: null,
+      defaultValue: true,
+      answerExplanation: '示例将“接受”设置为正确答案。',
       trueLabel: '接受',
       falseLabel: '不接受',
     },
@@ -102,7 +105,7 @@ export const QuestionnairesMockDefinition: QuestionnaireDefinitionApi = {
     maxSubmissionsPerUser: 1,
     draftAllowed: false,
     editableAfterSubmit: false,
-    showAnswersAfterSubmit: false,
+    showAnswersAfterSubmit: true,
     startTime: null,
     endTime: null,
   },

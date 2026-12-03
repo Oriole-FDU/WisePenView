@@ -65,8 +65,20 @@ const enUSQuestionnaire = {
   },
   success: {
     title: 'Questionnaire submitted',
+    examTitle: 'Exam completed',
     defaultMessage: 'Your response has been submitted.',
     backToDrive: 'Back to Drive',
+  },
+  result: {
+    title: 'Answer review',
+    summary: 'Correct: {{correct}} / {{total}}',
+    correct: 'Correct',
+    incorrect: 'Incorrect',
+    yourAnswer: 'Your answer',
+    correctAnswer: 'Reference answer',
+    noAnswer: 'Not answered',
+    explanation: 'Explanation',
+    ungraded: '{{count}} question(s) did not include a correct answer and are not graded.',
   },
 };
 

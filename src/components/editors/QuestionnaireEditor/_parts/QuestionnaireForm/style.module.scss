@@ -1,6 +1,3 @@
-@use '@/styles/mixins/breakpoints' as breakpoints;
-@use '@/styles/mixins/focusRing' as focusRing;
-
 .form {
   display: grid;
   gap: var(--space-xl);
@@ -33,43 +30,4 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-sm);
-}
-
-.completed {
-  display: grid;
-  gap: var(--space-xl);
-  justify-items: start;
-  padding: var(--space-2xl);
-  border: 1px solid var(--border-light);
-  border-radius: var(--app-radius-content);
-  background: var(--surface);
-}
-
-.completedCopy {
-  display: grid;
-  gap: var(--space-sm);
-}
-
-.completedCopy h2 {
-  margin: 0;
-  font-size: var(--font-size-heading-2);
-}
-
-.completedCopy h2:focus-visible {
-  @include focusRing.appFocusRing();
-}
-
-.completedCopy p {
-  max-width: 70ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--font-size-md);
-  line-height: 1.7;
-  white-space: pre-wrap;
-}
-
-@media (max-width: breakpoints.$breakpoint-sm) {
-  .completed {
-    padding: var(--space-xl);
-  }
 }
