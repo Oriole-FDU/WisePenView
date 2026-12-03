@@ -337,7 +337,7 @@ export function buildQuestionnaireRenderPages(definition: QuestionnaireDefinitio
 
   const visibleReferenceIds = new Set<string>();
   let invalidPage = false;
-  const sortedPages = [...definition.pages].sort(
+  const sortedPages = definition.pages.toSorted(
     (left, right) =>
       (left.index ?? Number.MAX_SAFE_INTEGER) - (right.index ?? Number.MAX_SAFE_INTEGER)
   );
@@ -346,8 +346,8 @@ export function buildQuestionnaireRenderPages(definition: QuestionnaireDefinitio
   const pages: QuestionnaireRenderPage[] = sortedPages.map((page, pageIndex) => {
     if (page.restartQuestionNumbering) nextQuestionNumber = 1;
     const questions: QuestionnaireRenderQuestion[] = [];
-    [...page.items]
-      .sort(
+    page.items
+      .toSorted(
         (left, right) =>
           (left.index ?? Number.MAX_SAFE_INTEGER) - (right.index ?? Number.MAX_SAFE_INTEGER)
       )
