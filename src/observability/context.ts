@@ -30,6 +30,11 @@ const BREADCRUMB_FIELDS = new Set([
   'api.outcome',
   'request.duration_ms',
   'wisepen.request_id',
+  'navigation.source',
+  'navigation.history_action',
+  'auth.redirect_from',
+  'auth.redirect_to',
+  'auth.redirect_after_login',
 ]);
 
 let activeContext: ObservabilityContext | undefined;

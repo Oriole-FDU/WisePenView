@@ -232,8 +232,8 @@ export const componentTodos = {
     reason:
       '既有调用跨越了清单所列组件的私有边界；需将共享状态或行为提升到共同公共 owner，并审查消费、重置与生命周期后迁移调用方。',
     diagnostics: [
-      'privateImport:src/components/editors/note/_common/noteLinkProtocol.ts',
-      'privateImport:src/components/editors/note/_common/store/useNoteExternalNavigationStore.ts',
+      'privateImport:src/components/editors/Note/_common/noteLinkProtocol.ts',
+      'privateImport:src/components/editors/Note/_common/store/useNoteExternalNavigationStore.ts',
     ],
   },
   'src/components/business/Chat/index.tsx': {
@@ -365,16 +365,16 @@ export const componentTodos = {
     reason:
       '既有调用跨越了清单所列组件的私有边界；需将共享状态或行为提升到共同公共 owner，并审查消费、重置与生命周期后迁移调用方。',
     diagnostics: [
-      'privateImport:src/components/editors/note/_common/store/useNewNoteStore.ts',
-      'privateImport:src/components/editors/pdf/_parts/PdfViewer/_common/store/usePdfPreviewProgressStore.ts',
+      'privateImport:src/components/editors/Note/_common/store/useNewNoteStore.ts',
+      'privateImport:src/components/editors/Pdf/_parts/PdfViewer/_common/store/usePdfPreviewProgressStore.ts',
     ],
   },
   'src/components/business/Drive/TableDrive/_hooks/useTableDriveActionsController.tsx': {
     reason:
       '既有调用跨越了清单所列组件的私有边界；需将共享状态或行为提升到共同公共 owner，并审查消费、重置与生命周期后迁移调用方。',
     diagnostics: [
-      'privateImport:src/components/editors/note/_common/store/useNewNoteStore.ts',
-      'privateImport:src/components/editors/note/_hooks/useMarkdownNoteImport.ts',
+      'privateImport:src/components/editors/Note/_common/store/useNewNoteStore.ts',
+      'privateImport:src/components/editors/Note/_hooks/useMarkdownNoteImport.ts',
     ],
   },
   'src/components/business/Drive/TableDrive/_parts/CreateMenu/index.tsx': {
@@ -472,7 +472,7 @@ export const componentTodos = {
   'src/components/business/Sidebar/_common/tab/_parts/DriveTab/index.tsx': {
     reason:
       '既有调用跨越了清单所列组件的私有边界；需将共享状态或行为提升到共同公共 owner，并审查消费、重置与生命周期后迁移调用方。',
-    diagnostics: ['privateImport:src/components/editors/note/_hooks/useMarkdownNoteImport.ts'],
+    diagnostics: ['privateImport:src/components/editors/Note/_hooks/useMarkdownNoteImport.ts'],
   },
   'src/components/business/Sidebar/_common/tab/_parts/SessionTab/index.tsx': {
     reason:
@@ -512,103 +512,92 @@ export const componentTodos = {
       'member:src/components/editors/_runtime/EditorPresentationBinding/createPresentationSlot.tsx',
     ],
   },
-  'src/components/editors/agent/index.tsx': {
+  'src/components/editors/Agent/index.tsx': {
     reason:
-      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 AgentEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
-    diagnostics: [
-      'entry:src/components/editors/agent/index.tsx',
-      'multiple:AgentEditorContent',
-      'name:agent -> AgentEditor',
-    ],
+      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 AgentEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
+    diagnostics: ['multiple:AgentEditorContent'],
   },
-  'src/components/editors/drawio/index.tsx': {
+  'src/components/editors/Drawio/index.tsx': {
     reason:
-      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 DrawioPresentationBinding、SaveStatusText、VersionModal、DrawioViewConnected、DrawioEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
+      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 DrawioPresentationBinding、SaveStatusText、VersionModal、DrawioViewConnected、DrawioEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
     diagnostics: [
-      'entry:src/components/editors/drawio/index.tsx',
       'multiple:DrawioPresentationBinding',
       'multiple:SaveStatusText',
       'multiple:VersionModal',
       'multiple:DrawioViewConnected',
       'multiple:DrawioEditorContent',
-      'name:drawio -> DrawioEditor',
     ],
   },
-  'src/components/editors/html/index.tsx': {
+  'src/components/editors/Html/index.tsx': {
     reason:
-      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 HtmlFrame、HtmlPageContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
-    diagnostics: [
-      'entry:src/components/editors/html/index.tsx',
-      'multiple:HtmlFrame',
-      'multiple:HtmlPageContent',
-      'name:html -> HtmlEditor',
-    ],
+      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 HtmlFrame、HtmlPageContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
+    diagnostics: ['multiple:HtmlFrame', 'multiple:HtmlPageContent'],
   },
-  'src/components/editors/note/CustomBlockNote/NoteEditorSession.tsx': {
+  'src/components/editors/Note/CustomBlockNote/NoteEditorSession.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/NoteEditorSession.tsx (NoteEditorSession)',
-      'entry:src/components/editors/note/CustomBlockNote/NoteEditorSession.tsx (NoteEditorSessionRuntime)',
-      'entry:src/components/editors/note/CustomBlockNote/NoteEditorSession.tsx (NoteEditorSlot)',
+      'entry:src/components/editors/Note/CustomBlockNote/NoteEditorSession.tsx (NoteEditorSession)',
+      'entry:src/components/editors/Note/CustomBlockNote/NoteEditorSession.tsx (NoteEditorSessionRuntime)',
+      'entry:src/components/editors/Note/CustomBlockNote/NoteEditorSession.tsx (NoteEditorSlot)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/engines/aiDiff/BulkActions.tsx': {
+  'src/components/editors/Note/CustomBlockNote/engines/aiDiff/BulkActions.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/engines/aiDiff/BulkActions.tsx (AiDiffBulkActions)',
+      'entry:src/components/editors/Note/CustomBlockNote/engines/aiDiff/BulkActions.tsx (AiDiffBulkActions)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 CustomBlockNoteRuntime 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
     diagnostics: [
-      'member:src/components/editors/note/CustomBlockNote/NoteEditorSession.tsx',
-      'member:src/components/editors/note/CustomBlockNote/engines/',
-      'member:src/components/editors/note/CustomBlockNote/plugins/',
-      'member:src/components/editors/note/CustomBlockNote/registry/',
-      'member:src/components/editors/note/CustomBlockNote/runtime/',
-      'member:src/components/editors/note/CustomBlockNote/session/',
-      'member:src/components/editors/note/CustomBlockNote/styles/',
-      'member:src/components/editors/note/CustomBlockNote/ui/',
-      'member:src/components/editors/note/CustomBlockNote/useNoteEditorStatus.ts',
+      'member:src/components/editors/Note/CustomBlockNote/NoteEditorSession.tsx',
+      'member:src/components/editors/Note/CustomBlockNote/engines/',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/',
+      'member:src/components/editors/Note/CustomBlockNote/registry/',
+      'member:src/components/editors/Note/CustomBlockNote/runtime/',
+      'member:src/components/editors/Note/CustomBlockNote/session/',
+      'member:src/components/editors/Note/CustomBlockNote/styles/',
+      'member:src/components/editors/Note/CustomBlockNote/ui/',
+      'member:src/components/editors/Note/CustomBlockNote/useNoteEditorStatus.ts',
       'multiple:CustomBlockNoteRuntime',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/CodeBlockToolbar.stories.tsx':
+  'src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/CodeBlockToolbar.stories.tsx':
     {
       reason:
         'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 清单所列样式被不同组件借用；确认公共样式 owner 后上提共享部分，保持选择器与 Portal/编辑器作用域。',
-      diagnostics: ['privateStyle:src/components/editors/note/CustomBlockNote/style.module.scss'],
+      diagnostics: ['privateStyle:src/components/editors/Note/CustomBlockNote/style.module.scss'],
     },
-  'src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/CodeBlockToolbar.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/CodeBlockToolbar.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/CodeBlockToolbar.tsx (CodeBlockToolbar)',
+      'entry:src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/CodeBlockToolbar.tsx (CodeBlockToolbar)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。',
     diagnostics: [
-      'member:src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/AiDiffView.ts',
-      'member:src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/CodeBlockToolbar.tsx',
-      'member:src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/highlight.ts',
-      'member:src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/language.ts',
-      'member:src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/lineDiff.ts',
-      'member:src/components/editors/note/CustomBlockNote/plugins/CodeBlockPlugin/styles/',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/AiDiffView.ts',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/CodeBlockToolbar.tsx',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/highlight.ts',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/language.ts',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/lineDiff.ts',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/CodeBlockPlugin/styles/',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/EmojiPlugin/EmojiPickerPopover.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/EmojiPlugin/EmojiPickerPopover.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/plugins/EmojiPlugin/EmojiPickerPopover.tsx (NoteEmojiPickerPopover)',
+      'entry:src/components/editors/Note/CustomBlockNote/plugins/EmojiPlugin/EmojiPickerPopover.tsx (NoteEmojiPickerPopover)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/HighlightBlockPlugin/HighlightBlock/index.tsx':
+  'src/components/editors/Note/CustomBlockNote/plugins/HighlightBlockPlugin/HighlightBlock/index.tsx':
     {
       reason:
         'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 HighlightIconPicker、HighlightBlockView、HighlightBlockToExternalHTML 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
@@ -618,124 +607,124 @@ export const componentTodos = {
         'multiple:HighlightBlockToExternalHTML',
       ],
     },
-  'src/components/editors/note/CustomBlockNote/plugins/HighlightBlockPlugin/aiDiff.ts': {
+  'src/components/editors/Note/CustomBlockNote/plugins/HighlightBlockPlugin/aiDiff.ts': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 清单所列样式被不同组件借用；确认公共样式 owner 后上提共享部分，保持选择器与 Portal/编辑器作用域。',
     diagnostics: [
-      'privateStyle:src/components/editors/note/CustomBlockNote/plugins/HighlightBlockPlugin/HighlightBlock/style.module.scss',
+      'privateStyle:src/components/editors/Note/CustomBlockNote/plugins/HighlightBlockPlugin/HighlightBlock/style.module.scss',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/InlineMath/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/InlineMath/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 InlineMathFormulaPreview、InlineMathView、InlineMathExportHTML 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
     diagnostics: [
-      'member:src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/InlineMath/inlineMathDollarExtension.ts',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/InlineMath/inlineMathDollarExtension.ts',
       'multiple:InlineMathFormulaPreview',
       'inlineType:InlineMathFormulaPreview',
       'multiple:InlineMathView',
       'multiple:InlineMathExportHTML',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/LatexEditPopover/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/LatexEditPopover/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 清单所列样式被不同组件借用；确认公共样式 owner 后上提共享部分，保持选择器与 Portal/编辑器作用域。',
     diagnostics: [
-      'member:src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/LatexEditPopover/latexPopoverGeometry.ts',
-      'member:src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/LatexEditPopover/useFocusPopoverTextarea.ts',
-      'member:src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/LatexEditPopover/useLatexPopoverAnchorSync.ts',
-      'privateStyle:src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/InlineMath/style.module.scss',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/LatexEditPopover/latexPopoverGeometry.ts',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/LatexEditPopover/useFocusPopoverTextarea.ts',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/LatexEditPopover/useLatexPopoverAnchorSync.ts',
+      'privateStyle:src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/InlineMath/style.module.scss',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/MathBlock/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/MathBlock/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 MathFormulaPreview、MathBlockView、MathBlockToExternalHTML 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 清单所列样式被不同组件借用；确认公共样式 owner 后上提共享部分，保持选择器与 Portal/编辑器作用域。',
     diagnostics: [
-      'privateStyle:src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/InlineMath/style.module.scss',
+      'privateStyle:src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/InlineMath/style.module.scss',
       'multiple:MathFormulaPreview',
       'inlineType:MathFormulaPreview',
       'multiple:MathBlockView',
       'multiple:MathBlockToExternalHTML',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/aiDiff.ts': {
+  'src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/aiDiff.ts': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 清单所列样式被不同组件借用；确认公共样式 owner 后上提共享部分，保持选择器与 Portal/编辑器作用域。',
     diagnostics: [
-      'privateStyle:src/components/editors/note/CustomBlockNote/plugins/LatexPlugin/MathBlock/style.module.scss',
+      'privateStyle:src/components/editors/Note/CustomBlockNote/plugins/LatexPlugin/MathBlock/style.module.scss',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/MermaidPlugin/MermaidAiDiffPanel.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/MermaidPlugin/MermaidAiDiffPanel.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 清单所列样式被不同组件借用；确认公共样式 owner 后上提共享部分，保持选择器与 Portal/编辑器作用域。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'privateStyle:src/components/editors/note/CustomBlockNote/plugins/MermaidPlugin/MermaidBlock/style.module.scss',
-      'entry:src/components/editors/note/CustomBlockNote/plugins/MermaidPlugin/MermaidAiDiffPanel.tsx (MermaidAiDiffPanel)',
+      'privateStyle:src/components/editors/Note/CustomBlockNote/plugins/MermaidPlugin/MermaidBlock/style.module.scss',
+      'entry:src/components/editors/Note/CustomBlockNote/plugins/MermaidPlugin/MermaidAiDiffPanel.tsx (MermaidAiDiffPanel)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/MermaidPlugin/MermaidBlock/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/MermaidPlugin/MermaidBlock/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 MermaidBlockView、MermaidBlockToExternalHTML 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
     diagnostics: ['multiple:MermaidBlockView', 'multiple:MermaidBlockToExternalHTML'],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/MermaidPlugin/aiDiff.ts': {
+  'src/components/editors/Note/CustomBlockNote/plugins/MermaidPlugin/aiDiff.ts': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 清单所列样式被不同组件借用；确认公共样式 owner 后上提共享部分，保持选择器与 Portal/编辑器作用域。',
     diagnostics: [
-      'privateStyle:src/components/editors/note/CustomBlockNote/plugins/MermaidPlugin/MermaidBlock/style.module.scss',
+      'privateStyle:src/components/editors/Note/CustomBlockNote/plugins/MermaidPlugin/MermaidBlock/style.module.scss',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/TablePlugin/ui/TableToolbar.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/TablePlugin/ui/TableToolbar.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/plugins/TablePlugin/ui/TableToolbar.tsx (TableStructureActions)',
-      'entry:src/components/editors/note/CustomBlockNote/plugins/TablePlugin/ui/TableToolbar.tsx (TableCellBackgroundAction)',
-      'entry:src/components/editors/note/CustomBlockNote/plugins/TablePlugin/ui/TableToolbar.tsx (TableDeleteAction)',
+      'entry:src/components/editors/Note/CustomBlockNote/plugins/TablePlugin/ui/TableToolbar.tsx (TableStructureActions)',
+      'entry:src/components/editors/Note/CustomBlockNote/plugins/TablePlugin/ui/TableToolbar.tsx (TableCellBackgroundAction)',
+      'entry:src/components/editors/Note/CustomBlockNote/plugins/TablePlugin/ui/TableToolbar.tsx (TableDeleteAction)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/plugins/TablePlugin/ui/tableHandles/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/plugins/TablePlugin/ui/tableHandles/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 NoteTableCellHandle、TableInsertHandles、MountedTableInsertHandles 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/plugins/TablePlugin/ui/tableHandles/index.tsx',
-      'member:src/components/editors/note/CustomBlockNote/plugins/TablePlugin/ui/tableHandles/railSelectionState.ts',
-      'member:src/components/editors/note/CustomBlockNote/plugins/TablePlugin/ui/tableHandles/safe.ts',
+      'entry:src/components/editors/Note/CustomBlockNote/plugins/TablePlugin/ui/tableHandles/index.tsx',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/TablePlugin/ui/tableHandles/railSelectionState.ts',
+      'member:src/components/editors/Note/CustomBlockNote/plugins/TablePlugin/ui/tableHandles/safe.ts',
       'multiple:NoteTableCellHandle',
       'multiple:TableInsertHandles',
       'multiple:MountedTableInsertHandles',
       'name:tableHandles -> NoteTableHandles',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/NoteEditorSurface.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/NoteEditorSurface.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/NoteEditorSurface.tsx (NoteFindBar)',
-      'entry:src/components/editors/note/CustomBlockNote/ui/NoteEditorSurface.tsx (NoteAiDiffControls)',
-      'entry:src/components/editors/note/CustomBlockNote/ui/NoteEditorSurface.tsx (NoteEditorSurface)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/NoteEditorSurface.tsx (NoteFindBar)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/NoteEditorSurface.tsx (NoteAiDiffControls)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/NoteEditorSurface.tsx (NoteEditorSurface)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/editorMenus/colorPalette.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/editorMenus/colorPalette.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/editorMenus/colorPalette.tsx (ColorSection)',
-      'entry:src/components/editors/note/CustomBlockNote/ui/editorMenus/colorPalette.tsx (ColorPaletteContent)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/editorMenus/colorPalette.tsx (ColorSection)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/editorMenus/colorPalette.tsx (ColorPaletteContent)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/findBar/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/findBar/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/findBar/index.tsx',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/findBar/index.tsx',
       'name:findBar -> FindBar',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/sideMenu/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/sideMenu/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 MenuItemContent、MenuSwitch、QuickBlockTypes、CustomSideMenu 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/sideMenu/index.tsx',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/sideMenu/index.tsx',
       'multiple:MenuItemContent',
       'inlineType:MenuItemContent',
       'multiple:MenuSwitch',
@@ -747,15 +736,15 @@ export const componentTodos = {
       'name:sideMenu -> NoteSideMenu',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/slashMenu/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/slashMenu/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 SlashMenuState、NoteSuggestionMenuList、NoteSuggestionMenu 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/slashMenu/index.tsx',
-      'member:src/components/editors/note/CustomBlockNote/ui/slashMenu/buildSlashMenuItems.ts',
-      'member:src/components/editors/note/CustomBlockNote/ui/slashMenu/slashMenuModel.ts',
-      'member:src/components/editors/note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx',
-      'member:src/components/editors/note/CustomBlockNote/ui/slashMenu/useSlashMenuNavigation.ts',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/slashMenu/index.tsx',
+      'member:src/components/editors/Note/CustomBlockNote/ui/slashMenu/buildSlashMenuItems.ts',
+      'member:src/components/editors/Note/CustomBlockNote/ui/slashMenu/slashMenuModel.ts',
+      'member:src/components/editors/Note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx',
+      'member:src/components/editors/Note/CustomBlockNote/ui/slashMenu/useSlashMenuNavigation.ts',
       'multiple:SlashMenuState',
       'inlineType:SlashMenuState',
       'multiple:NoteSuggestionMenuList',
@@ -764,82 +753,82 @@ export const componentTodos = {
       'name:slashMenu -> NoteSlashMenu',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx (SlashMenuItemContent)',
-      'entry:src/components/editors/note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx (SlashMenuDropdownItems)',
-      'entry:src/components/editors/note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx (SlashMenuListBoxItems)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx (SlashMenuItemContent)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx (SlashMenuDropdownItems)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/slashMenu/slashMenuView.tsx (SlashMenuListBoxItems)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/toolbar/components/BlockTypeMenu.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/BlockTypeMenu.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/BlockTypeMenu.tsx (BlockTypeDropdownItem)',
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/BlockTypeMenu.tsx (BlockTypeMenu)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/BlockTypeMenu.tsx (BlockTypeDropdownItem)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/BlockTypeMenu.tsx (BlockTypeMenu)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/toolbar/components/ColorMenu.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/ColorMenu.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/ColorMenu.tsx (ColorMenu)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/ColorMenu.tsx (ColorMenu)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/toolbar/components/FileButtons.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/FileButtons.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/FileButtons.tsx (FileCaptionToolbarButton)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/FileButtons.tsx (FileCaptionToolbarButton)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/toolbar/components/LinkButton.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/LinkButton.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/LinkButton.tsx (CreateLinkToolbarButton)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/LinkButton.tsx (CreateLinkToolbarButton)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/toolbar/components/NestButtons.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/NestButtons.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/NestButtons.tsx (NestButton)',
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/NestButtons.tsx (NestButtons)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/NestButtons.tsx (NestButton)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/NestButtons.tsx (NestButtons)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/toolbar/components/TextAlignButtons.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/TextAlignButtons.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/TextAlignButtons.tsx (TextAlignButtons)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/TextAlignButtons.tsx (TextAlignButtons)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/toolbar/components/TextStyleButtons.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/TextStyleButtons.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/TextStyleButtons.tsx (TextStyleButtons)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/TextStyleButtons.tsx (TextStyleButtons)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/toolbar/components/ToolbarButton.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/ToolbarButton.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/ToolbarButton.tsx (ToolbarButton)',
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/components/ToolbarButton.tsx (ToolbarToggleButton)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/ToolbarButton.tsx (ToolbarButton)',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/ToolbarButton.tsx (ToolbarToggleButton)',
     ],
   },
-  'src/components/editors/note/CustomBlockNote/ui/toolbar/index.tsx': {
+  'src/components/editors/Note/CustomBlockNote/ui/toolbar/index.tsx': {
     reason:
       'BlockNote 的插件 spec、编辑会话与 UI 协议相互依赖；先确认该模块的 UI 入口与运行时导出，再拆 _parts/_hooks/_common，保留插件注册和泛型推导。 同入口包含 ToolbarSeparator、CustomFormattingToolbar、TextSelectionFormattingToolbar、TableRailFormattingToolbar 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
     diagnostics: [
-      'entry:src/components/editors/note/CustomBlockNote/ui/toolbar/index.tsx',
-      'member:src/components/editors/note/CustomBlockNote/ui/toolbar/components/',
-      'member:src/components/editors/note/CustomBlockNote/ui/toolbar/useFloatingToolbarState.ts',
-      'member:src/components/editors/note/CustomBlockNote/ui/toolbar/utils.ts',
+      'entry:src/components/editors/Note/CustomBlockNote/ui/toolbar/index.tsx',
+      'member:src/components/editors/Note/CustomBlockNote/ui/toolbar/components/',
+      'member:src/components/editors/Note/CustomBlockNote/ui/toolbar/useFloatingToolbarState.ts',
+      'member:src/components/editors/Note/CustomBlockNote/ui/toolbar/utils.ts',
       'multiple:ToolbarSeparator',
       'multiple:CustomFormattingToolbar',
       'multiple:TextSelectionFormattingToolbar',
@@ -847,51 +836,37 @@ export const componentTodos = {
       'name:toolbar -> NoteToolbar',
     ],
   },
-  'src/components/editors/note/index.tsx': {
+  'src/components/editors/Note/index.tsx': {
     reason:
-      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 NoteOpenFailure、NoteInfoLoading、NoteEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 根部仍混合公共模块、UI 或辅助实现；确认每个所列成员的归属后迁入 _parts/_hooks/_common，更新全部引用并移除旧路径。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
+      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 NoteOpenFailure、NoteInfoLoading、NoteEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 根部仍混合公共模块、UI 或辅助实现；确认每个所列成员的归属后迁入 _parts/_hooks/_common，更新全部引用并移除旧路径。',
     diagnostics: [
-      'entry:src/components/editors/note/index.tsx',
-      'member:src/components/editors/note/CustomBlockNote/',
-      'member:src/components/editors/note/mock/',
+      'member:src/components/editors/Note/CustomBlockNote/',
+      'member:src/components/editors/Note/mock/',
       'multiple:NoteOpenFailure',
       'multiple:NoteInfoLoading',
       'multiple:NoteEditorContent',
-      'name:note -> NoteEditor',
     ],
   },
-  'src/components/editors/office/index.tsx': {
+  'src/components/editors/Office/index.tsx': {
     reason:
-      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 OfficePresentationBinding、OfficeEditorHost、OfficeEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
+      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 OfficePresentationBinding、OfficeEditorHost、OfficeEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
     diagnostics: [
-      'entry:src/components/editors/office/index.tsx',
       'multiple:OfficePresentationBinding',
       'multiple:OfficeEditorHost',
       'multiple:OfficeEditorContent',
-      'name:office -> OfficeEditor',
     ],
   },
-  'src/components/editors/pdf/index.tsx': {
+  'src/components/editors/Pdf/index.tsx': {
     reason:
-      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 PdfPresentationBinding、PdfEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 根部仍混合公共模块、UI 或辅助实现；确认每个所列成员的归属后迁入 _parts/_hooks/_common，更新全部引用并移除旧路径。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
-    diagnostics: [
-      'entry:src/components/editors/pdf/index.tsx',
-      'member:src/components/editors/pdf/mock/',
-      'multiple:PdfPresentationBinding',
-      'multiple:PdfEditorContent',
-      'name:pdf -> PdfEditor',
-    ],
+      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 PdfPresentationBinding、PdfEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 根部仍混合公共模块、UI 或辅助实现；确认每个所列成员的归属后迁入 _parts/_hooks/_common，更新全部引用并移除旧路径。',
+    diagnostics: ['multiple:PdfPresentationBinding', 'multiple:PdfEditorContent'],
   },
-  'src/components/editors/skill/index.tsx': {
+  'src/components/editors/Skill/index.tsx': {
     reason:
-      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 SkillEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。 保留既有公开名或注册入口；统一 PascalCase 组件目录与主导出并同步调用方，删除旧入口，不添加兼容转发。',
-    diagnostics: [
-      'entry:src/components/editors/skill/index.tsx',
-      'multiple:SkillEditorContent',
-      'name:skill -> SkillEditor',
-    ],
+      '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 SkillEditorContent 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
+    diagnostics: ['multiple:SkillEditorContent'],
   },
-  'src/components/editors/skill/_parts/SkillSaveQueueDock/index.tsx': {
+  'src/components/editors/Skill/_parts/SkillSaveQueueDock/index.tsx': {
     reason:
       '编辑器入口组合会话加载、展示绑定与多个 UI 分支；需按编辑会话协议确定入口、类型和私有 part，再调整资源类型注册路径。 同入口包含 QueuePhaseIcon 等 UI 实现；先确认公开 compound 成员与私有 part 的边界，再逐个拆分并迁出对应 Props。',
     diagnostics: ['multiple:QueuePhaseIcon'],
@@ -900,7 +875,7 @@ export const componentTodos = {
     reason:
       '既有调用跨越了清单所列组件的私有边界；需将共享状态或行为提升到共同公共 owner，并审查消费、重置与生命周期后迁移调用方。',
     diagnostics: [
-      'privateImport:src/components/editors/pdf/_parts/PdfViewer/_common/store/usePdfPreviewProgressStore.ts',
+      'privateImport:src/components/editors/Pdf/_parts/PdfViewer/_common/store/usePdfPreviewProgressStore.ts',
     ],
   },
   'src/layouts/App/AppPageLayout.tsx': {

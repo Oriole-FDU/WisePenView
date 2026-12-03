@@ -4,11 +4,11 @@
 
 ## 范围
 
-本文件拥有 NOTE／DRAWIO 共用资源服务、协同 session 与正文 signature 的语义。文字笔记的私有用户流程由 [Note editor workflow](../../components/editors/note/BUSINESS.md) 拥有；资源名称、位置与共用权限由 [Resource](../Resource/BUSINESS.md) 拥有。
+本文件拥有 NOTE／DRAWIO 共用资源服务、协同 session 与正文 signature 的语义。文字笔记的私有用户流程由 [Note editor workflow](../../components/editors/Note/BUSINESS.md) 拥有；资源名称、位置与共用权限由 [Resource](../Resource/BUSINESS.md) 拥有。
 
-Draw.io 的版本选取、保存任务与退出由 [Draw.io workflow](../../components/editors/drawio/BUSINESS.md) 拥有。
+Draw.io 的版本选取、保存任务与退出由 [Draw.io workflow](../../components/editors/Drawio/BUSINESS.md) 拥有。
 
-Note 专用批注的 session、mapper 与 Yjs 锚点桥接统一由 [Note editor](../../components/editors/note/BUSINESS.md) 拥有，不在 domain 重复定义。
+Note 专用批注的 session、mapper 与 Yjs 锚点桥接统一由 [Note editor](../../components/editors/Note/BUSINESS.md) 拥有，不在 domain 重复定义。
 
 ## 资源建立与标题
 

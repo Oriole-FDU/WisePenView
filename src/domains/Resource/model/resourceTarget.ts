@@ -135,7 +135,8 @@ export const resolveResourceViewer = ({
   const resourceTypeToken = normalizeToken(resourceType);
 
   if (resourceTypeToken === 'pdf') return RESOURCE_VIEWER.PDF_PREVIEW;
-  if (isOfficeResourceType(resourceTypeToken)) return RESOURCE_VIEWER.OFFICE;
+  // Office 资源默认使用 PDF 预览，仅在显式指定 viewer=office 时进入 ONLYOFFICE。
+  if (isOfficeResourceType(resourceTypeToken)) return RESOURCE_VIEWER.PDF_PREVIEW;
 
   return undefined;
 };

@@ -2,7 +2,7 @@
 
 ## 范围
 
-本文件拥有 Agent 资源、版本数据、Spec 与资产 service 契约。编辑工作区、草稿保存与发布互动由 [Agent editor workflow](../../components/editors/agent/BUSINESS.md) 拥有。
+本文件拥有 Agent 资源、版本数据、Spec 与资产 service 契约。编辑工作区、草稿保存与发布互动由 [Agent editor workflow](../../components/editors/Agent/BUSINESS.md) 拥有。
 
 ## 规则
 
