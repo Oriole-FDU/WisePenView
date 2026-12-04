@@ -6,7 +6,6 @@ import styles from './style.module.scss';
 
 export default function QuestionnairePage({
   page,
-  pageCount,
   values,
   errors,
   onChange,
@@ -21,9 +20,6 @@ export default function QuestionnairePage({
         <h2 id={`${page.id}-title`} tabIndex={-1}>
           {title}
         </h2>
-        <p className={styles.progress}>
-          {t('progress', { current: page.pageNumber, total: pageCount })}
-        </p>
         {page.description ? <p className={styles.description}>{page.description}</p> : null}
       </header>
       <div className={styles.questions}>

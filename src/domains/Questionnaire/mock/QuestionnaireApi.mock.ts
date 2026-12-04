@@ -94,7 +94,6 @@ async function getQuestionnaireForFilling({ resourceId }: { resourceId: string }
   const definition = QuestionnairesMockDefinition;
   return {
     ...definition,
-    description: `问卷 ${resourceId}`,
     columns:
       definition.questionnaireType === 'EXAM'
         ? definition.columns.map((column) => ({
@@ -152,7 +151,6 @@ async function getSubmission({
     QuestionnairesMockDefinition.submissionPolicy?.showAnswersAfterSubmit === true;
   return {
     ...buildDefinitionForSubmission(showAnswers),
-    description: `问卷 ${resourceId}`,
     submissionId,
     values: submission.values,
   };

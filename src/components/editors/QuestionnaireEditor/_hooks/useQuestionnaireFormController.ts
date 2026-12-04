@@ -87,7 +87,7 @@ export function useQuestionnaireFormController({
       onSuccess: () => {
         setCompleted(true);
         window.setTimeout(() => {
-          document.getElementById('questionnaire-success-title')?.focus();
+          document.getElementById('questionnaire-title')?.focus();
         }, 0);
       },
     }
@@ -197,7 +197,6 @@ export function useQuestionnaireFormController({
     errors: validation.errors,
     submitting,
     submitError: submitError ? parseErrorMessage(submitError) : undefined,
-    completionMessage: definition.completionMessage || t('success.defaultMessage'),
     submissionResult,
     handleChange,
     handleBlur,

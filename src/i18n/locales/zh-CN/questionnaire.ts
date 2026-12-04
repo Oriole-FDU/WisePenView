@@ -61,9 +61,6 @@ const zhCNQuestionnaire = {
     discard: '放弃并离开',
   },
   success: {
-    title: '问卷已提交',
-    examTitle: '测试已完成',
-    defaultMessage: '你的答卷已提交。',
     backToDrive: '返回云盘',
   },
   result: {

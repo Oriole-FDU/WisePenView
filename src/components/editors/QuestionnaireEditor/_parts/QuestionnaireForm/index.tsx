@@ -32,24 +32,20 @@ export default function QuestionnaireForm({
           supportedQuestionCount: 0,
           ungradedQuestionCount: 0,
         };
-    return (
-      <QuestionnaireResult
-        completionMessage={controller.completionMessage}
-        questionnaireType={definition.questionnaireType}
-        review={review}
-      />
-    );
+    return <QuestionnaireResult resourceName={resourceName} review={review} />;
   }
 
   return (
     <form className={styles.form} noValidate onSubmit={(event) => event.preventDefault()}>
-      {definition.description ? (
-        <p className={styles.introduction}>{definition.description}</p>
-      ) : null}
+      <header className={styles.header}>
+        <h1 id="questionnaire-title">{resourceName}</h1>
+        {definition.description ? (
+          <p className={styles.introduction}>{definition.description}</p>
+        ) : null}
+      </header>
       {controller.currentPage ? (
         <QuestionnairePage
           page={controller.currentPage}
-          pageCount={controller.pageCount}
           values={controller.values}
           errors={controller.errors}
           onChange={controller.handleChange}
@@ -62,6 +58,12 @@ export default function QuestionnaireForm({
         </p>
       ) : null}
       <footer className={styles.footer}>
+        <p className={styles.progress}>
+          {t('progress', {
+            current: controller.currentPage?.pageNumber ?? 1,
+            total: controller.pageCount,
+          })}
+        </p>
         <div className={styles.navigation}>
           <AppButton
             type="button"

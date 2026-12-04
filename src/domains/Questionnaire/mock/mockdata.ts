@@ -11,7 +11,7 @@ export const QuestionnairesMockSubmittedValues = {
 
 export const QuestionnairesMockDefinition: QuestionnaireDefinitionApi = {
   questionnaireType: 'EXAM',
-  description: '用于预览客观题填写、提交判分和答案回顾的示例测试。',
+  description: null,
   completionMessage: '测试已提交。',
   columns: [
     {
@@ -89,7 +89,7 @@ export const QuestionnairesMockDefinition: QuestionnaireDefinitionApi = {
     {
       index: 1,
       title: '基本信息',
-      description: '请完成本页题目后继续。',
+      description: null,
       restartQuestionNumbering: false,
       items: [
         { index: 1, columnId: 'description', hidden: false },

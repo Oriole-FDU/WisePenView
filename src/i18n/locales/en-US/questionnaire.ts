@@ -64,9 +64,6 @@ const enUSQuestionnaire = {
     discard: 'Discard and leave',
   },
   success: {
-    title: 'Questionnaire submitted',
-    examTitle: 'Exam completed',
-    defaultMessage: 'Your response has been submitted.',
     backToDrive: 'Back to Drive',
   },
   result: {

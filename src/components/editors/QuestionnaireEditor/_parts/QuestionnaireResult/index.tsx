@@ -8,24 +8,15 @@ import styles from '../../_common/style.module.scss';
 import ReviewQuestion from './_parts/ReviewQuestion';
 import type { QuestionnaireResultProps } from './index.type';
 
-export default function QuestionnaireResult({
-  completionMessage,
-  questionnaireType,
-  review,
-}: QuestionnaireResultProps) {
+export default function QuestionnaireResult({ resourceName, review }: QuestionnaireResultProps) {
   const { t } = useTranslation('questionnaire');
   const hasReview = review.questions.length > 0;
-  const completionTitle =
-    questionnaireType === 'EXAM' ? t('success.examTitle') : t('success.title');
 
   return (
-    <article className={styles.result} aria-labelledby="questionnaire-success-title">
-      <header className={styles.completion} role="status">
-        <h2 id="questionnaire-success-title" tabIndex={-1}>
-          {completionTitle}
-        </h2>
-        <p>{completionMessage}</p>
-      </header>
+    <article className={styles.result} aria-labelledby="questionnaire-title">
+      <h1 id="questionnaire-title" tabIndex={-1}>
+        {resourceName}
+      </h1>
 
       {hasReview ? (
         <section className={styles.review} aria-labelledby="questionnaire-review-title">

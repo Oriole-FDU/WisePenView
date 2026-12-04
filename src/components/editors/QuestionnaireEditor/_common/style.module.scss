@@ -6,39 +6,28 @@
   gap: var(--space-xl);
 }
 
-.completion {
-  display: grid;
-  gap: var(--space-sm);
-  padding: var(--space-2xl);
-  border: 1px solid var(--border-light);
-  border-radius: var(--app-radius-content);
-  background: var(--surface);
-}
-
-.completion h2,
+.result > h1,
 .reviewHeader h2,
 .question h3 {
   margin: 0;
 }
 
-.completion h2,
+.result > h1 {
+  color: var(--foreground);
+  font-size: var(--font-size-heading-1);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
 .reviewHeader h2 {
   font-size: var(--font-size-heading-2);
   line-height: 1.25;
 }
 
-.completion h2:focus-visible,
+.result > h1:focus-visible,
 .reviewHeader h2:focus-visible {
   @include focusRing.appFocusRing();
-}
-
-.completion p {
-  max-width: 70ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--font-size-md);
-  line-height: 1.7;
-  white-space: pre-wrap;
 }
 
 .review {
@@ -277,10 +266,6 @@
 }
 
 @media (max-width: breakpoints.$breakpoint-sm) {
-  .completion {
-    padding: var(--space-xl);
-  }
-
   .option {
     grid-template-columns: 2rem minmax(0, 1fr);
   }

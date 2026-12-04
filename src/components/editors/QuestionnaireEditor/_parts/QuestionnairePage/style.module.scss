@@ -21,12 +21,6 @@
   @include focusRing.appFocusRing();
 }
 
-.progress {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-}
-
 .description {
   max-width: 70ch;
   margin: 0;
