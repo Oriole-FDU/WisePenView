@@ -1,7 +1,42 @@
 [
   {
     "resourceId": "mock-questionnaire",
-    "resourceName": "问卷填写示例（可直接测试）",
+    "resourceName": "问卷填写示例（未填写）",
+    "resourceType": "QUESTIONNAIRE",
+    "ownerId": "1",
+    "ownerInfo": {
+      "nickname": "示例用户",
+      "identityType": 1
+    },
+    "currentActions": [
+      "DISCOVER",
+      "VIEW",
+      "LOAD",
+      "EDIT",
+      "INLINE_COMMENT",
+      "DOWNLOAD_WATERMARK",
+      "DOWNLOAD_ORIGINAL",
+      "FORK",
+      "COMMENT"
+    ],
+    "tagBinds": [
+      {
+        "primaryTagId": "tag-root",
+        "tags": {
+          "tag-root": {
+            "tagName": "/",
+            "isPath": true
+          }
+        }
+      }
+    ],
+    "myInteractionRecord": {
+      "read": false
+    }
+  },
+  {
+    "resourceId": "mock-questionnaire-submitted",
+    "resourceName": "问卷填写示例（已完成）",
     "resourceType": "QUESTIONNAIRE",
     "ownerId": "1",
     "ownerInfo": {

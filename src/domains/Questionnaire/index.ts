@@ -12,6 +12,7 @@ export type {
   QuestionnairePage,
   QuestionnairePageItem,
   QuestionnaireResourceColumn,
+  QuestionnaireSubmissionDetail,
   QuestionnaireSubmissionPolicy,
   QuestionnaireSubmitAnswerDetail,
   QuestionnaireSubmitResult,

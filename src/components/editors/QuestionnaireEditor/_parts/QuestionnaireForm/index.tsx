@@ -13,9 +13,15 @@ export default function QuestionnaireForm({
   definition,
   pages,
   resourceName,
+  restoredSubmission,
 }: QuestionnaireFormProps) {
   const { t } = useTranslation('questionnaire');
-  const controller = useQuestionnaireFormController({ definition, pages, resourceName });
+  const controller = useQuestionnaireFormController({
+    definition,
+    pages,
+    resourceName,
+    restoredSubmission,
+  });
 
   if (controller.completed) {
     const review = controller.submissionResult

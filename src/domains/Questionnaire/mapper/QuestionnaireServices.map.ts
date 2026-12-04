@@ -1,6 +1,7 @@
 import type {
   QuestionnaireColumnApi,
   QuestionnaireDefinitionApi,
+  QuestionnaireSubmissionDetailApi,
   SubmitQuestionnaireApiRequest,
   SubmitQuestionnaireApiResponse,
 } from '../apis/QuestionnaireApi.schema';
@@ -8,6 +9,7 @@ import type {
   QuestionnaireAnswerValues,
   QuestionnaireColumn,
   QuestionnaireDefinition,
+  QuestionnaireSubmissionDetail,
   QuestionnaireSubmitResult,
 } from '../entity/questionnaire';
 
@@ -134,8 +136,42 @@ export const mapQuestionnaireSubmitResponseFromApi = (
   ),
 });
 
+export const mapQuestionnaireSubmissionDetailFromApi = (
+  response: QuestionnaireSubmissionDetailApi
+): QuestionnaireSubmissionDetail => {
+  const definition = mapQuestionnaireDefinitionFromApi(response);
+  const answerDetails = Object.fromEntries(
+    definition.columns.flatMap((column) => {
+      if (column.type !== 'CHOICE' && column.type !== 'BOOLEAN') return [];
+      if (column.defaultValue == null && !column.answerExplanation) return [];
+      return [
+        [
+          column.columnId,
+          {
+            columnId: column.columnId,
+            defaultValue: column.defaultValue,
+            answerExplanation: column.answerExplanation,
+          },
+        ],
+      ];
+    })
+  );
+
+  return {
+    definition,
+    submissionId: response.submissionId,
+    values: response.values,
+    result: {
+      submissionId: response.submissionId,
+      type: definition.questionnaireType,
+      answerDetails,
+    },
+  };
+};
+
 export const QuestionnaireServicesMap = {
   mapQuestionnaireDefinitionFromApi,
   mapQuestionnaireAnswerValuesToApi,
+  mapQuestionnaireSubmissionDetailFromApi,
   mapQuestionnaireSubmitResponseFromApi,
 };

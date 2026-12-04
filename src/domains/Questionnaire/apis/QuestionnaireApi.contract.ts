@@ -6,7 +6,11 @@ import {
 
 import {
   GetQuestionnaireForFillingApiRequestSchema,
+  GetQuestionnaireSubmissionApiRequestSchema,
+  ListMyQuestionnaireSubmissionsApiRequestSchema,
+  ListMyQuestionnaireSubmissionsApiResponseSchema,
   QuestionnaireDefinitionApiSchema,
+  QuestionnaireSubmissionDetailApiSchema,
   SubmitQuestionnaireApiRequestSchema,
   SubmitQuestionnaireApiResponseSchema,
 } from './QuestionnaireApi.schema';
@@ -31,6 +35,26 @@ export const SubmitQuestionnaireApiContract = defineApiContract({
   response: SubmitQuestionnaireApiResponseSchema,
 });
 
+export const ListMyQuestionnaireSubmissionsApiContract = defineApiContract({
+  name: 'ListMyQuestionnaireSubmissionsApi',
+  method: 'GET',
+  endpoint: '/questionnaire/listMySubmissions',
+  requestPlacement: 'query',
+  transport: 'json',
+  request: ListMyQuestionnaireSubmissionsApiRequestSchema,
+  response: ListMyQuestionnaireSubmissionsApiResponseSchema,
+});
+
+export const GetQuestionnaireSubmissionApiContract = defineApiContract({
+  name: 'GetQuestionnaireSubmissionApi',
+  method: 'GET',
+  endpoint: '/questionnaire/getSubmission',
+  requestPlacement: 'query',
+  transport: 'json',
+  request: GetQuestionnaireSubmissionApiRequestSchema,
+  response: QuestionnaireSubmissionDetailApiSchema,
+});
+
 export type GetQuestionnaireForFillingApiContractRequest = ApiContractRequest<
   typeof GetQuestionnaireForFillingApiContract
 >;
@@ -42,4 +66,16 @@ export type SubmitQuestionnaireApiContractRequest = ApiContractRequest<
 >;
 export type SubmitQuestionnaireApiContractResponse = ApiContractResponse<
   typeof SubmitQuestionnaireApiContract
+>;
+export type ListMyQuestionnaireSubmissionsApiContractRequest = ApiContractRequest<
+  typeof ListMyQuestionnaireSubmissionsApiContract
+>;
+export type ListMyQuestionnaireSubmissionsApiContractResponse = ApiContractResponse<
+  typeof ListMyQuestionnaireSubmissionsApiContract
+>;
+export type GetQuestionnaireSubmissionApiContractRequest = ApiContractRequest<
+  typeof GetQuestionnaireSubmissionApiContract
+>;
+export type GetQuestionnaireSubmissionApiContractResponse = ApiContractResponse<
+  typeof GetQuestionnaireSubmissionApiContract
 >;

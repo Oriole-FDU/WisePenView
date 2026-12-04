@@ -21,11 +21,20 @@ export default function QuestionnaireWorkspace() {
   const resourceService = useResourceService();
   const { data, loading, error, refresh } = useApi(
     async () => {
-      const [definition, resourceInfo] = await Promise.all([
-        questionnaireService.getQuestionnaireForFilling(target.resourceId),
+      const [submittedQuestionnaire, resourceInfo] = await Promise.all([
+        questionnaireService.getSubmittedQuestionnaire(target.resourceId),
         resourceService.getResourceBaseInfo(target.resourceId),
       ]);
-      return { definition, resourceInfo };
+      if (submittedQuestionnaire) {
+        return {
+          definition: submittedQuestionnaire.definition,
+          resourceInfo,
+          restoredSubmission: submittedQuestionnaire,
+        };
+      }
+
+      const definition = await questionnaireService.getQuestionnaireForFilling(target.resourceId);
+      return { definition, resourceInfo, restoredSubmission: undefined };
     },
     { ready: Boolean(target.resourceId), refreshDeps: [target.resourceId] }
   );
@@ -106,6 +115,7 @@ export default function QuestionnaireWorkspace() {
             definition={data.definition}
             pages={renderResult.pages}
             resourceName={resourceName}
+            restoredSubmission={data.restoredSubmission}
           />
         </div>
       </main>

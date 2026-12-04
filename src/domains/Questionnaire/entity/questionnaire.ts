@@ -129,3 +129,10 @@ export interface QuestionnaireSubmitResult {
   type: QuestionnaireType;
   answerDetails: Record<string, QuestionnaireSubmitAnswerDetail>;
 }
+
+export interface QuestionnaireSubmissionDetail {
+  definition: QuestionnaireDefinition;
+  submissionId: string;
+  values: QuestionnaireAnswerValues;
+  result: QuestionnaireSubmitResult;
+}

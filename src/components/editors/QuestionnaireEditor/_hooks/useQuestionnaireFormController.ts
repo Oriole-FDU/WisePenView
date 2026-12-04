@@ -6,7 +6,10 @@ import { useEditorSurface } from '@/components/editors/_context';
 import { waitForEditor } from '@/components/editors/_runtime/editorRuntime';
 import { useEditorRuntime } from '@/components/editors/_runtime/useEditorRuntime';
 import { useQuestionnaireService } from '@/domains';
-import type { QuestionnaireDefinition } from '@/domains/Questionnaire';
+import type {
+  QuestionnaireDefinition,
+  QuestionnaireSubmissionDetail,
+} from '@/domains/Questionnaire';
 import { useApi } from '@/hooks/useApi';
 import { useFormValidation } from '@/hooks/useFormValidation';
 import { parseErrorMessage } from '@/utils/error';
@@ -30,22 +33,31 @@ interface UseQuestionnaireFormControllerParams {
   definition: QuestionnaireDefinition;
   pages: QuestionnaireRenderPage[];
   resourceName: string;
+  restoredSubmission?: QuestionnaireSubmissionDetail;
 }
 
 export function useQuestionnaireFormController({
   definition,
   pages,
   resourceName,
+  restoredSubmission,
 }: UseQuestionnaireFormControllerParams) {
   const { t } = useTranslation('questionnaire');
   const { target } = useEditorSurface();
   const questionnaireService = useQuestionnaireService();
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
-  const [completed, setCompleted] = useState(false);
+  const [completed, setCompleted] = useState(Boolean(restoredSubmission));
   const columns = pages.flatMap((page) => page.questions.map(({ column }) => column));
   const columnById = new Map(columns.map((column) => [column.columnId, column] as const));
   const fields = columns.map((column) => column.columnId);
-  const initialValues = buildInitialQuestionnaireValues(definition);
+  const initialValues = restoredSubmission
+    ? Object.fromEntries(
+        Object.entries(restoredSubmission.values).map(([columnId, value]) => [
+          columnId,
+          Array.isArray(value) ? [...value] : value,
+        ])
+      )
+    : buildInitialQuestionnaireValues(definition);
 
   const validation = useFormValidation<QuestionnaireFormValues, string>({
     initialValues: () => initialValues,
@@ -60,7 +72,7 @@ export function useQuestionnaireFormController({
   });
 
   const {
-    data: submissionResult,
+    data: submittedResult,
     loading: submitting,
     error: submitError,
     run: submitQuestionnaire,
@@ -82,6 +94,7 @@ export function useQuestionnaireFormController({
   );
 
   const dirty = !completed && !areQuestionnaireValuesEqual(validation.values, initialValues);
+  const submissionResult = submittedResult ?? restoredSubmission?.result;
   const currentPage = pages[currentPageIndex];
   const isLastPage = currentPageIndex === pages.length - 1;
 

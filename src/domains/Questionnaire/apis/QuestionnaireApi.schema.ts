@@ -144,6 +144,28 @@ export const SubmitQuestionnaireApiResponseSchema = z.object({
   answerDetails: z.record(z.string(), QuestionnaireSubmitAnswerDetailApiSchema),
 });
 
+export const ListMyQuestionnaireSubmissionsApiRequestSchema = z.strictObject({
+  resourceId: NonEmptyStringSchema,
+});
+
+export const QuestionnaireSubmissionItemApiSchema = z.object({
+  submissionId: NonEmptyStringSchema,
+});
+
+export const ListMyQuestionnaireSubmissionsApiResponseSchema = z.array(
+  QuestionnaireSubmissionItemApiSchema
+);
+
+export const GetQuestionnaireSubmissionApiRequestSchema = z.strictObject({
+  resourceId: NonEmptyStringSchema,
+  submissionId: NonEmptyStringSchema,
+});
+
+export const QuestionnaireSubmissionDetailApiSchema = QuestionnaireDefinitionApiSchema.extend({
+  submissionId: NonEmptyStringSchema,
+  values: z.record(z.string(), QuestionnaireAnswerApiSchema),
+});
+
 export type QuestionnaireColumnApi = z.infer<typeof QuestionnaireColumnApiSchema>;
 export type QuestionnaireDefinitionApi = z.infer<typeof QuestionnaireDefinitionApiSchema>;
 export type QuestionnaireAnswerApi = z.infer<typeof QuestionnaireAnswerApiSchema>;
@@ -153,3 +175,13 @@ export type GetQuestionnaireForFillingApiRequest = z.infer<
 >;
 export type SubmitQuestionnaireApiRequest = z.infer<typeof SubmitQuestionnaireApiRequestSchema>;
 export type SubmitQuestionnaireApiResponse = z.infer<typeof SubmitQuestionnaireApiResponseSchema>;
+export type ListMyQuestionnaireSubmissionsApiRequest = z.infer<
+  typeof ListMyQuestionnaireSubmissionsApiRequestSchema
+>;
+export type QuestionnaireSubmissionItemApi = z.infer<typeof QuestionnaireSubmissionItemApiSchema>;
+export type GetQuestionnaireSubmissionApiRequest = z.infer<
+  typeof GetQuestionnaireSubmissionApiRequestSchema
+>;
+export type QuestionnaireSubmissionDetailApi = z.infer<
+  typeof QuestionnaireSubmissionDetailApiSchema
+>;

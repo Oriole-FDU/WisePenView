@@ -1,5 +1,14 @@
 import type { QuestionnaireDefinitionApi } from '../apis/QuestionnaireApi.schema';
 
+export const QuestionnairesMockSubmittedValues = {
+  description: '这是一份已经提交的示例答卷。',
+  choices: ['learning', 'teaching'],
+  source: 'search',
+  hours: '4',
+  deadline: '2026-12-10T18:00',
+  contact: true,
+};
+
 export const QuestionnairesMockDefinition: QuestionnaireDefinitionApi = {
   questionnaireType: 'EXAM',
   description: '用于预览客观题填写、提交判分和答案回顾的示例测试。',
