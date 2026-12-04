@@ -258,13 +258,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.footer {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--border-light);
-}
-
 @media (max-width: breakpoints.$breakpoint-sm) {
   .option {
     grid-template-columns: 2rem minmax(0, 1fr);

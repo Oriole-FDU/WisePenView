@@ -1,8 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-
-import { AppButton } from '@/components/base/Button';
-import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 
 import styles from '../../_common/style.module.scss';
 import ReviewQuestion from './_parts/ReviewQuestion';
@@ -41,12 +37,6 @@ export default function QuestionnaireResult({ resourceName, review }: Questionna
           </ol>
         </section>
       ) : null}
-
-      <footer className={styles.footer}>
-        <Link to={APP_ROUTE_PATH.DRIVE_PERSONAL}>
-          <AppButton variant="primary">{t('success.backToDrive')}</AppButton>
-        </Link>
-      </footer>
     </article>
   );
 }

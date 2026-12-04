@@ -60,9 +60,6 @@ const zhCNQuestionnaire = {
     description: '离开后，本次填写的内容不会保留。',
     discard: '放弃并离开',
   },
-  success: {
-    backToDrive: '返回云盘',
-  },
   result: {
     title: '答题结果',
     summary: '答对 {{correct}} / {{total}} 题',

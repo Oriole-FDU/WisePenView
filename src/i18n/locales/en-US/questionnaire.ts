@@ -63,9 +63,6 @@ const enUSQuestionnaire = {
     description: 'Your current answers will be lost if you leave.',
     discard: 'Discard and leave',
   },
-  success: {
-    backToDrive: 'Back to Drive',
-  },
   result: {
     title: 'Answer review',
     summary: 'Correct: {{correct}} / {{total}}',
