@@ -8,6 +8,7 @@ import type {
   ListResourcesApiContractResponse,
 } from '../apis/ResourceCoreApi.contract';
 import type {
+  ResourceBaseInfoApi,
   ResourceGroupGrantedActionsApi,
   ResourceItemApi,
   ResourceSpecifiedUserGrantedActionsApi,
@@ -147,13 +148,9 @@ const normalizeResourceActionMap = (
   return entries.length > 0 ? Object.fromEntries(entries) : null;
 };
 
-/** 单条资源：Java Long 字符串、标签派生字段 */
-export const mapResourceItemFromApi = (
-  raw: ResourceItemApi,
-  context: MapResourceItemContext = {}
-): ResourceItem => {
+const mapResourceBaseInfo = (raw: ResourceBaseInfoApi) => {
   const interactionInfo = raw.resourceInteractionInfo;
-  const item: ResourceItem = {
+  return {
     resourceId: raw.resourceId,
     resourceName: raw.resourceName,
     ownerId: raw.ownerId,
@@ -162,13 +159,29 @@ export const mapResourceItemFromApi = (
     preview: raw.preview ?? undefined,
     // 后端 resourceInfo.size 当前以字符串返回，前端统一归一化为 number。
     size: normalizeNonNegativeNumber(raw.size),
+    readCount: normalizeNonNegativeNumber(interactionInfo?.readCount),
+    likeCount: normalizeNonNegativeNumber(interactionInfo?.likeCount),
+    favoriteCount: normalizeNonNegativeNumber(interactionInfo?.favoriteCount),
+  } satisfies Partial<ResourceItem>;
+};
+
+/** 基础资源信息只表达资源身份和展示字段，不伪造权限、标签或互动状态。 */
+export const mapResourceBaseInfoFromApi = (raw: ResourceBaseInfoApi): ResourceItem => ({
+  ...mapResourceBaseInfo(raw),
+  resourceIconType: resolveResourceIconType(raw.resourceType),
+});
+
+/** 单条资源：Java Long 字符串、标签派生字段 */
+export const mapResourceItemFromApi = (
+  raw: ResourceItemApi,
+  context: MapResourceItemContext = {}
+): ResourceItem => {
+  const item: ResourceItem = {
+    ...mapResourceBaseInfo(raw),
     tagBinds: mapResourceTagBindsFromApi(raw.tagBinds),
     currentActions: normalizeResourceActions(raw.currentActions),
     overrideGrantedActions: normalizeResourceActionMap(raw.overrideGrantedActions),
     specifiedUsersGrantedActions: normalizeResourceActionMap(raw.specifiedUsersGrantedActions),
-    readCount: normalizeNonNegativeNumber(interactionInfo?.readCount),
-    likeCount: normalizeNonNegativeNumber(interactionInfo?.likeCount),
-    favoriteCount: normalizeNonNegativeNumber(interactionInfo?.favoriteCount),
     myInteraction: mapMyInteractionFromApi(raw.myInteractionRecord),
   };
   const currentTagBind = resolveCurrentTagBind(item, context);

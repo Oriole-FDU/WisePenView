@@ -26,6 +26,7 @@ import { createInlineCommentServices } from '@/domains/InlineComment/service/Inl
 import { createMediaServices } from '@/domains/Media/service/MediaServices.impl';
 import { createMessageServices } from '@/domains/Message/service/MessageServices.impl';
 import { createNoteServices } from '@/domains/Note/service/NoteServices.impl';
+import { createQuestionnaireServices } from '@/domains/Questionnaire/service/QuestionnaireServices.impl';
 import { createResourceServices } from '@/domains/Resource/service/ResourceServices.impl';
 import { createResourceAccessServices } from '@/domains/ResourceAccess/service/ResourceAccessServices.impl';
 import { createResourceCommentServices } from '@/domains/ResourceComment/service/ResourceCommentServices.impl';
@@ -67,6 +68,7 @@ const walletService = createWalletServices();
 
 // Level 1：依赖 Level 0
 const noteService = createNoteServices({ resourceService: resourceService });
+const questionnaireService = createQuestionnaireServices();
 const skillService = createSkillServices({
   resourceService: resourceService,
 });
@@ -117,6 +119,7 @@ const servicesValue: ServicesContextValue = {
   mediaService: mediaService,
   messageService: messageService,
   noteService: noteService,
+  questionnaireService: questionnaireService,
   resourceAccessService,
   resourceCommentService,
   resourceFavoriteService,

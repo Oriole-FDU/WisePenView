@@ -14,6 +14,7 @@ import type { IInlineCommentService } from '@/domains/InlineComment';
 import type { IMediaService } from '@/domains/Media';
 import type { IMessageService } from '@/domains/Message';
 import type { INoteService } from '@/domains/Note';
+import type { IQuestionnaireService } from '@/domains/Questionnaire';
 import type { IResourceService } from '@/domains/Resource';
 import type { IResourceAccessService } from '@/domains/ResourceAccess';
 import type { IResourceCommentService } from '@/domains/ResourceComment';
@@ -45,6 +46,7 @@ export interface ServicesContextValue {
   mediaService: IMediaService;
   messageService: IMessageService;
   noteService: INoteService;
+  questionnaireService: IQuestionnaireService;
   resourceAccessService: IResourceAccessService;
   resourceCommentService: IResourceCommentService;
   resourceFavoriteService: IResourceFavoriteService;

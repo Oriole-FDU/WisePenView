@@ -19,6 +19,8 @@ interface UseFormValidationResult<TValues extends object, TField extends keyof T
   ) => void;
   changeValues: (patch: Partial<TValues>, revalidateFields?: readonly TField[]) => void;
   blurField: (field: TField) => void;
+  /** 校验指定字段并标记为已触碰，用于分步骤表单只提交当前步骤。 */
+  validateFields: (fields: readonly TField[]) => boolean;
   validateForm: () => boolean;
   reset: () => void;
 }
@@ -98,6 +100,20 @@ export function useFormValidation<TValues extends object, TField extends keyof T
     return !Object.values(nextErrors).some(Boolean);
   };
 
+  const validateFields = (targetFields: readonly TField[]) => {
+    const nextValues = valuesRef.current;
+    const nextErrors = Object.fromEntries(
+      targetFields.map((field) => [field, validateField(field, nextValues)])
+    ) as FieldErrors<TField>;
+    const nextTouchedFields = { ...touchedFields };
+    targetFields.forEach((field) => {
+      nextTouchedFields[field] = true;
+    });
+    setTouchedFields(nextTouchedFields);
+    setErrors((current) => ({ ...current, ...nextErrors }));
+    return !Object.values(nextErrors).some(Boolean);
+  };
+
   const reset = () => {
     const nextValues = resolveInitialValues();
     valuesRef.current = nextValues;
@@ -113,6 +129,7 @@ export function useFormValidation<TValues extends object, TField extends keyof T
     changeField,
     changeValues,
     blurField,
+    validateFields,
     validateForm,
     reset,
   };
