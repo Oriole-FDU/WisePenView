@@ -1,12 +1,10 @@
 import { useMount, useUnmount } from 'ahooks';
-import { PanelRightClose, PanelRightOpen } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AppButton } from '@/components/base/Button';
-import AppIconButton from '@/components/base/Button/AppIconButton';
-import { Spin } from '@/components/base/Feedback';
-import { COURSE_ROLE } from '@/domains/Course';
+import ResourceInteractionPanel from '@/components/business/Resource/ResourceInteractionPanel';
+import { WorkspacePanelHeader } from '@/components/business/WorkspacePanel';
 import { clearFrontendStates, FRONTEND_STATE_SOURCE, setFrontendStates } from '@/frontendState';
 import {
   ResourceChatBindingProvider,
@@ -16,271 +14,282 @@ import {
 import { buildResourceOpenState } from '@/layouts/Resource/_context/chatBinding/resourceChatModel';
 import { ResourceEditorProvider, useResourceEditor } from '@/layouts/Resource/_context/editor';
 import { useResourceChatContextStore } from '@/layouts/Resource/_store/useResourceChatContextStore';
-import ResourceLayoutHeader from '@/layouts/Resource/ResourceLayout/ResourceLayoutHeader';
 import {
-  createWorkspacePanelSlots,
   useWorkspaceRightPanel,
+  WORKSPACE_PANEL_SLOT_WIDTH_BOUNDS,
   WorkspacePanelPortal,
+  type WorkspacePanelSlot,
   WorkspaceRightPanelLayout,
 } from '@/layouts/WorkspaceRightPanelLayout';
+import { reportError } from '@/utils/error';
+import { buildCoursePath } from '@/utils/navigation/appRoute';
 
 import { useCourseContext } from '../_context';
 import CourseResourceHost from '../CourseResourceHost';
-import styles from './_common/style.module.scss';
+import type { CourseOutlineTab } from './_common/outlinePanel.type';
 import { useCourseLearningNavigationController } from './_hooks/useCourseLearningNavigationController';
-import CourseOutlineOverview from './_parts/CourseOutlineOverview';
-import CourseOutlineSidebar from './_parts/CourseOutlineSidebar';
-import CourseResourceIcon from './_parts/CourseResourceIcon';
-
-const COURSE_LEARNING_MAIN_MIN_WIDTH = 700;
+import CourseOutlineHeader from './_parts/CourseOutlineHeader';
+import CourseOutlinePanel from './_parts/CourseOutlinePanel';
+import CourseOutlineState from './_parts/CourseOutlineState';
+import styles from './style.module.scss';
 
 function CourseLearningLayoutContent() {
   const { t } = useTranslation('course');
-  const { t: tResource } = useTranslation('resource');
+  const panelSlots: readonly WorkspacePanelSlot[] = [
+    {
+      id: 'interact',
+      ariaLabel: t('outlineView.sidebar'),
+      ...WORKSPACE_PANEL_SLOT_WIDTH_BOUNDS.interact,
+    },
+  ];
+
   const { course } = useCourseContext();
   const navigation = useCourseLearningNavigationController(course);
-  const { activePanelId, panelWidths, closePanel, togglePanel, setPanelWidth } =
+  const { activePanelId, panelWidths, openPanel, closePanel, setPanelWidth } =
     useWorkspaceRightPanel();
-  // 课程学习页进入时收起右侧对话面板，宽度偏好仍由统一右栏 store 持久化。
-  useMount(closePanel);
-  useUnmount(closePanel);
-  const resourceChatContext = useResourceChatContextStore((state) => state.context);
-  const selectedNode = navigation.selectedNode;
-  const openResource = selectedNode?.nodeType === 'RESOURCE' ? selectedNode : undefined;
   const { requestExit, snapshot: editorSnapshot } = useResourceEditor();
-  const editable =
-    course.myRole === COURSE_ROLE.TEACHER &&
-    navigation.status === 'ready' &&
-    !navigation.loading &&
-    !navigation.error;
-  const selectedPage = selectedNode && navigation.resourcePageStateMap.get(selectedNode.nodeId);
-  const retryOutline = () => void navigation.refresh().catch(() => undefined);
-  const openedResource = editorSnapshot?.openedResource ?? openResource;
-  const openResourceId = openedResource?.resourceId;
-  const openResourceType = openedResource?.resourceType;
-  const openResourceViewer = openedResource?.viewer;
+  const resourceChatContext = useResourceChatContextStore((state) => state.context);
+  const [tab, setTab] = useState<CourseOutlineTab>('outline');
+  const selectedNode = navigation.selectedNode;
+  const resource = selectedNode?.nodeType === 'RESOURCE' ? selectedNode : undefined;
+  const currentSnapshot =
+    editorSnapshot?.openedResource.resourceId === resource?.resourceId ? editorSnapshot : undefined;
+  const resourceAvailable = Boolean(resource && currentSnapshot && !currentSnapshot.error);
+  const sidebarOpen = activePanelId === 'interact' || activePanelId === 'chat';
+  const visibleTab = resource ? (activePanelId === 'chat' ? 'chat' : tab) : 'outline';
+  const openedResource = currentSnapshot?.openedResource ?? resource;
+  const resourceId = openedResource?.resourceId;
+  const resourceType = openedResource?.resourceType;
+  const viewer = openedResource?.viewer;
+  useMount(() => openPanel('interact'));
+  useUnmount(() => {
+    closePanel();
+    clearFrontendStates({ source: FRONTEND_STATE_SOURCE.SELECTION });
+  });
+
   /**
    * @wisepen-manual-effect
-   * 执行时机：课程当前资源变化时同步聊天请求中的打开资源。
-   * 不可替代原因：课程聊天面板可折叠，资源身份由课程布局持有。
-   * cleanup：按写入版本清理旧资源。
+   * 执行时机：原编辑器打开资源变化时，同步课程 Chat 的资源上下文。
+   * 不可替代原因：面板跨资源保持挂载，沿用原学习页的前端状态契约。
+   * cleanup：按写入版本清理，避免旧资源卸载清除新资源。
    */
   useEffect(() => {
-    if (!openResourceId || !openResourceType) {
+    if (!resourceId || !resourceType) {
       clearFrontendStates({ source: FRONTEND_STATE_SOURCE.RESOURCE });
       return;
     }
     const revision = setFrontendStates({
       source: FRONTEND_STATE_SOURCE.RESOURCE,
-      resourceId: openResourceId,
-      entries: [
-        buildResourceOpenState({
-          resourceId: openResourceId,
-          resourceType: openResourceType,
-          viewer: openResourceViewer,
-        }),
-      ],
+      resourceId,
+      entries: [buildResourceOpenState({ resourceId, resourceType, viewer })],
     });
     return () => clearFrontendStates({ source: FRONTEND_STATE_SOURCE.RESOURCE, revision });
-  }, [openResourceId, openResourceType, openResourceViewer]);
-  useUnmount(() => clearFrontendStates({ source: FRONTEND_STATE_SOURCE.SELECTION }));
-  /**
-   * @wisepen-manual-effect
-   * 执行时机：课程离开可承载资源面板的节点时。
-   * 不可替代原因：大纲首页没有资源编辑器上报可用性，需要课程工作区主动清理槽位。
-   * cleanup：没有订阅或延迟任务，无需清理。
-   */
-  useEffect(() => {
-    if (activePanelId !== 'chat' && selectedNode?.nodeType !== 'RESOURCE') {
-      closePanel();
-    }
-  }, [activePanelId, closePanel, selectedNode]);
+  }, [resourceId, resourceType, viewer]);
 
-  const workspaceHeader = (
-    <ResourceLayoutHeader
-      inlineTitle={
-        <span className={styles.workspaceTitle}>
-          {selectedNode ? <CourseResourceIcon node={selectedNode} size={18} /> : null}
-          <span>{selectedNode?.title ?? course.name}</span>
-        </span>
-      }
-      extra={
-        <AppIconButton
-          icon={
-            activePanelId !== 'chat' ? (
-              <PanelRightOpen size={18} aria-hidden />
-            ) : (
-              <PanelRightClose size={18} aria-hidden />
-            )
-          }
-          label={activePanelId !== 'chat' ? t('learning.openChat') : t('learning.closeChat')}
-          isActive={activePanelId === 'chat'}
-          onPress={() => togglePanel('chat')}
-        />
-      }
+  const changeResource = (action: () => unknown | Promise<unknown>) => {
+    void requestExit('switch-resource')
+      .then((allowed) => {
+        if (allowed) return action();
+      })
+      .catch(reportError);
+  };
+  const refresh = () => {
+    void navigation.refresh().catch(() => undefined);
+  };
+  const retryOutlineState = () => {
+    const chapterId = navigation.selectedChapterId;
+    if (chapterId && navigation.resourcePageStateMap.get(chapterId)?.failed) {
+      navigation.loadMoreOutlineResources(chapterId);
+    } else if (navigation.linkError) {
+      navigation.retryLink();
+    } else {
+      refresh();
+    }
+  };
+  const state = (
+    <CourseOutlineState
+      loading={navigation.loading || Boolean(navigation.linkLoading)}
+      error={navigation.error}
+      linkFailed={Boolean(navigation.linkError)}
+      status={navigation.status}
+      hasChapters={navigation.outlineNodes.length > 0}
+      hasSelection={Boolean(selectedNode)}
+      onRetry={retryOutlineState}
     />
   );
 
-  const studyArea = (
-    <section className={styles.studyShell}>
-      <CourseOutlineSidebar
-        courseId={course.courseId}
-        courseName={course.name}
-        editable={editable}
-        nodes={navigation.visibleNodes}
-        allNodes={navigation.outlineNodes}
-        selectedNodeId={selectedNode?.nodeId}
-        selectedChapterId={navigation.selectedChapterId}
-        searchQuery={navigation.searchQuery}
-        status={navigation.status}
-        loading={navigation.loading}
-        error={navigation.error}
-        resourcePageStateMap={navigation.resourcePageStateMap}
-        onSearchQueryChange={navigation.setSearchQuery}
-        onSelectNode={(nodeId) => void navigation.openOutlineNode(nodeId)}
-        onOpenCourseHome={() => void navigation.openCourseHome()}
-        onExpandNode={navigation.expandOutlineNode}
-        onLoadMoreResources={navigation.loadMoreOutlineResources}
-        onRefresh={navigation.refresh}
-        onRetry={retryOutline}
-      />
-
-      <div className={styles.studyWorkspace}>
-        {selectedNode?.nodeType === 'RESOURCE' ? null : workspaceHeader}
-        {openResource ? (
-          <div className={styles.resourceNavigation}>
-            {navigation.nextResource.failed ? (
-              <span role="status">{t('outline.nextResourceFailed')}</span>
-            ) : null}
-            {navigation.nextResource.atEnd ? (
-              <span role="status">{t('outline.noNextResource')}</span>
-            ) : null}
-            <AppButton
-              variant="secondary"
-              size="sm"
-              isDisabled={navigation.nextResource.atEnd}
-              isPending={navigation.nextResource.loading}
-              onPress={() => {
-                void requestExit('switch-resource').then((allowed) => {
-                  if (allowed) navigation.nextResource.run();
-                });
-              }}
-            >
-              {t(
-                navigation.nextResource.failed
-                  ? 'outline.retryNextResource'
-                  : 'outline.nextResource'
-              )}
-            </AppButton>
-          </div>
-        ) : null}
-        <main className={styles.studyMain}>
-          {selectedNode ? (
-            selectedNode.nodeType === 'RESOURCE' ? (
-              <CourseResourceHost
-                key={selectedNode.nodeId}
-                courseId={course.courseId}
-                target={{
-                  resourceId: selectedNode.resourceId,
-                  resourceType: selectedNode.resourceType,
-                  resourceName: selectedNode.title,
-                  viewer: selectedNode.viewer,
-                }}
-                fallbackHeader={workspaceHeader}
-                onTargetChange={(target) => {
-                  if (target.resourceId) navigation.openResource(target.resourceId);
-                }}
-                onClose={() => void navigation.openCourseHome()}
-              />
-            ) : (
-              <CourseOutlineOverview
-                key={selectedNode.nodeId}
-                courseId={course.courseId}
-                node={selectedNode}
-                resources={navigation.selectedResources}
-                editable={editable}
-                onOpenResource={(nodeId) => void navigation.openOutlineNode(nodeId)}
-                onSaved={retryOutline}
-                resourceTotal={selectedPage?.loaded ? selectedPage.total : undefined}
-                loadingResources={Boolean(selectedPage?.loading)}
-                canLoadMore={Boolean(selectedPage?.nextCursor || selectedPage?.failed)}
-                resourcesFailed={Boolean(selectedPage?.failed)}
-                onLoadMore={() => navigation.loadMoreOutlineResources(selectedNode.nodeId)}
-              />
-            )
-          ) : (
-            <div className={styles.emptyMain}>
-              {navigation.loading || navigation.linkLoading ? <Spin /> : null}
-              {navigation.linkError ? (
-                <AppButton variant="secondary" onPress={navigation.retryLink}>
-                  {t('outline.retryResources')}
-                </AppButton>
-              ) : null}
-              {!navigation.loading && !navigation.linkLoading && !navigation.linkError
-                ? navigation.error
-                  ? t('common.loadFailed')
-                  : navigation.status === 'unconfigured'
-                    ? t('outline.unconfigured')
-                    : navigation.status === 'missing'
-                      ? t('outline.missingRoot')
-                      : navigation.selectedChapterId
-                        ? t('outline.resourceUnavailable')
-                        : t('outline.noChapters')
-                : null}
-            </div>
-          )}
-        </main>
-      </div>
-    </section>
-  );
-  const panelSlots = createWorkspacePanelSlots({
-    chat: t('learning.chat'),
-    inlineComment: tResource('sidePanel.annotation'),
-    interact: tResource('sidePanel.interaction'),
-  });
-
   return (
-    <ResourceChatBindingProvider>
+    <div className={styles.root}>
       <WorkspaceRightPanelLayout
-        mainMinWidth={COURSE_LEARNING_MAIN_MIN_WIDTH}
-        panelGroupId="course-learning-right-panel"
+        activePanelId={sidebarOpen ? 'interact' : null}
         panelSlots={panelSlots}
-        activePanelId={activePanelId}
         panelWidths={panelWidths}
-        resizeLabel={t('learning.resizeChat')}
+        mainMinWidth={480}
+        panelGroupId="course-learning-right-panel"
+        resizeLabel={t('outlineView.resize')}
         onPanelResize={setPanelWidth}
         main={
           <>
-            <WorkspacePanelPortal panelId="chat">
-              <ResourceChatPanel
-                target={
-                  selectedNode?.nodeType === 'RESOURCE'
-                    ? {
-                        resourceId: selectedNode.resourceId,
-                        resourceType: selectedNode.resourceType,
-                        viewer: selectedNode.viewer,
-                      }
-                    : undefined
-                }
-                showCollapseButton
-                onCollapsePanel={closePanel}
-                context={resourceChatContext}
-                clearContext={resourceChatContextActions.clearContext}
+            <main className={styles.main}>
+              <CourseOutlineHeader
+                courseTitle={course.name}
+                activeTab={sidebarOpen ? visibleTab : undefined}
+                resourceAvailable={resourceAvailable}
+                returnHref={buildCoursePath(course.courseId, 'home')}
+                onReturn={() => changeResource(navigation.openCourseHome)}
+                onPanelChange={(next) => {
+                  if (sidebarOpen && visibleTab === next) closePanel();
+                  else {
+                    setTab(next);
+                    openPanel('interact');
+                  }
+                }}
               />
+              <div className={styles.stageRow}>
+                {resource ? (
+                  <CourseResourceHost
+                    key={resource.nodeId}
+                    courseId={course.courseId}
+                    target={{
+                      resourceId: resource.resourceId,
+                      resourceType: resource.resourceType,
+                      resourceName: resource.title,
+                      viewer: resource.viewer,
+                    }}
+                    fallbackHeader={null}
+                    onTargetChange={(target) => {
+                      const { resourceId } = target;
+                      if (resourceId) changeResource(() => navigation.openResource(resourceId));
+                    }}
+                    onClose={() => changeResource(navigation.openCourseHome)}
+                    renderContent={(content, presentation) => {
+                      const info =
+                        presentation.document?.resourceInfo ?? presentation.sidePanel?.resource;
+                      return (
+                        <>
+                          {content}
+                          <WorkspacePanelPortal panelId="interact">
+                            <aside
+                              className={styles.sidebar}
+                              hidden={visibleTab !== 'comments'}
+                              aria-label={t('outlineView.comments')}
+                            >
+                              {info?.resourceId === resource.resourceId ? (
+                                <ResourceInteractionPanel
+                                  resource={info}
+                                  onResourceChanged={
+                                    presentation.document?.onResourceChanged ??
+                                    presentation.sidePanel?.onResourceChanged
+                                  }
+                                  onClose={closePanel}
+                                />
+                              ) : (
+                                <>
+                                  <WorkspacePanelHeader
+                                    title={t('outlineView.comments')}
+                                    closeLabel={t('outlineView.close')}
+                                    onClose={closePanel}
+                                  />
+                                  <p className={styles.loading}>
+                                    {currentSnapshot?.error
+                                      ? t('outlineView.commentsFailed')
+                                      : t('outlineView.resourceLoading')}
+                                  </p>
+                                </>
+                              )}
+                            </aside>
+                          </WorkspacePanelPortal>
+                        </>
+                      );
+                    }}
+                  />
+                ) : (
+                  state
+                )}
+              </div>
+            </main>
+            <WorkspacePanelPortal panelId="interact">
+              <aside
+                className={styles.sidebar}
+                hidden={visibleTab === 'comments'}
+                aria-label={t('outlineView.sidebar')}
+              >
+                {visibleTab === 'outline' ? (
+                  <WorkspacePanelHeader
+                    title={t('outlineView.catalogue')}
+                    closeLabel={t('outlineView.close')}
+                    onClose={closePanel}
+                  />
+                ) : null}
+                <div className={styles.sidebarBody}>
+                  <div
+                    className={styles.panelContent}
+                    hidden={visibleTab !== 'chat'}
+                    inert={visibleTab !== 'chat'}
+                  >
+                    <ResourceChatPanel
+                      target={
+                        resource
+                          ? {
+                              resourceId: resource.resourceId,
+                              resourceType: resource.resourceType,
+                              viewer: resource.viewer,
+                            }
+                          : undefined
+                      }
+                      context={resourceChatContext}
+                      clearContext={resourceChatContextActions.clearContext}
+                      showCollapseButton
+                      onCollapsePanel={closePanel}
+                    />
+                  </div>
+                  <div
+                    className={[styles.panelContent, styles.outlineContent].join(' ')}
+                    hidden={visibleTab !== 'outline'}
+                    inert={visibleTab !== 'outline'}
+                  >
+                    <CourseOutlinePanel
+                      nodes={navigation.visibleNodes}
+                      allNodes={navigation.outlineNodes}
+                      query={navigation.searchQuery}
+                      onQueryChange={navigation.setSearchQuery}
+                      selectedId={selectedNode?.nodeId}
+                      selectedChapterId={navigation.selectedChapterId}
+                      resourcePageStateMap={navigation.resourcePageStateMap}
+                      stateContent={
+                        navigation.outlineNodes.length === 0 ? (
+                          state
+                        ) : navigation.error ? (
+                          <div role="alert">
+                            {t('outlineView.refreshFailed')}
+                            <AppButton variant="ghost" onPress={refresh}>
+                              {t('common.retry')}
+                            </AppButton>
+                          </div>
+                        ) : undefined
+                      }
+                      onSelect={(id) => changeResource(() => navigation.openOutlineNode(id))}
+                      onExpand={navigation.expandOutlineNode}
+                      onLoadMore={navigation.loadMoreOutlineResources}
+                    />
+                  </div>
+                </div>
+              </aside>
             </WorkspacePanelPortal>
-            {studyArea}
           </>
         }
       />
-    </ResourceChatBindingProvider>
+    </div>
   );
 }
 
 export default function CourseLearningLayout() {
   const { course } = useCourseContext();
   return (
-    <ResourceEditorProvider key={`${course.courseId}:${course.outlineRootTagId ?? ''}`}>
-      <CourseLearningLayoutContent />
+    <ResourceEditorProvider key={course.courseId + ':' + (course.outlineRootTagId ?? '')}>
+      <ResourceChatBindingProvider>
+        <CourseLearningLayoutContent />
+      </ResourceChatBindingProvider>
     </ResourceEditorProvider>
   );
 }
