@@ -1,5 +1,10 @@
+import { findMockTag, TagApi } from '@/domains/Tag/mock/TagApi.mock';
+import { createError } from '@/utils/error';
+
 import type { ResourcePlacementApi as ResourcePlacementApiContract } from '../apis/ResourcePlacementApi';
 import { getMockResource } from './resourceStore';
+
+type MockTagTree = Awaited<ReturnType<typeof TagApi.getTagTree>>;
 
 const personalGroupId = 'p_1';
 
@@ -43,7 +48,78 @@ const setPath = (ids: string[], tagId: string) => {
   }
   return { resourceCount: ids.length };
 };
+const editResults = new Map<string, string>();
+const groupTagIds = (resourceId: string, groupId: string) => {
+  const bind = getMockResource(resourceId).tagBinds?.find((item) => item.groupId === groupId);
+  const primary = bind?.primaryTagId;
+  return [...new Set([...(primary ? [primary] : []), ...Object.keys(bind?.tags ?? {})])];
+};
+
+export const getMockCourseResourceOrder = (groupId: string, tagId: string) => {
+  const meta = findMockTag(groupId, tagId)?.tagMetaInfo;
+  const order: unknown = meta && JSON.parse(meta)?.resourceOrder;
+  const positions = new Map<string, number>();
+  if (Array.isArray(order)) {
+    order.forEach((id, index) => {
+      if (typeof id === 'string') positions.set(id, index);
+    });
+  }
+  return positions;
+};
+
 export const ResourcePlacementApi: typeof ResourcePlacementApiContract = {
+  getCourseOutlineBindings: async ({ resourceIds, groupId }) =>
+    Object.fromEntries(resourceIds.map((id) => [id, groupTagIds(id, groupId)])),
+  editCourseOutline: async (req) => {
+    const fingerprint = JSON.stringify(req);
+    const existing = editResults.get(req.requestId);
+    if (existing === fingerprint) return null;
+    if (
+      existing ||
+      req.placements.some(
+        (op) =>
+          JSON.stringify(groupTagIds(op.resourceId, req.groupId)) !==
+          JSON.stringify(op.expectedTagIds)
+      )
+    )
+      throw createError({ source: 'api', code: 5328 });
+    for (const { resourceId, sourceTagId, targetTagId } of req.placements) {
+      if (sourceTagId && targetTagId && sourceTagId !== targetTagId) {
+        await ResourcePlacementApi.moveResourcesInGroup({
+          groupId: req.groupId,
+          resourceSourceTagMap: { [resourceId]: sourceTagId },
+          targetTagId,
+        });
+      } else if (sourceTagId && !targetTagId) {
+        await ResourcePlacementApi.unmountResourcesToGroup({
+          groupId: req.groupId,
+          resourceSourceTagMap: { [resourceId]: sourceTagId },
+        });
+      } else if (targetTagId && !sourceTagId) {
+        await ResourcePlacementApi.mountResourcesToGroup({
+          groupId: req.groupId,
+          resourceIds: [resourceId],
+          targetTagId,
+        });
+      }
+    }
+    const tags = (await TagApi.getTagTree({ groupId: req.groupId })).flatMap(
+      function flatten(tag): MockTagTree {
+        return [tag, ...tag.children.flatMap(flatten)];
+      }
+    );
+    for (const order of req.orders) {
+      const tag = tags.find((item) => item.tagId === order.tagId);
+      const existingMeta = tag?.tagMetaInfo ? JSON.parse(tag.tagMetaInfo) : {};
+      await TagApi.changeTag({
+        groupId: req.groupId,
+        targetTagId: order.tagId,
+        tagMetaInfo: JSON.stringify({ ...existingMeta, resourceOrder: order.orderedResourceIds }),
+      });
+    }
+    editResults.set(req.requestId, fingerprint);
+    return null;
+  },
   setPersonalResourcesPathTag: async ({ resourceIds, targetPathTagId }) =>
     setPath(resourceIds, targetPathTagId),
   movePersonalResourcesToTrash: async ({ resourceIds }) => setPath(resourceIds, 'tag-trash'),

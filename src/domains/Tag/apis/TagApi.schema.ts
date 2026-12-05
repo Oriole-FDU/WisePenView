@@ -22,6 +22,7 @@ export const TagPolicyApiSchema = z.object({
 });
 
 const TagTreeApiNodeFieldsSchema = z.object({
+  courseOutlineRoot: z.boolean().optional(),
   tagId: OpaqueIdSchema,
   parentId: OpaqueIdSchema,
   groupId: OpaqueIdSchema,
@@ -66,6 +67,7 @@ export const AddTagApiRequestSchema = z.strictObject({
 });
 
 export const ChangeTagApiRequestSchema = z.strictObject({
+  sortOrder: z.number().int().optional(),
   groupId: OpaqueIdSchema.optional(),
   targetTagId: OpaqueIdSchema,
   tagName: NonBlankStringSchema.optional(),

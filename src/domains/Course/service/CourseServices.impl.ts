@@ -19,10 +19,6 @@ const unavailable = async (..._args: unknown[]): Promise<never> => {
 };
 
 const COURSE_RESOURCE_PAGE_SIZE = 50;
-const normalizeResourceIds = (resourceIds: string[]): string[] => [
-  ...new Set(resourceIds.map((resourceId) => resourceId.trim()).filter(Boolean)),
-];
-
 const findTag = (nodes: TagTreeNode[], tagId: string): TagTreeNode | undefined => {
   for (const node of nodes) {
     if (node.tagId === tagId) return node;
@@ -84,45 +80,24 @@ export const createCourseServices = (deps: CourseServicesDeps): ICourseService =
     return CourseServicesMap.mapGroupToCourseDetail(group, role);
   };
 
-  const createCourse = async (params: CreateCourseRequest): Promise<string> => {
-    const initialMetaInfo = CourseServicesMap.serializeCourseMeta(params);
-    const courseId = await groupService.createGroup({
-      groupName: params.name,
-      groupType: GROUP_TYPE.ADVANCED,
-      groupDesc: params.description,
-      groupMetaInfo: initialMetaInfo,
-    });
-    const outlineRootTagId = await tagService.addTag({
-      groupId: courseId,
-      tagName: '大纲内容',
-    });
-    await groupService.editGroup({
-      groupId: courseId,
+  const createCourse = (params: CreateCourseRequest): Promise<string> =>
+    groupService.createCourse({
+      requestId: params.requestId,
       groupName: params.name,
       groupDesc: params.description,
-      groupMetaInfo: CourseServicesMap.serializeCourseMeta({ ...params, outlineRootTagId }),
-      groupCoverUrl: '',
-      groupType: GROUP_TYPE.ADVANCED,
+      term: params.term,
+      category: params.category,
     });
-    return courseId;
-  };
 
   const updateCourse = async (params: UpdateCourseRequest): Promise<void> => {
     const group = await groupService.fetchGroupInfo(params.courseId);
-    const currentCourseMeta = CourseServicesMap.parseCourseMeta(group.groupMetaInfo);
     await groupService.editGroup({
       groupId: params.courseId,
       groupName: params.name,
       groupDesc: params.description,
       groupCoverUrl: params.coverUrl ?? group.groupCoverUrl,
       groupType: GROUP_TYPE.ADVANCED,
-      groupMetaInfo: CourseServicesMap.serializeCourseMeta(
-        {
-          ...params,
-          outlineRootTagId: currentCourseMeta.outlineRootTagId,
-        },
-        group.groupMetaInfo
-      ),
+      groupMetaInfo: CourseServicesMap.serializeCourseMeta(params, group.groupMetaInfo),
     });
   };
 
@@ -130,48 +105,19 @@ export const createCourseServices = (deps: CourseServicesDeps): ICourseService =
     await groupService.deleteGroup({ groupId: courseId });
   };
 
-  const getCourseOutlineRoot = async (courseId: string): Promise<TagTreeNode> => {
-    const [group, tags] = await Promise.all([
-      groupService.fetchGroupInfo(courseId),
-      tagService.getTagTree(courseId),
-    ]);
-    if (group.groupType !== GROUP_TYPE.ADVANCED) {
-      throw createError({
-        code: FRONTEND_CLIENT_ERROR.COURSE_NOT_FOUND,
-        source: 'client',
-        meta: { courseId },
-      });
-    }
-    const outlineRootTagId = CourseServicesMap.parseCourseMeta(
-      group.groupMetaInfo
-    ).outlineRootTagId;
-    if (!outlineRootTagId) {
-      throw createError({
-        code: FRONTEND_CLIENT_ERROR.COURSE_OUTLINE_NODE_NOT_FOUND,
-        source: 'client',
-        meta: { courseId },
-      });
-    }
+  const getCourseOutline: ICourseService['getCourseOutline'] = async ({
+    courseId,
+    outlineRootTagId,
+  }) => {
+    if (!outlineRootTagId) return { status: 'unconfigured', nodes: [] };
+    const tags = await tagService.getRawTagTree(courseId, { refresh: true });
     const outlineRoot = findTag(tags, outlineRootTagId);
-    if (!outlineRoot) {
-      throw createError({
-        code: FRONTEND_CLIENT_ERROR.COURSE_OUTLINE_NODE_NOT_FOUND,
-        source: 'client',
-        meta: {
-          courseId,
-          outlineRootTagId,
-        },
-      });
+    if (!outlineRoot || outlineRoot.groupId !== courseId) {
+      return { status: 'missing', nodes: [] };
     }
-    return outlineRoot;
-  };
-
-  const getCourseOutline: ICourseService['getCourseOutline'] = async (courseId) => {
-    const outlineRoot = await getCourseOutlineRoot(courseId);
-    const outlineTags = outlineRoot.children ?? [];
     return {
-      courseId,
-      nodes: CourseServicesMap.mapCourseOutlineNodes(outlineTags),
+      status: 'ready',
+      nodes: CourseServicesMap.mapCourseOutlineNodes(outlineRoot.children ?? []),
     };
   };
 
@@ -180,21 +126,12 @@ export const createCourseServices = (deps: CourseServicesDeps): ICourseService =
     nodeId,
     cursor,
   }) => {
-    const outlineRoot = await getCourseOutlineRoot(courseId);
-    const tag = findTag(outlineRoot.children ?? [], nodeId);
-    if (!tag) {
-      throw createError({
-        code: FRONTEND_CLIENT_ERROR.COURSE_OUTLINE_NODE_NOT_FOUND,
-        source: 'client',
-        meta: { nodeId },
-      });
-    }
     const page = parseCourseResourceCursor(cursor);
     const result = await resourceService.getGroupResources({
       groupId: courseId,
       page,
       size: COURSE_RESOURCE_PAGE_SIZE,
-      sortBy: RESOURCE_SORT_BY.UPDATE_TIME,
+      sortBy: RESOURCE_SORT_BY.TAG_RESOURCE_ORDER,
       sortDir: RESOURCE_SORT_DIR.DESC,
       tagIds: [nodeId],
       tagQueryLogicMode: TAG_QUERY_LOGIC_MODE.AND,
@@ -208,14 +145,14 @@ export const createCourseServices = (deps: CourseServicesDeps): ICourseService =
         ? resolvedPage < resolvedTotalPage
         : resolvedPage * COURSE_RESOURCE_PAGE_SIZE < resolvedTotal;
     return {
-      list: CourseServicesMap.mapCourseOutlineResourceNodes(result.list, nodeId, tag.tagMetaInfo),
+      list: CourseServicesMap.mapCourseOutlineResourceNodes(result.list, nodeId),
       total: resolvedTotal,
       ...(hasMore ? { nextCursor: String(resolvedPage + 1) } : {}),
     };
   };
 
-  const getCourseHome: ICourseService['getCourseHome'] = async (courseId) => {
-    const outline = await getCourseOutline(courseId);
+  const getCourseHome: ICourseService['getCourseHome'] = async (course) => {
+    const outline = await getCourseOutline(course);
     return {
       progress: CourseServicesMap.calculateCourseOutlineProgress(outline.nodes),
       pendingAssignments: [],
@@ -223,8 +160,8 @@ export const createCourseServices = (deps: CourseServicesDeps): ICourseService =
     };
   };
 
-  const getCourseOutlineEditor: ICourseService['getCourseOutlineEditor'] = async (courseId) => {
-    const outline = await getCourseOutline(courseId);
+  const getCourseOutlineEditor: ICourseService['getCourseOutlineEditor'] = async (course) => {
+    const outline = await getCourseOutline(course);
     return CourseServicesMap.mapCourseOutlineEditorNodes(outline.nodes);
   };
 
@@ -246,135 +183,6 @@ export const createCourseServices = (deps: CourseServicesDeps): ICourseService =
       }
     }
     return tagService.addTag({ groupId: courseId, parentId: targetParentId, tagName: name });
-  };
-
-  const updateCourseOutlineResourceOrder = async (
-    courseId: string,
-    tagId: string,
-    orderedResourceIds: string[]
-  ): Promise<void> => {
-    const tags = await tagService.getTagTree(courseId);
-    const tag = findTag(tags, tagId);
-    if (!tag) {
-      throw createError({
-        code: FRONTEND_CLIENT_ERROR.COURSE_OUTLINE_NODE_NOT_FOUND,
-        source: 'client',
-        meta: {
-          nodeId: tagId,
-        },
-      });
-    }
-    await tagService.updateTag({
-      groupId: courseId,
-      targetTagId: tagId,
-      tagMetaInfo: CourseServicesMap.mapCourseOutlineResourceOrderMeta(
-        tag.tagMetaInfo,
-        orderedResourceIds
-      ),
-    });
-  };
-
-  const mountCourseOutlineResources: ICourseService['mountCourseOutlineResources'] = async ({
-    courseId,
-    targetNodeId,
-    resourceIds,
-  }) => {
-    const normalizedResourceIds = normalizeResourceIds(resourceIds);
-    if (normalizedResourceIds.length === 0) return;
-
-    const targetTag = await getCourseOutlineRoot(courseId).then((outlineRoot) =>
-      findTag(outlineRoot.children ?? [], targetNodeId)
-    );
-    if (!targetTag) {
-      throw createError({
-        code: FRONTEND_CLIENT_ERROR.COURSE_OUTLINE_NODE_NOT_FOUND,
-        source: 'client',
-        meta: {
-          nodeId: targetNodeId,
-        },
-      });
-    }
-
-    await resourceService.mountResourcesToGroup({
-      resourceIds: normalizedResourceIds,
-      groupId: courseId,
-      targetTagId: targetNodeId,
-    });
-
-    const persistedOrder = CourseServicesMap.getCourseOutlineResourceOrder(targetTag.tagMetaInfo);
-    await updateCourseOutlineResourceOrder(
-      courseId,
-      targetNodeId,
-      normalizeResourceIds([...persistedOrder, ...normalizedResourceIds])
-    );
-  };
-
-  const removeCourseOutlineResourceFromOrder = async (
-    courseId: string,
-    tagId: string,
-    resourceId: string
-  ): Promise<void> => {
-    const tags = await tagService.getTagTree(courseId);
-    const tag = findTag(tags, tagId);
-    if (!tag) return;
-    const resourceOrder = CourseServicesMap.getCourseOutlineResourceOrder(tag.tagMetaInfo);
-    const nextOrder = resourceOrder.filter((item) => item !== resourceId);
-    if (nextOrder.length === resourceOrder.length) return;
-    await updateCourseOutlineResourceOrder(courseId, tagId, nextOrder);
-  };
-
-  const moveCourseOutlineResource: ICourseService['moveCourseOutlineResource'] = async ({
-    courseId,
-    resourceId,
-    sourceNodeId,
-    targetNodeId,
-    orderedResourceIds,
-  }) => {
-    if (sourceNodeId !== targetNodeId) {
-      await resourceService.moveResourcesInGroup({
-        groupId: courseId,
-        resourceSourceTagMap: { [resourceId]: sourceNodeId },
-        targetTagId: targetNodeId,
-      });
-      await removeCourseOutlineResourceFromOrder(courseId, sourceNodeId, resourceId);
-    }
-    if (orderedResourceIds) {
-      await updateCourseOutlineResourceOrder(
-        courseId,
-        targetNodeId,
-        normalizeResourceIds(orderedResourceIds)
-      );
-    }
-  };
-
-  const removeCourseOutlineResource: ICourseService['removeCourseOutlineResource'] = async ({
-    courseId,
-    resourceId,
-    sourceNodeId,
-    mainTagId,
-    currentTagIds,
-  }) => {
-    const outlineRoot = await getCourseOutlineRoot(courseId);
-    const outlineTagIds = new Set(
-      CourseServicesMap.collectCourseOutlineTagIds(outlineRoot.children ?? [])
-    );
-    const remainingTagIds = currentTagIds.filter(
-      (tagId) => tagId !== sourceNodeId && outlineTagIds.has(tagId)
-    );
-
-    if (mainTagId === sourceNodeId && remainingTagIds.length > 0) {
-      await resourceService.moveResourcesInGroup({
-        groupId: courseId,
-        resourceSourceTagMap: { [resourceId]: sourceNodeId },
-        targetTagId: remainingTagIds[0],
-      });
-    } else {
-      await resourceService.unmountResourcesToGroup({
-        groupId: courseId,
-        resourceSourceTagMap: { [resourceId]: sourceNodeId },
-      });
-    }
-    await removeCourseOutlineResourceFromOrder(courseId, sourceNodeId, resourceId);
   };
 
   const listCourseMembers = async ({ courseId, page, size }: ListCourseMembersRequest) => {
@@ -407,9 +215,9 @@ export const createCourseServices = (deps: CourseServicesDeps): ICourseService =
       tagService.removeTags({ groupId: courseId, targetTagIds: [nodeId] }),
     reorderCourseOutlineSections: ({ courseId, orderedNodeIds }) =>
       tagService.reorderSiblingTags({ groupId: courseId, orderedTagIds: orderedNodeIds }),
-    mountCourseOutlineResources,
-    moveCourseOutlineResource,
-    removeCourseOutlineResource,
+    getOutlineResourceBindings: (groupId, resourceIds) =>
+      resourceService.getCourseOutlineBindings({ groupId, resourceIds }),
+    editOutlineResources: (request) => resourceService.editCourseOutline(request),
     joinCourse: (params) => groupService.joinGroup(params),
     listCourseAssignments: unavailable,
     getCourseAssignment: unavailable,

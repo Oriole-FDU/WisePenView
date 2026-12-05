@@ -3,9 +3,9 @@ import type { TFunction } from 'i18next';
 import { useRef, useState } from 'react';
 
 import {
+  canMoveOrRemoveDriveNode,
   type DriveActionTarget,
   isDriveActionTarget,
-  isDriveSystemFolderNode,
 } from '../../_common/driveComponentModel';
 import { buildDriveTableRowMap, toDriveTableRow } from '../_common/tableConfig';
 import type { DriveRow } from '../index.type';
@@ -31,14 +31,16 @@ export function useTableDriveInteractionController({
   const selectedActionTargets: DriveActionTarget[] = [];
   checkedRowKeys.forEach((rowId) => {
     const node = rowMap.get(rowId)?.node;
-    if (node && isDriveActionTarget(node) && !isDriveSystemFolderNode(node)) {
+    if (node && isDriveActionTarget(node) && canMoveOrRemoveDriveNode(node)) {
       selectedActionTargets.push(node);
     }
   });
   const selectedActionTargetKeys = new Set(selectedActionTargets.map((node) => node.id));
   const canMoveSelection = selectedActionTargets.length > 0;
   const systemRowKeys = new Set(
-    [...rowMap.values()].filter((row) => isDriveSystemFolderNode(row.node)).map((row) => row.id)
+    [...rowMap.values()]
+      .filter((row) => isDriveActionTarget(row.node) && !canMoveOrRemoveDriveNode(row.node))
+      .map((row) => row.id)
   );
 
   const clearChecked = () => setCheckedRowKeys(new Set());

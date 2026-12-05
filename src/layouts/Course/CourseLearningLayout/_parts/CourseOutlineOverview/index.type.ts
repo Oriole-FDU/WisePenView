@@ -7,4 +7,9 @@ export interface CourseOutlineOverviewProps {
   editable: boolean;
   onOpenResource: (nodeId: string) => void;
   onSaved: () => void;
+  resourceTotal?: number;
+  loadingResources: boolean;
+  canLoadMore: boolean;
+  resourcesFailed: boolean;
+  onLoadMore: () => void;
 }

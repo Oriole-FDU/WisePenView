@@ -1,0 +1,264 @@
+@use '@/styles/mixins/focusRing' as focusRing;
+
+.panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.empty {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-light);
+  border-radius: var(--app-radius-sidebar-item);
+  background: var(--surface);
+  color: var(--muted);
+}
+.search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+.search:focus-within {
+  border-color: var(--muted);
+}
+
+.tree {
+  --tree-indent: 24px;
+  --tree-toggle-size: 22px;
+  --tree-line-width: 1.2px;
+  --tree-row-inset: var(--space-xs);
+  --tree-branch-end: calc(
+    -1 * var(--tree-indent) + var(--tree-row-inset) + var(--tree-toggle-size) / 2 + var(--space-sm)
+  );
+  min-width: 0;
+}
+.chapter,
+.resource {
+  position: relative;
+  margin-inline-start: calc((var(--tree-item-level) - 1) * var(--tree-indent));
+  outline: none;
+}
+.chapter {
+  margin-block: var(--space-md);
+}
+.chapter:first-child {
+  margin-block-start: 0;
+}
+.resource {
+  margin-block: 0;
+}
+.guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--border-tertiary);
+}
+
+.guideStroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--tree-line-width);
+  stroke-linejoin: round;
+  transition: stroke var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.guideHitArea {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12px;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.ancestorGuide,
+.branchGuide,
+.childGuide {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.branchGuide {
+  width: var(--space-sm);
+  inset-inline-start: calc(
+    -1 * var(--tree-indent) + var(--tree-row-inset) + var(--tree-toggle-size) / 2
+  );
+}
+.ancestorGuide[data-active],
+.guideStroke[data-active] {
+  color: var(--foreground);
+}
+.chapter .ancestorGuide,
+.chapter .branchGuide {
+  top: calc(-1 * var(--space-md));
+  height: calc(100% + 2 * var(--space-md));
+}
+.childGuide {
+  inset-inline-start: calc(var(--tree-row-inset) + var(--tree-toggle-size) / 2);
+  top: calc(50% + var(--tree-toggle-size) / 2);
+  height: calc(50% - var(--tree-toggle-size) / 2 + var(--space-md));
+  color: var(--border-tertiary);
+}
+.chapter[data-outline-path] .childGuide {
+  color: var(--foreground);
+}
+.row {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: var(--space-sm) var(--tree-row-inset);
+  border: 0;
+  border-radius: var(--app-radius-sidebar-item);
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.row::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-2xs) 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.resource .row::before,
+.chapter[data-outline-nested] .row::before {
+  inset-inline-start: var(--tree-branch-end);
+}
+.resource .row,
+.chapter[data-outline-nested] .row {
+  width: calc(100% - var(--tree-branch-end));
+  margin-inline-start: var(--tree-branch-end);
+}
+.chapter[data-outline-nested] .row {
+  padding-inline-start: calc(var(--tree-row-inset) - var(--tree-branch-end));
+}
+.resource .row {
+  padding-inline-start: calc(
+    var(--tree-row-inset) + var(--tree-toggle-size) +
+      var(--space-xs) - var(--tree-indent) - var(--tree-branch-end)
+  );
+  cursor: pointer;
+}
+.chapter .row::before {
+  background: color-mix(in srgb, var(--surface-secondary) 65%, var(--surface));
+}
+.chapter[data-hovered] .row::before,
+.resource[data-hovered] .row::before {
+  background: var(--surface-tertiary);
+}
+.chapter[data-selected] .row::before,
+.resource[data-selected] .row::before {
+  background: var(--default-hover);
+  color: var(--foreground);
+}
+.resource[data-selected][data-hovered] .row::before {
+  background: color-mix(in srgb, var(--default-hover) 85%, var(--foreground));
+}
+.chapter[data-focus-visible] .row::before,
+.resource[data-focus-visible] .row::before,
+.row[data-focus-visible]::before {
+  @include focusRing.appFocusRingInset();
+}
+.toggle,
+.toggleSpacer {
+  box-sizing: border-box;
+  width: var(--tree-toggle-size);
+  height: var(--tree-toggle-size);
+  flex: 0 0 var(--tree-toggle-size);
+}
+.resource .toggleSpacer {
+  display: none;
+}
+.toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: var(--app-radius-pill);
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.toggleRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--border-tertiary);
+}
+.chapter[data-outline-path] .toggleRing {
+  color: var(--foreground);
+}
+.chapter[data-hovered] .toggle {
+  color: var(--foreground);
+  background: var(--surface-tertiary);
+}
+.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--app-radius-pill);
+  color: var(--muted);
+}
+.resource[data-selected] .icon {
+  color: var(--foreground);
+}
+.title {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+}
+.resource .title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+.status {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.completed {
+  color: var(--success-text);
+}
+.page {
+  position: relative;
+  margin-inline-start: calc((var(--tree-item-level) - 1) * var(--tree-indent) + var(--space-lg));
+  padding: var(--space-xs) 0;
+}

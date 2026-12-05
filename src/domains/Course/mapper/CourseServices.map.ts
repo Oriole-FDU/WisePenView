@@ -25,7 +25,7 @@ import {
 } from '@/domains/Course/enum';
 import type { Group, GroupMember } from '@/domains/Group';
 import type { ResourceItem } from '@/domains/Resource';
-import { TAG_META_SCHEMA, type TagMetaInfo, type TagTreeNode } from '@/domains/Tag';
+import { type TagMetaInfo, type TagTreeNode } from '@/domains/Tag';
 import { isPlainRecord } from '@/utils/type/typeGuards';
 
 const COURSE_META_SCHEMA = 'wisepen.course.v1';
@@ -60,7 +60,6 @@ interface SerializeCourseMetaRequest {
   category?: string;
   startAt?: string;
   endAt?: string;
-  outlineRootTagId?: string;
   learningObjectives?: string[];
   meetings?: CourseMeeting[];
   assessmentItems?: CourseAssessmentItem[];
@@ -72,54 +71,27 @@ const getCourseOutlineResourceOrder = (tagMetaInfo?: TagMetaInfo): string[] =>
     ? tagMetaInfo.resourceOrder.filter((value): value is string => typeof value === 'string')
     : [];
 
-const mapCourseOutlineResourceOrderMeta = (
-  tagMetaInfo: TagMetaInfo | undefined,
-  orderedResourceIds: string[]
-): TagMetaInfo => ({
-  ...tagMetaInfo,
-  schema: tagMetaInfo?.schema ?? TAG_META_SCHEMA,
-  resourceOrder: orderedResourceIds,
-});
-
-const sortCourseOutlineResources = <T extends { resourceId: string }>(
-  resources: T[],
-  tagMetaInfo?: TagMetaInfo
-): T[] => {
-  const resourceOrder = getCourseOutlineResourceOrder(tagMetaInfo);
-  if (resourceOrder.length === 0) return resources;
-  const orderIndex = new Map(resourceOrder.map((resourceId, index) => [resourceId, index]));
-  return resources.toSorted((left, right) => {
-    const leftIndex = orderIndex.get(left.resourceId);
-    const rightIndex = orderIndex.get(right.resourceId);
-    if (leftIndex === undefined && rightIndex === undefined) return 0;
-    if (leftIndex === undefined) return 1;
-    if (rightIndex === undefined) return -1;
-    return leftIndex - rightIndex;
-  });
-};
-
-const collectCourseOutlineTagIds = (tags: TagTreeNode[]): string[] =>
-  tags.flatMap((tag) => [tag.tagId, ...collectCourseOutlineTagIds(tag.children ?? [])]);
-
 const mapCourseOutlineNodes = (tags: TagTreeNode[]): CourseOutlineNode[] => {
   const mapTags = (items: TagTreeNode[], depth: number): CourseOutlineNode[] =>
-    items.map((tag) => ({
-      nodeId: tag.tagId,
-      title: tag.tagName,
-      nodeType: depth === 0 ? ('CHAPTER' as const) : ('SECTION' as const),
-      description: tag.tagDesc,
-      children: mapTags(tag.children ?? [], depth + 1),
-    }));
+    items
+      .filter((tag) => !tag.tagName.trim().startsWith('.'))
+      .map((tag) => ({
+        nodeId: tag.tagId,
+        title: tag.tagName,
+        nodeType: depth === 0 ? ('CHAPTER' as const) : ('SECTION' as const),
+        description: tag.tagDesc,
+        resourceOrder: getCourseOutlineResourceOrder(tag.tagMetaInfo),
+        children: mapTags(tag.children ?? [], depth + 1),
+      }));
 
   return mapTags(tags, 0);
 };
 
 const mapCourseOutlineResourceNodes = (
   resources: ResourceItem[],
-  tagId: string,
-  tagMetaInfo?: TagMetaInfo
+  tagId: string
 ): CourseOutlineResourceNode[] =>
-  sortCourseOutlineResources(resources, tagMetaInfo).map((resource) => ({
+  resources.map((resource) => ({
     nodeId: `${tagId}:${resource.resourceId}`,
     title: resource.resourceName,
     nodeType: 'RESOURCE',
@@ -127,7 +99,12 @@ const mapCourseOutlineResourceNodes = (
     resourceType: resource.resourceType ?? 'file',
     read: resource.myInteraction?.read ?? false,
     mainTagId: resource.mainTagId,
-    currentTagIds: Object.keys(resource.currentTags ?? {}),
+    currentTagIds: [
+      ...new Set([
+        ...(resource.mainTagId ? [resource.mainTagId] : []),
+        ...Object.keys(resource.currentTags ?? {}),
+      ]),
+    ],
   }));
 
 const mapCourseOutlineEditorNodes = (
@@ -252,7 +229,6 @@ const serializeCourseMeta = (
       ...(params.category !== undefined ? { category: params.category } : {}),
       ...(params.startAt ? { startAt: params.startAt } : {}),
       ...(params.endAt ? { endAt: params.endAt } : {}),
-      ...(params.outlineRootTagId ? { outlineRootTagId: params.outlineRootTagId } : {}),
       ...(params.learningObjectives ? { learningObjectives: params.learningObjectives } : {}),
       ...(params.meetings ? { meetings: params.meetings } : {}),
       ...(params.assessmentItems ? { assessmentItems: params.assessmentItems } : {}),
@@ -329,9 +305,6 @@ const mapGroupToCourseDetail = (group: Group, role: 'OWNER' | 'ADMIN' | 'MEMBER'
 export const CourseServicesMap = {
   parseCourseMeta,
   serializeCourseMeta,
-  getCourseOutlineResourceOrder,
-  mapCourseOutlineResourceOrderMeta,
-  collectCourseOutlineTagIds,
   mapCourseOutlineNodes,
   mapCourseOutlineResourceNodes,
   mapCourseOutlineEditorNodes,

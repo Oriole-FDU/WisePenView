@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate, useParams } from 'react-router-dom';
 
@@ -7,6 +8,7 @@ import { ResultState, Spin } from '@/components/base/Feedback';
 import { useCourseService } from '@/domains';
 import { useApi } from '@/hooks/useApi';
 import { CourseProvider } from '@/layouts/Course/_context';
+import { authSessionCoordinator } from '@/utils/auth/authSessionCoordinator';
 import { parseErrorMessage } from '@/utils/error';
 import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 
@@ -14,16 +16,27 @@ import CourseTourScope from './_parts/CourseTourScope';
 import styles from './style.module.scss';
 
 function CourseRoute() {
+  const { courseId = '' } = useParams<{ courseId: string }>();
+  const session = useSyncExternalStore(
+    authSessionCoordinator.subscribe,
+    authSessionCoordinator.getSessionVersion
+  );
   const { t } = useTranslation('course');
   const courseService = useCourseService();
   const navigate = useNavigate();
-  const { courseId = '' } = useParams<{ courseId: string }>();
-  const { data, loading, error, refresh } = useApi(() => courseService.getCourseDetail(courseId), {
-    ready: Boolean(courseId),
-    refreshDeps: [courseId],
-  });
+  const scope = `${session}:${courseId}`;
+  const { data, loading, error, refresh } = useApi(
+    async () => ({
+      scope,
+      course: await courseService.getCourseDetail(courseId),
+    }),
+    {
+      ready: Boolean(courseId),
+      refreshDeps: [scope],
+    }
+  );
 
-  if (loading) {
+  if (loading || (data && data.scope !== scope)) {
     return (
       <div className={styles.routeState}>
         <Spin size="large" />
@@ -40,7 +53,7 @@ function CourseRoute() {
           subTitle={error ? parseErrorMessage(error) : t('common.notFound')}
           extra={
             <div className={styles.resultActions}>
-              <AppButton variant="ghost" onPress={() => navigate(APP_ROUTE_PATH.COURSES)}>
+              <AppButton variant="ghost" onPress={() => void navigate(APP_ROUTE_PATH.COURSES)}>
                 <ArrowLeft size={16} aria-hidden />
                 {t('common.backToCourseGroups')}
               </AppButton>
@@ -55,7 +68,7 @@ function CourseRoute() {
   }
 
   return (
-    <CourseProvider value={{ course: data, refreshCourse: refresh }}>
+    <CourseProvider key={scope} value={{ course: data.course, refreshCourse: refresh }}>
       <CourseTourScope />
       <Outlet />
     </CourseProvider>

@@ -2,8 +2,9 @@ import { TagApi } from '@domain-apis';
 
 import { registerServiceCacheCleaner } from '@/domains/_shared/cacheRegistry';
 import { createTtlCache } from '@/domains/_shared/ttlCache';
-import { TAG_META_SCHEMA, type TagTreeNode } from '@/domains/Tag';
+import type { TagTreeNode } from '@/domains/Tag';
 import { normalizeTagGroupId } from '@/domains/Tag/utils/normalizeTagGroupId';
+import { authSessionCoordinator } from '@/utils/auth/authSessionCoordinator';
 import { createError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
 
 import { TagServicesMap } from '../mapper/TagServices.map';
@@ -109,7 +110,11 @@ export const createTagServices = (): ITagService => {
     }
     tagTreeCache.delete(cacheKey);
     tagFlatCache.delete(cacheKey);
+    const session = authSessionCoordinator.getSessionVersion();
     const roots = await fetchTagTree(normalizedGroupId);
+    if (session !== authSessionCoordinator.getSessionVersion()) {
+      throw createError({ code: FRONTEND_CLIENT_ERROR.AUTH_SESSION_CHANGED, source: 'client' });
+    }
     rawTagTreeCache.set(cacheKey, roots);
     rawTagFlatCache.set(cacheKey, buildFlatMap(roots));
     return roots;
@@ -173,7 +178,7 @@ export const createTagServices = (): ITagService => {
   const reorderSiblingTags = async (params: ReorderSiblingTagsRequest): Promise<void> => {
     const normalizedGroupId = normalizeTagGroupId(params.groupId);
     const cacheKey = normalizedGroupId ?? CACHE_KEY_DEFAULT;
-    await getRawTagTree(normalizedGroupId);
+    await getRawTagTree(normalizedGroupId, { refresh: true });
     const flatMap = rawTagFlatCache.get(cacheKey);
     const uniqueTagIds = new Set(params.orderedTagIds);
     const nodes = params.orderedTagIds.map((tagId) => flatMap?.get(tagId));
@@ -201,11 +206,7 @@ export const createTagServices = (): ITagService => {
           TagServicesMap.mapUpdateTagRequest({
             groupId: normalizedGroupId,
             targetTagId: node.tagId,
-            tagMetaInfo: {
-              ...node.tagMetaInfo,
-              schema: node.tagMetaInfo?.schema ?? TAG_META_SCHEMA,
-              sortOrder,
-            },
+            sortOrder,
           })
         );
       }
