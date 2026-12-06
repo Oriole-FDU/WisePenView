@@ -3,15 +3,18 @@ import { create } from 'zustand';
 import { registerStore } from '@/store/lifecycle';
 
 export type DriveUploadQueuePhase = 'hashing' | 'uploading' | 'confirming' | 'done' | 'failed';
+export type DriveUploadQueueKind = 'document' | 'video';
 
 export interface DriveUploadQueueItem {
   id: string;
+  kind: DriveUploadQueueKind;
   filename: string;
   fileType: string;
   size: number;
   phase: DriveUploadQueuePhase;
   progress: number;
-  documentId?: string;
+  /** 文档或媒体服务返回的后端处理任务 ID */
+  taskId?: string;
   errorMessage?: string;
 }
 

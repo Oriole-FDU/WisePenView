@@ -1,0 +1,23 @@
+@use '@/styles/mixins/scrollbar' as scrollbar;
+
+/* Note 编辑器共享资源选择 modal 布局。 */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.treeWrap {
+  max-height: 360px;
+  overflow: auto;
+  padding: var(--space-2xs);
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-modal);
+  @include scrollbar.appSubtleScrollbar();
+}

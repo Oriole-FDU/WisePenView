@@ -7,12 +7,15 @@ import { useGroupService } from '@/domains';
 import type { GroupMember } from '@/domains/Group';
 import { ROLE } from '@/domains/Group';
 import { useApiPagination } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { parseErrorMessage, reportError } from '@/utils/error';
 import type { EnumKey } from '@/utils/type/enum';
 
+import MemberListTable from './_parts/MemberListTable';
+import type {
+  MemberListInlineDraft,
+  MemberListInlineEditKind,
+} from './_parts/MemberListTable/index.type';
 import type { MemberListProps } from './index.type';
-import MemberListTable from './MemberListTable';
-import type { MemberListInlineDraft, MemberListInlineEditKind } from './MemberListTable/index.type';
 import {
   AssignQuotaModal,
   DeleteMemberModal,
@@ -63,7 +66,7 @@ function MemberList({ groupDisplayConfig, pagination, groupId, inviteCode }: Mem
       defaultCurrent: 1,
       defaultPageSize,
       refreshDeps: [groupId],
-      getErrorMessage: () => t('member.loadFailed'),
+      errorReport: { message: t('member.loadFailed') },
     }
   );
 
@@ -216,7 +219,7 @@ function MemberList({ groupDisplayConfig, pagination, groupId, inviteCode }: Mem
       setSavingRowId(null);
       setErrorRowId(rowId);
       setInlineErrorMessage(parseErrorMessage(err));
-      toast.danger(parseErrorMessage(err));
+      reportError(err);
     }
   };
 

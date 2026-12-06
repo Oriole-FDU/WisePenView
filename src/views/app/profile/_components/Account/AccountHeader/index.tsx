@@ -12,12 +12,12 @@ import { useImageService, useUserService } from '@/domains';
 import { assertImageProxyUploadLimit } from '@/domains/Image';
 import { IDENTITY, USER_STATUS } from '@/domains/User';
 import { useApi } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { createError, FRONTEND_CLIENT_ERROR, reportError } from '@/utils/error';
 import { IMAGE_UPLOAD_MAX_SIZE_LABEL } from '@/utils/image/uploadLimit';
 
+import { resolveVerificationLabelKey } from './_common/verificationLabel';
 import type { AccountHeaderProps } from './index.type';
 import styles from './style.module.scss';
-import { resolveVerificationLabelKey } from './verificationLabel';
 
 function AccountHeader({ user, onUserInfoReload }: AccountHeaderProps) {
   const { t } = useTranslation(['profile', 'shell', 'common']);
@@ -78,7 +78,7 @@ function AccountHeader({ user, onUserInfoReload }: AccountHeaderProps) {
       assertImageProxyUploadLimit(file);
       setAvatarFile(file);
     } catch (err) {
-      toast.danger(parseErrorMessage(err));
+      reportError(err);
       setAvatarFile(null);
     }
   };
@@ -89,7 +89,12 @@ function AccountHeader({ user, onUserInfoReload }: AccountHeaderProps) {
       return;
     }
     if (!user) {
-      toast.danger(t('header.userNotLoaded'));
+      const error = createError({
+        code: FRONTEND_CLIENT_ERROR.USER_MESSAGE,
+        source: 'client',
+        meta: { message: t('header.userNotLoaded') },
+      });
+      reportError(error);
       return;
     }
     runUpdateAvatar(avatarFile, user);

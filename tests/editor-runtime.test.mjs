@@ -29,10 +29,10 @@ const [
   bundle('src/components/editors/_runtime/editorHost.ts'),
   bundle('src/components/editors/_runtime/draftExit.ts'),
   bundle('src/components/editors/_runtime/editorExitPrompt.ts'),
-  bundle('src/components/editors/office/officeSession.ts'),
-  bundle('src/components/editors/drawio/drawioSaveSession.ts'),
+  bundle('src/components/editors/Office/_common/officeSession.ts'),
+  bundle('src/components/editors/Drawio/_common/drawioSaveSession.ts'),
   bundle(
-    'src/views/app/resource/ResourceTargetResolver/_components/ResourceEditorWorkspace/workspacePresentationStore.ts'
+    'src/views/app/resource/ResourceTargetResolver/_parts/ResourceEditorWorkspace/_common/workspacePresentationStore.ts'
   ),
 ]);
 const { createEditorRuntime, waitForEditor } = runtimeModule;
@@ -266,7 +266,7 @@ test('Office 等待修改同步，可取消；同步期间错误不放行', asyn
   }
 });
 
-function createDrawio(persistXml = async () => {}) {
+function createDrawio(persistXml = async () => {}, onSaveError) {
   let exports = 0;
   const session = createDrawioSaveSession({
     initialXml: 'initial',
@@ -276,6 +276,7 @@ function createDrawio(persistXml = async () => {}) {
     },
     persistXml,
     createFailure: () => new Error('导出失败'),
+    onSaveError,
   });
   return { session, exports: () => exports };
 }
@@ -345,15 +346,35 @@ test('Drawio 保存失败拒绝任务并保留失败状态，下一次可重试'
 
 test('Drawio 导出超时拒绝任务，迟到响应和已销毁任务不能更新状态', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { session } = createDrawio();
+  const onSaveError = t.mock.fn();
+  const { session } = createDrawio(undefined, onSaveError);
+  const runtime = createRuntime();
   session.observeXml('a');
-  const save = session.requestSave();
-  const rejected = assert.rejects(save, /导出失败/);
+  runtime.registerSession(snapshot({ hasUnsavedChanges: true }), (ctx) =>
+    prepareDraftExit(runtime.editor, ctx, prompt, {
+      save: session.requestSave,
+      discard: async () => {},
+    })
+  );
+  const host = createEditorHost();
+  host.register(runtime.editor);
+  const exit = host.requestExit('leave-page', async () => 'save');
+  await flush();
+  const rejected = assert.rejects(session.requestSave(), /导出失败/);
   t.mock.timers.tick(10_000);
   await rejected;
+  assert.equal(await exit, false);
+  assert.equal(onSaveError.mock.callCount(), 1);
+  assert.equal(onSaveError.mock.calls[0].arguments[0], session.getSnapshot().error);
   session.receiveExport('a');
   assert.equal(session.getSnapshot().saveState, 'failed');
+
+  const disposed = assert.rejects(session.requestSave(), /导出失败/);
   session.dispose();
+  await disposed;
+  await assert.rejects(session.saveXml('a'), /导出失败/);
+  t.mock.timers.tick(10_000);
+  assert.equal(onSaveError.mock.callCount(), 1);
 });
 
 test('Drawio 生命周期重挂允许重新保存，旧后端响应不能写入新任务', async () => {

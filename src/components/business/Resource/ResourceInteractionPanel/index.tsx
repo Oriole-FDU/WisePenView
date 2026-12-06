@@ -1,4 +1,3 @@
-import { toast } from '@heroui/react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useInfiniteScroll } from 'ahooks';
 import { type Key, useEffect, useRef, useState } from 'react';
@@ -15,16 +14,16 @@ import {
   useResourceInteractionService,
   useUserService,
 } from '@/domains';
-import type { ResourceItem } from '@/domains/Resource';
 import type { CommentSortBy, ResourceComment } from '@/domains/ResourceComment';
 import { useApi } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { parseErrorMessage, reportError } from '@/utils/error';
 
-import CommentComposer from './CommentComposer';
-import ResourceCommentThread from './ResourceCommentThread';
-import ResourceFeedbackSummary from './ResourceFeedbackSummary';
-import styles from './style.module.scss';
-import { updateCommentLikeCount } from './utils';
+import styles from './_common/style.module.scss';
+import { updateCommentLikeCount } from './_common/utils';
+import CommentComposer from './_parts/CommentComposer';
+import ResourceCommentThread from './_parts/ResourceCommentThread';
+import ResourceFeedbackSummary from './_parts/ResourceFeedbackSummary';
+import type { ResourceInteractionPanelProps } from './index.type';
 
 const COMMENT_PAGE_SIZE = 10;
 const COMMENT_THREAD_ESTIMATE_SIZE = 180;
@@ -35,13 +34,6 @@ interface CommentListPage {
   list: ResourceComment[];
   total: number;
   totalPage: number;
-}
-
-/** 资源点赞、收藏、阅读与一般评论的统一互动面板。 */
-interface ResourceInteractionPanelProps {
-  resource: ResourceItem;
-  onResourceChanged?: () => unknown | Promise<unknown>;
-  onClose?: () => void;
 }
 
 interface OptimisticLikeState {
@@ -87,7 +79,9 @@ function ResourceInteractionPanel({
 
   const notifyResourceChanged = () => {
     void Promise.resolve(onResourceChanged?.())
-      .catch((error) => toast.danger(parseErrorMessage(error)))
+      .catch((error) => {
+        reportError(error);
+      })
       .finally(refreshInteraction);
   };
 
@@ -195,7 +189,7 @@ function ResourceInteractionPanel({
       }
       return liked;
     } catch (error) {
-      toast.danger(parseErrorMessage(error));
+      reportError(error);
       return wasLiked;
     } finally {
       setPendingLikeIds((current) => {

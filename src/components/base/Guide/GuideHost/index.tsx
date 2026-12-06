@@ -10,7 +10,6 @@ import {
   GUIDE_TOUR_CODE,
   GUIDE_TOURS,
   type GuideStepConfig,
-  type GuideTourConfig,
   type GuideTourId,
 } from '@/constants/tour';
 import { useUserTourService } from '@/domains';
@@ -19,11 +18,10 @@ import { useApi } from '@/hooks/useApi';
 import { getActivePageTourId, subscribeActivePageTour } from '../activePageTourStore';
 import { compileGuideSteps } from '../compileGuideSteps';
 import { findGuideTarget } from '../findGuideTarget';
-import type { GuideActionPort } from '../guideActions';
 import GuideSpotlight from '../GuideSpotlight';
 import { useGuideTaskStore } from '../guideTaskStore';
 import GuideTooltip, { GuideArrow } from '../GuideTooltip';
-import type { GuideHostProps } from './index.type';
+import type { GuideHostProps, GuidePlayerProps } from './index.type';
 
 const GUIDE_Z_INDEX_FALLBACK = 1050;
 const SCOPE_TRANSITION_GAP_MS = 500;
@@ -97,12 +95,6 @@ function useGuideTargetBinding(step: GuideStepConfig | undefined, enabled: boole
   }, [enabled, step]);
 
   return enabled && binding && binding.step === step ? binding.allTargetsPresent : false;
-}
-
-interface GuidePlayerProps {
-  tour: GuideTourConfig;
-  actions: GuideActionPort;
-  onFinished: () => void;
 }
 
 /** 当前一条指引。换一条时整段重挂，从第一步重新开始。 */

@@ -53,7 +53,7 @@ Chat 的目前会话只由 URL 决定：主聊天页读取 `/chat/:sessionId`，
 | `/drive/trash/folder/:folderId`           | 回收站文件夹        |
 | `/resources/:resourceType/:resourceId`    | 资源工作区          |
 
-资源工作区保留 `viewer`，PDF 可保留 `page`、`zoom` query。没有 `resourceId` 的资源路径无效。Skill 编辑器内部状态的 URL 边界见 [Skill 编辑流程](../../src/components/editors/skill/BUSINESS.md)。
+资源工作区保留 `viewer`，PDF 可保留 `page`、`zoom` query。没有 `resourceId` 的资源路径无效。Skill 编辑器内部状态的 URL 边界见 [Skill 编辑流程](../../src/components/editors/Skill/BUSINESS.md)。
 
 ## 小组与课程
 

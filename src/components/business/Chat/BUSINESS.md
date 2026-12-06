@@ -11,7 +11,7 @@
 - 传送需登录、选到模型、完成附件上传，且没有资源上下文阻挡或不相符状态；必要时先确保 session，再将前端状态、选用资源、启用附件、Skill／Tool 选择送交 Chat transport。输入层等待送出 callback 接受，且会话版本未变时才清空输入与附件；turn controller 启动非同步传送后即返回接受，不等待 stream 完成，也不保证后端成功或失败时恢复草稿。依据：[useChatInputController](ChatConversation/ChatInput/useChatInputController/index.ts) 的 `handleSend`、[createChatInputStore](ChatConversation/ChatInput/_context/ChatInputStore.ts) 的 `clearAfterSend`、[useChatTurnController](_controllers/useChatTurnController.ts) 的 `send`、[useChatTurn](../../../domains/ChatTurn/runtime/useChatTurn.ts) 的 `sendTurnMessage`。
 - 聊天历史可分页加载；替换会话历史前清空旧消息，较旧页与当前消息依 message ID 去重。切换会话或请求版本变更后完成的旧请求不套用。依据：[useChatHistory](../../../domains/ChatSession/session/useChatHistory.ts) 的 `replaceHistory`、`prependHistory`、`mergeMessages`。
 - 有活动 turn 时，前端查询 active turn 并恢复 SSE；同一 session／stream lifecycle 的重复恢复会合并，避免重复连接。取消时同时停止前端 stream 并调用后端 cancel API。依据：[useChatTurn](../../../domains/ChatTurn/runtime/useChatTurn.ts) 的 `resumeTurnStream`、[useChatTurnController](_controllers/useChatTurnController.ts) 的 `cancel`。
-- 工具调用进入 `approval-requested` 时须明确允许或拒绝；所有待审批项有决定后，前端以结果恢复同一轮对话。关闭审批视窗不会隐式批准或拒绝。依据：[useChatToolApproval](_controllers/useChatToolApproval.ts) 的 `decide`、[listToolApprovalRequests](_controllers/toolApprovalModel.ts)、[ToolApprovalDialog](ToolApprovalDialog/index.tsx) 的 `handleOpenChange`。
+- 工具调用进入 `approval-requested` 时须展示后端提供的调用原因，并由用户明确允许或拒绝；所有待审批项有决定后，活动 turn 通过 respond 接口继续当前 SSE，仅在等待超时、turn 已挂起后通过 recover 接口建立恢复流。关闭审批视窗不会隐式批准或拒绝。依据：[useChatToolApproval](_hooks/useChatToolApproval.ts) 的 `decide`、[listToolApprovalRequests](_hooks/toolApprovalModel.ts)、[ToolApprovalDialog](_parts/ToolApprovalDialog/index.tsx) 的 `handleOpenChange`。
 - Agent 编辑器的草稿调试与传送前确认流程由 [Agent editor workflow](../../editors/agent/BUSINESS.md) 拥有。
 
 ## 语音输入

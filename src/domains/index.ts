@@ -17,8 +17,10 @@ export {
   useHtmlPageService,
   useImageService,
   useInlineCommentService,
+  useMediaService,
   useMessageService,
   useNoteService,
+  useQuestionnaireService,
   useResourceAccessService,
   useResourceCommentService,
   useResourceFavoriteService,
@@ -36,5 +38,16 @@ export {
 export type { HtmlPageDisplayInfo, HtmlPageVersionInfo, IHtmlPageService } from './HtmlPage';
 export { isHtmlPageReady } from './HtmlPage';
 export type { IMessageService, UserMessage } from './Message';
+export type {
+  IQuestionnaireService,
+  QuestionnaireAnswerValue,
+  QuestionnaireAnswerValues,
+  QuestionnaireColumn,
+  QuestionnaireColumnType,
+  QuestionnaireDefinition,
+  QuestionnaireSubmitResult,
+  QuestionnaireType,
+  SubmitQuestionnaireParams,
+} from './Questionnaire';
 export type { FeedbackType, SubmitFeedbackRequest } from './User';
 export { FEEDBACK_TYPE } from './User';

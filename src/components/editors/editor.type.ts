@@ -7,7 +7,8 @@ import type { ResourceIconType, ResourceItem } from '@/domains/Resource';
 import type { ResourceKind, ResourceViewer } from '@/domains/Resource/model/resourceTarget';
 import type { ResourcePermissionResourceType } from '@/domains/ResourceAccess';
 
-export type EditorKind = 'note' | 'pdf' | 'skill' | 'agent' | 'drawio' | 'office' | 'html';
+export type EditorKind =
+  'note' | 'pdf' | 'skill' | 'agent' | 'drawio' | 'office' | 'html' | 'video' | 'questionnaire';
 export interface EditorTarget {
   resourceId: string;
   resourceType: ResourceKind;

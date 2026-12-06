@@ -22,6 +22,7 @@ import type {
   ExceptionObservation,
   ObservationSeverity,
   TelemetryEvent,
+  TelemetrySink,
 } from './types';
 
 const MAX_MESSAGE_LENGTH = 512;
@@ -40,6 +41,7 @@ interface ActivePipeline {
   aggregation: TelemetryAggregation;
   context: ObservabilityContext;
   tracer: Tracer;
+  sink: TelemetrySink;
 }
 
 let activePipeline: ActivePipeline | undefined;
@@ -107,16 +109,58 @@ export const startPipeline = (
   tracer: Tracer,
   logger: Logger
 ): (() => void) => {
+  const sink = createOtelSink(tracer, logger);
   const pipeline: ActivePipeline = {
     context,
-    aggregation: new TelemetryAggregation(createOtelSink(tracer, logger)),
+    aggregation: new TelemetryAggregation(sink),
     tracer,
+    sink,
   };
   activePipeline = pipeline;
   return () => {
     pipeline.aggregation.flush(true);
     if (activePipeline === pipeline) activePipeline = undefined;
   };
+};
+
+export interface ContextEvent {
+  name: string;
+  severity: ObservationSeverity;
+  message: string;
+  attributes: Attributes;
+}
+
+/** 低频调试事件直接写入 OTel，不参与错误聚合和错误预算。 */
+export const recordContextEvent = ({
+  name,
+  severity,
+  message,
+  attributes,
+}: ContextEvent): boolean => {
+  const pipeline = activePipeline;
+  if (!pipeline) return false;
+
+  try {
+    const snapshot = pipeline.context.capture();
+    const eventAttributes = compactAttributes({
+      ...snapshot.attributes,
+      ...attributes,
+      'telemetry.breadcrumbs': serializeBreadcrumbs(snapshot),
+      'telemetry.breadcrumbs_dropped': snapshot.breadcrumbsDropped,
+    });
+    pipeline.context.addBreadcrumb(name, attributes);
+    pipeline.sink({
+      name,
+      severity,
+      message,
+      timestamp: Date.now(),
+      attributes: eventAttributes,
+      context: otelContext.active(),
+    });
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 export const isObservabilityActive = (): boolean => Boolean(activePipeline);
@@ -173,10 +217,7 @@ export const emitRequestEvent = (event: TelemetryEvent): boolean => {
 };
 
 const getSeverity = (observation: ExceptionObservation): 'WARN' | 'ERROR' =>
-  observation.detector === 'react-root-recoverable' ||
-  observation.detector === 'application-handled'
-    ? 'WARN'
-    : 'ERROR';
+  observation.detector === 'react-root-recoverable' ? 'WARN' : 'ERROR';
 
 export const recordExceptionObservation = (observation: ExceptionObservation): void => {
   const pipeline = activePipeline;

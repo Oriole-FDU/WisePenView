@@ -15,6 +15,7 @@ import {
   projectRestrictedProperties,
   projectRestrictedSyntaxRules,
 } from './eslint-rules/restricted-syntax.js';
+import { contractRuleSettings } from './lint/contracts.js';
 
 export default defineConfig([
   globalIgnores([
@@ -60,9 +61,7 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
-      'wisepen/no-arbitrary-throw': 'warn',
-      'wisepen/no-direct-error-toast': 'warn',
-      'wisepen/no-direct-wise-pen-error': 'warn',
+      ...contractRuleSettings,
     },
   },
   {
@@ -102,7 +101,6 @@ export default defineConfig([
       'no-restricted-properties': ['error', ...projectRestrictedProperties],
       'no-restricted-syntax': ['error', ...projectRestrictedSyntaxRules],
       'wisepen/no-use-effect': 'warn',
-      'wisepen/component-conventions': 'warn',
       'wisepen/domain-conventions': 'warn',
       'wisepen/no-memoized-fn': 'warn',
       'wisepen/no-memoization': 'warn',
@@ -135,7 +133,7 @@ export default defineConfig([
   },
   {
     files: [
-      'src/components/editors/skill/**/*.{ts,tsx,js,jsx}',
+      'src/components/editors/Skill/**/*.{ts,tsx,js,jsx}',
       'src/domains/{Resource,Tag,Image,Document,Auth,User,Group,Wallet}/**/*.{ts,tsx,js,jsx}',
     ],
     ignores: [
@@ -178,13 +176,8 @@ export default defineConfig([
     },
   },
   {
-    // Domain 业务代码新建错误必须走 createClientError；传输边界与 mock 模拟 API 错误除外。
+    // Domain 内禁止 new WisePenError；一律 createError（含 _shared/apis 与 mock）。
     files: ['src/domains/**/*.{ts,tsx}'],
-    ignores: [
-      'src/domains/_shared/apis/**/*.{ts,tsx}',
-      'src/domains/_shared/mock/**/*.{ts,tsx}',
-      'src/domains/*/mock/**/*.{ts,tsx}',
-    ],
     rules: {
       'no-restricted-syntax': ['error', ...domainRestrictedSyntaxRules],
     },
@@ -213,13 +206,13 @@ export default defineConfig([
   {
     // ChatInput 与富文本工具栏依赖底层 textarea/input 的特殊组合行为，单独留白名单。
     files: [
-      'src/components/business/Chat/ChatConversation/ChatInput/index.tsx',
-      'src/components/editors/note/CustomBlockNote/ui/toolbar/components/FileButtons.tsx',
-      'src/components/editors/note/CustomBlockNote/ui/toolbar/components/LinkButton.tsx',
-      'src/components/business/Resource/FavoriteCollectionPicker/CollectionPickerModal.tsx',
+      'src/components/business/Chat/_parts/ChatConversation/_parts/ChatInput/index.tsx',
+      'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/FileButtons.tsx',
+      'src/components/editors/Note/CustomBlockNote/ui/toolbar/components/LinkButton.tsx',
+      'src/components/business/Resource/FavoriteCollectionPicker/_parts/CollectionPickerModal/index.tsx',
       'src/components/business/UserSearchCombobox/index.tsx',
-      'src/views/app/course/CourseEditorPage/_components/CourseEditorDateFields/index.tsx',
-      'src/components/editors/agent/components/AgentEditor/sections/MemorySection/index.tsx',
+      'src/views/app/course/CourseEditorPage/_parts/CourseEditorDateFields/index.tsx',
+      'src/components/editors/Agent/_parts/AgentEditor/_parts/MemorySection/index.tsx',
     ],
     rules: {
       'no-restricted-imports': buildRestrictedImportsRule({ allowInputPrimitive: true }),

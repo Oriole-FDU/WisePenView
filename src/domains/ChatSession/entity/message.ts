@@ -22,15 +22,4 @@ export interface ChatMessageMetadata {
   reasoningDurationSeconds?: number;
 }
 
-export interface ToolApprovalRequestData {
-  approvalId: string;
-  toolCallId: string;
-  toolName: string;
-  input: unknown;
-}
-
-export type ChatMessageDataParts = {
-  'tool-approval-request': ToolApprovalRequestData;
-};
-
-export type WisePenUIMessage = UIMessage<ChatMessageMetadata, ChatMessageDataParts>;
+export type WisePenUIMessage = UIMessage<ChatMessageMetadata>;

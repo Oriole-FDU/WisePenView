@@ -9,14 +9,14 @@ import { useGroupService, useImageService } from '@/domains';
 import type { CreateGroupRequest } from '@/domains/Group';
 import { GROUP_TYPE } from '@/domains/Group';
 import { useApi } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { reportError } from '@/utils/error';
 import {
   assertImageProxyUploadLimit,
   IMAGE_UPLOAD_MAX_SIZE_LABEL,
 } from '@/utils/image/uploadLimit';
 
-import styles from './index.module.scss';
 import type { CreateGroupModalProps } from './index.type';
+import styles from './style.module.scss';
 
 type CreateGroupFormValues = Omit<CreateGroupRequest, 'groupCoverUrl'> & {
   cover?: File | null;
@@ -60,7 +60,7 @@ function CreateGroupModal({ isOpen, onOpenChange, onSuccess }: CreateGroupModalP
       assertImageProxyUploadLimit(file);
       updateFormValue('cover', file);
     } catch (err) {
-      toast.danger(parseErrorMessage(err));
+      reportError(err);
     }
   };
 

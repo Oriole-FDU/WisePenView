@@ -49,13 +49,17 @@ export interface UseChatTurnOptions {
   ) => Promise<Response>;
   recoverChatStream: (request: ChatRecoverApiRequest, signal?: AbortSignal) => Promise<Response>;
   reconnectChatStream: (sessionId: string, signal?: AbortSignal) => Promise<Response>;
-  onError?: (error: Error) => void;
+  onError?: (error: unknown, operation: 'chat.stream' | 'chat.resume') => void;
 }
 
 export interface IChatTurnService {
   streamChatCompletion(request: ChatCompletionApiRequest, signal?: AbortSignal): Promise<Response>;
   recoverChatStream(request: ChatRecoverApiRequest, signal?: AbortSignal): Promise<Response>;
   reconnectChatStream(sessionId: string, signal?: AbortSignal): Promise<Response>;
+  respondToToolApproval(
+    sessionId: string,
+    toolApprovalStatus: ToolApprovalStatusRequest[]
+  ): Promise<void>;
   getActiveTurnId(sessionId: string): Promise<string | null>;
   cancelTurn(sessionId: string): Promise<void>;
 }

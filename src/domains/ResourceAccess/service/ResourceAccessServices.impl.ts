@@ -5,10 +5,11 @@ import type { IAgentService } from '@/domains/Agent';
 import type { IDocumentService } from '@/domains/Document';
 import type { GroupBaseInfo, IGroupService } from '@/domains/Group';
 import type { IHtmlPageService } from '@/domains/HtmlPage';
+import type { IMediaService } from '@/domains/Media';
 import type { INoteService } from '@/domains/Note';
 import type { ISkillService } from '@/domains/Skill';
 import type { ITagService } from '@/domains/Tag';
-import { createClientError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
+import { createError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
 
 import { ResourceAccessServicesMap } from '../mapper/ResourceAccessServices.map';
 import type {
@@ -26,6 +27,7 @@ interface ResourceAccessServicesDeps {
   documentService: Pick<IDocumentService, 'getResourceAccessInfo'>;
   groupService: Pick<IGroupService, 'fetchGroupBaseInfo'>;
   htmlPageService: Pick<IHtmlPageService, 'getResourceAccessInfo'>;
+  mediaService: Pick<IMediaService, 'getResourceAccessInfo'>;
   noteService: Pick<INoteService, 'getResourceAccessInfo'>;
   skillService: Pick<ISkillService, 'getResourceAccessInfo'>;
   tagService: Pick<ITagService, 'getTagGrantedActions'>;
@@ -94,9 +96,15 @@ const loadResourceInfo = (
       return deps.agentService.getResourceAccessInfo(params.resourceId);
     case 'html':
       return deps.htmlPageService.getResourceAccessInfo(params.resourceId);
+    case 'video':
+      return deps.mediaService.getResourceAccessInfo(params.resourceId);
     default:
-      throw createClientError(FRONTEND_CLIENT_ERROR.INTERNAL_STATE, {
-        reason: `不支持权限概览的资源类型：${params.resourceType}`,
+      throw createError({
+        code: FRONTEND_CLIENT_ERROR.INTERNAL_STATE,
+        source: 'client',
+        meta: {
+          reason: `不支持权限概览的资源类型：${params.resourceType}`,
+        },
       });
   }
 };

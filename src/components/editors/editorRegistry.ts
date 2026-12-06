@@ -1,13 +1,15 @@
 import { lazy } from 'react';
 
 export const editorRegistry = {
-  note: lazy(() => import('./note')),
-  pdf: lazy(() => import('./pdf')),
-  skill: lazy(() => import('./skill')),
-  agent: lazy(() => import('./agent')),
-  drawio: lazy(() => import('./drawio')),
-  office: lazy(() => import('./office')),
-  html: lazy(() => import('./html')),
+  note: lazy(() => import('./Note')),
+  pdf: lazy(() => import('./Pdf')),
+  skill: lazy(() => import('./Skill')),
+  agent: lazy(() => import('./Agent')),
+  drawio: lazy(() => import('./Drawio')),
+  office: lazy(() => import('./Office')),
+  html: lazy(() => import('./Html')),
+  video: lazy(() => import('./Video')),
+  questionnaire: lazy(() => import('./QuestionnaireEditor')),
 } as const;
 
 export { resolveEditorKind } from './editorKind';

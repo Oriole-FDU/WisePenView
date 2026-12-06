@@ -1,4 +1,3 @@
-import { toast } from '@heroui/react';
 import { type Key, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -11,7 +10,7 @@ import { GUIDE_ACTION_ID, GUIDE_TOOL_ID, GUIDE_TOUR_ID } from '@/constants/tour'
 import { useDriveService } from '@/domains';
 import { buildDriveNodeScope } from '@/domains/Drive';
 import { useApi } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { reportError } from '@/utils/error';
 import {
   buildDrivePath,
   buildDriveSystemFolderPath,
@@ -19,17 +18,12 @@ import {
   DRIVE_TRASH_PATH,
   DRIVE_UPLOAD_QUEUE_PATH,
 } from '@/utils/navigation/driveRoute';
-import underlineTabs from '@/views/app/_common/underlineTabs.module.scss';
+import underlineTabs from '@/views/app/_common/style.module.scss';
 
 import FavoritesTab from '../_components/FavoritesTab';
 import UploadQueueTab from '../_components/UploadQueueTab';
+import type { DriveProps, DriveViewMode } from './index.type';
 import styles from './style.module.scss';
-
-export type DriveViewMode = 'uploadQueue' | 'tableDrive' | 'favorites' | 'trash';
-
-interface DriveProps {
-  viewMode?: DriveViewMode;
-}
 
 function Drive({ viewMode = 'tableDrive' }: DriveProps) {
   const { t } = useTranslation('drive');
@@ -180,7 +174,7 @@ function Drive({ viewMode = 'tableDrive' }: DriveProps) {
             loading={isTrashPending}
             onCurrentNodeChange={handleTrashNodeChange}
             onPathError={(error) => {
-              toast.danger(parseErrorMessage(error));
+              reportError(error);
               navigate(DRIVE_TRASH_PATH, { replace: true });
             }}
           />
@@ -191,3 +185,5 @@ function Drive({ viewMode = 'tableDrive' }: DriveProps) {
 }
 
 export default Drive;
+
+export type { DriveViewMode } from './index.type';

@@ -2,6 +2,8 @@
 
 本规范补充 `component-boundary.md`、`component-controller.md` 与 domain 分层规范。目标是让责任、状态所有权与依赖方向清楚，不是为了追求更少或更多代码文件。
 
+组件拆分后的目录位置统一遵循 [组件目录标准](component-structure.md)。有参数或公开类型契约的组件必须包含 `index.type.ts`；无参且没有公开类型契约的组件不要求类型文件。
+
 ## 一、代码文件长度使用 ESLint 监测
 
 使用 ESLint 对单个代码文件长度分级：
@@ -9,7 +11,7 @@
 - 超过 400 行：warning，先检查职责边界，不要求为行数机械拆分。
 - 超过 600 行：error，必须拆分或在 ESLint 配置中为明确不适合拆分的代码文件登记例外及原因。
 - 计入空行与注释，文件结尾的换行不额外增加一行；400／600 行本身不超过门槛。
-- 当前检查范围为 `src/components/editors/skill` 与 Resource、Tag、Image、Document、Auth、User、Group、Wallet 八个 domain；按业务域逐批扩大，合并前完成业务知识与架构行为两次审查。
+- 当前检查范围为 `src/components/editors/Skill` 与 Resource、Tag、Image、Document、Auth、User、Group、Wallet 八个 domain；按业务域逐批扩大，合并前完成业务知识与架构行为两次审查。
 - 生成代码文件、第三方 `_shadcn`、fixture、snapshot、样式与 build output 不纳入检查。
 
 warning 与 error 都应逐项审查。处理方式是创建稳定责任边界并拆分，或保留在原代码文件并说明 ESLint 例外理由。审查时至少回答：代码文件能否用一句话说明责任？同一组状态与行为是否共同维护不变量？一次更改是否经常跨越不相关的行为域？
@@ -34,7 +36,7 @@ Domain 不是越细越好，也不按 endpoint、页面或单个文件机械切�
 1. **纯函数／config**：无 React 状态、副作用或生命周期，且能独立理解的映射、规则、列配置或索引，放在同域的普通模块。
 2. **类型／接口**：跨代码文件或跨模块的公开契约抽出；只服务一个函数或组件的私有类型留在使用处。
 3. **常量**：具有稳定业务语义、被多处使用或需要独立审查时抽出；单一流程私有常量不为了形式拆档。
-4. **parts／组件**：有独立视觉语义、互动责任或稳定 Props 契约时抽出；不要创建只有一次使用的薄 wrapper。
+4. **\_parts／组件**：有独立视觉语义、互动责任或稳定 Props 契约时抽出；不要创建只有一次使用的薄 wrapper。
 5. **Controller**：以共同维护的不变量与变化原因为边界，整体移动 state、ref、派生值、请求、事件、错误与 cleanup。
 
 禁止按「所有 state」「所有 handler」「所有 JSX」平均切层，也禁止把原组件完整搬进一个返回几十个字段的总 Controller。

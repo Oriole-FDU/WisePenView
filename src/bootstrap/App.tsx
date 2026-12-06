@@ -1,4 +1,4 @@
-import { Toast, toast } from '@heroui/react';
+import { Toast } from '@heroui/react';
 import { useMount, useUnmount } from 'ahooks';
 import { Suspense, useRef } from 'react';
 import { type ClientOnErrorFunction, RouterProvider } from 'react-router-dom';
@@ -10,10 +10,11 @@ import { INDEXED_DB_NAMES, STORAGE_PREFIXES } from '@/constants/storageKeys';
 import { ServicesProvider } from '@/domains';
 import { clearAllServiceCaches } from '@/domains/_shared/cacheRegistry';
 import { useViewportLayoutScale } from '@/hooks/useViewportLayoutScale';
-import { captureException } from '@/observability';
+import { captureException, recordLoginNavigationObservation } from '@/observability';
 import { resetSessionStores } from '@/store/lifecycle';
 import { DEFAULT_HEROUI_THEME, ThemeApplier } from '@/theme';
 import { authSessionCoordinator, type AuthSessionEvent } from '@/utils/auth/authSessionCoordinator';
+import { showSessionExpiredToast } from '@/utils/error';
 import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 import { clearIndexedDbDatabases } from '@/utils/storage/localData';
 
@@ -37,7 +38,17 @@ const resetSessionState = (clearPersistentData = false): void => {
 
 const redirectToLogin = (): void => {
   if (window.location.pathname !== APP_ROUTE_PATH.AUTH_LOGIN) {
-    window.location.replace(buildLoginPathForCurrentLocation());
+    const loginPath = buildLoginPathForCurrentLocation();
+    const redirectPath =
+      new URL(loginPath, window.location.origin).searchParams.get('redirect') ?? undefined;
+    recordLoginNavigationObservation({
+      source: 'window-replace',
+      historyAction: 'REPLACE',
+      fromPath: window.location.pathname,
+      toPath: loginPath,
+      redirectPath,
+    });
+    window.location.replace(loginPath);
   }
 };
 
@@ -75,7 +86,7 @@ function App() {
       const now = Date.now();
       if (now - lastUnauthorizedToastAt >= UNAUTHORIZED_TOAST_DEBOUNCE_MS) {
         lastUnauthorizedToastAt = now;
-        toast.danger('无权访问');
+        showSessionExpiredToast();
       }
     }
     redirectToLogin();

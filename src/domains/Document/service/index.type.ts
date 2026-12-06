@@ -38,8 +38,7 @@ export interface DocMetaInfo {
 }
 
 export interface PendingDocItem extends DocMetaInfo {
-  /** 部分接口实现可能不返回该字段；缺失时前端仅展示，不允许重试/取消/sync */
-  documentId?: string;
+  documentId: string;
 }
 
 export interface DocDisplayInfoResponse {

@@ -1,5 +1,5 @@
 import { mockResponse } from '@/domains/_shared/mock/response';
-import { createClientError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
+import { createError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
 
 import type { ChatSessionApi as ChatSessionApiContract } from '../apis/ChatSessionApi';
 import type {
@@ -15,7 +15,7 @@ const MOCK_HISTORY_BASE_TS = Date.parse('2026-03-01T08:00:00.000Z');
  * 原文引用链接（`wisepen://note/<noteId>#p_<blockId>`）的 mock 覆盖。
  *
  * 四个链接分别对应：打开并定位、跨笔记定位、失效块（应提示失败）、非 note 协议（应回落纯文本）。
- * 可用的 blockId 来自 `src/components/editors/note/mock/notePreview.ts` 的 mock 笔记正文。
+ * 可用的 blockId 来自 `src/components/editors/Note/mock/notePreview.ts` 的 mock 笔记正文。
  */
 const MOCK_NOTE_REFERENCE_LINES = [
   '- 参考原文：[顺序表实现](wisepen://note/mock-note-2#p_linear-list-array)',
@@ -98,9 +98,6 @@ const buildMockHistoryMessages = (sessionId: string, total: number): MessageResp
           type: 'text',
           text,
           state: 'done',
-          toolCallId: null,
-          input: null,
-          output: null,
         },
       ],
       metadata,
@@ -118,7 +115,8 @@ const mockHistoryMessagesBySessionId: Record<string, MessageResponse[]> = mockSe
 
 const requireSession = (id: string) => {
   const session = mockSessions.find((item) => item.id === id);
-  if (!session) throw createClientError(FRONTEND_CLIENT_ERROR.CHAT_CREATE_SESSION_FAILED);
+  if (!session)
+    throw createError({ code: FRONTEND_CLIENT_ERROR.CHAT_CREATE_SESSION_FAILED, source: 'client' });
   return session;
 };
 export const ChatSessionApi: typeof ChatSessionApiContract = {
@@ -164,7 +162,7 @@ export const ChatSessionApi: typeof ChatSessionApiContract = {
     delete mockHistoryMessagesBySessionId[session_id];
   },
   listSessions: ({ page = 1, size = 20 }) => {
-    const rows = [...mockSessions].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    const rows = mockSessions.toSorted((a, b) => b.updated_at.localeCompare(a.updated_at));
     return mockResponse({
       list: rows.slice((page - 1) * size, page * size),
       page,

@@ -1,4 +1,3 @@
-import { toast } from '@heroui/react';
 import type { TFunction } from 'i18next';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,13 +9,13 @@ import { useDriveService, useGroupService } from '@/domains';
 import { buildDriveNodeScope, type DriveNode, type DriveNodeScope } from '@/domains/Drive';
 import type { IGroupService } from '@/domains/Group';
 import { useApi } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { reportError } from '@/utils/error';
 
 import {
   buildDriveTreeData,
   isDriveNodeSelectable,
   replaceDriveTreeNodeChildren,
-} from '../common/buildDriveTreeData';
+} from '../_common/buildDriveTreeData';
 import {
   buildDriveLoadingNode,
   type DriveItemKind,
@@ -25,11 +24,11 @@ import {
   type DriveViewNode,
   resolveDriveScope,
   toDriveSelectionItem,
-} from '../common/driveComponentModel';
-import { useDrivePagedTreeChildren } from '../common/useDrivePagedTreeChildren';
-import DriveNavigatorNodeTitle from './DriveNavigatorNodeTitle';
+} from '../_common/driveComponentModel';
+import { useDrivePagedTreeChildren } from '../_common/useDrivePagedTreeChildren';
+import styles from './_common/style.module.scss';
+import DriveNavigatorNodeTitle from './_parts/DriveNavigatorNodeTitle';
 import type { DriveNavigatorProps } from './index.type';
-import styles from './style.module.scss';
 
 const DEFAULT_RENDERABLE_TYPES: DriveItemKind[] = ['root', 'folder', 'resource', 'link'];
 const DEFAULT_SELECTABLE_TYPES: DriveItemKind[] = ['folder'];
@@ -165,10 +164,10 @@ function DriveNavigator({
   const [treeData, setTreeData] = useState<DataNode[]>([]);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const scopePageStateRef = useRef({ page: 0, hasMore: false, loading: false });
-  const renderableTypeKey = [...renderableTypes].sort().join('\u0001');
-  const selectableTypeKey = [...selectableTypes].sort().join('\u0001');
-  const disabledNodeIdKey = [...(disabledNodeIds ?? [])].sort().join('\u0001');
-  const excludedGroupIdKey = [...(excludedGroupIds ?? [])].sort().join('\u0001');
+  const renderableTypeKey = renderableTypes.toSorted().join('\u0001');
+  const selectableTypeKey = selectableTypes.toSorted().join('\u0001');
+  const disabledNodeIdKey = (disabledNodeIds ?? []).toSorted().join('\u0001');
+  const excludedGroupIdKey = (excludedGroupIds ?? []).toSorted().join('\u0001');
   const excludedGroupIdSet = buildSetFromStableKey(excludedGroupIdKey);
 
   const renderableTypeSet = buildSetFromStableKey<DriveItemKind>(renderableTypeKey);
@@ -389,7 +388,7 @@ function DriveNavigator({
       ]);
     } catch (err) {
       scopePageStateRef.current.loading = false;
-      toast.danger(parseErrorMessage(err));
+      reportError(err);
     }
   }
 

@@ -23,8 +23,10 @@ import { createGroupServices } from '@/domains/Group/service/GroupServices.impl'
 import { createHtmlPageServices } from '@/domains/HtmlPage/service/HtmlPageServices.impl';
 import { createImageServices } from '@/domains/Image/service/ImageServices.impl';
 import { createInlineCommentServices } from '@/domains/InlineComment/service/InlineCommentServices.impl';
+import { createMediaServices } from '@/domains/Media/service/MediaServices.impl';
 import { createMessageServices } from '@/domains/Message/service/MessageServices.impl';
 import { createNoteServices } from '@/domains/Note/service/NoteServices.impl';
+import { createQuestionnaireServices } from '@/domains/Questionnaire/service/QuestionnaireServices.impl';
 import { createResourceServices } from '@/domains/Resource/service/ResourceServices.impl';
 import { createResourceAccessServices } from '@/domains/ResourceAccess/service/ResourceAccessServices.impl';
 import { createResourceCommentServices } from '@/domains/ResourceComment/service/ResourceCommentServices.impl';
@@ -50,6 +52,7 @@ const groupService = createGroupServices();
 const htmlPageService = createHtmlPageServices();
 const imageService = createImageServices();
 const inlineCommentService = createInlineCommentServices();
+const mediaService = createMediaServices();
 const resourceCommentService = createResourceCommentServices();
 const resourceFavoriteService = createResourceFavoriteServices();
 const resourceInteractionService = createResourceInteractionServices();
@@ -65,6 +68,7 @@ const walletService = createWalletServices();
 
 // Level 1：依赖 Level 0
 const noteService = createNoteServices({ resourceService: resourceService });
+const questionnaireService = createQuestionnaireServices();
 const skillService = createSkillServices({
   resourceService: resourceService,
 });
@@ -92,6 +96,7 @@ const resourceAccessService = createResourceAccessServices({
   documentService,
   groupService,
   htmlPageService,
+  mediaService,
   noteService,
   skillService,
   tagService,
@@ -111,8 +116,10 @@ const servicesValue: ServicesContextValue = {
   htmlPageService: htmlPageService,
   imageService: imageService,
   inlineCommentService: inlineCommentService,
+  mediaService: mediaService,
   messageService: messageService,
   noteService: noteService,
+  questionnaireService: questionnaireService,
   resourceAccessService,
   resourceCommentService,
   resourceFavoriteService,
