@@ -60,7 +60,6 @@ function GroupProfileSection({ group, groupId, canEdit, onSuccess }: GroupProfil
         groupName: nextDraft.groupName,
         groupDesc: nextDraft.groupDesc,
         groupCoverUrl,
-        groupMetaInfo: group.groupMetaInfo,
         groupType: group.groupType,
       };
       await groupService.editGroup(params);

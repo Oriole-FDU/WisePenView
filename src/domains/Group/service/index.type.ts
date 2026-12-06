@@ -30,7 +30,11 @@ export interface IGroupService {
   /** POST /resource/groupConfig/changeConfig；仅 OWNER/ADMIN */
   updateGroupResConfig(params: UpdateGroupResConfigRequest): Promise<void>;
   /** POST /group/addGroup，成功时返回 data.groupId */
-  createGroup(params: CreateGroupRequest): Promise<string>;
+  createGroup(
+    params: CreateGroupRequest,
+    options?: { initializeResourcePermissions?: boolean }
+  ): Promise<string>;
+  initializeGroupResourcePermissions(groupId: string): Promise<void>;
   editGroup(params: EditGroupRequest): Promise<void>;
   deleteGroup(params: DeleteGroupRequest): Promise<void>;
   fetchGroupMembers(groupId: string, page: number, size: number): Promise<GroupMemberList>;

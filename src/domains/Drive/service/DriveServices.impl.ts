@@ -158,8 +158,15 @@ export const createDriveServices = (
     return ancestors;
   };
 
-  const mapFolder = (tag: TagTreeNode, parentNodeId: string, scope: DriveNodeScope): FolderNode =>
-    mapTagToFolderNode(tag, parentNodeId, scope, getTagAncestors(tag.tagId, getGroupId(scope)));
+  const mapFolder = (
+    tag: TagTreeNode,
+    parentNodeId: string,
+    scope: DriveNodeScope,
+    outlineRootId?: string
+  ): FolderNode => ({
+    ...mapTagToFolderNode(tag, parentNodeId, scope, getTagAncestors(tag.tagId, getGroupId(scope))),
+    courseOutlineRoot: tag.tagId === outlineRootId,
+  });
 
   const getDirectFolderTags = async (
     parent: DriveContainerNode,
@@ -212,8 +219,11 @@ export const createDriveServices = (
     const includeResources = kinds.includes('resource') || kinds.includes('link');
     const directFolderTags = await getDirectFolderTags(parent, refresh);
     const folderTags = includeFolders ? directFolderTags : [];
+    const outlineRootId = folderTags.length
+      ? await tagService.getGroupOutlineRootId(getGroupId(parent.scope))
+      : undefined;
     const folderNodes = orderDriveFolderNodes(
-      folderTags.map((tag) => mapFolder(tag, parent.id, parent.scope))
+      folderTags.map((tag) => mapFolder(tag, parent.id, parent.scope, outlineRootId))
     );
     const parentTagId = await getParentTagId(parent, Boolean(refresh && !cursor));
     if (
@@ -288,7 +298,10 @@ export const createDriveServices = (
     const root = await getRoot({ rootId: scope.rootId, groupId: getGroupId(scope) });
     if (root.tagId === mountTagId) return [root];
     const groupId = getGroupId(scope);
-    await tagService.getRawTagTree(groupId);
+    const [, outlineRootId] = await Promise.all([
+      tagService.getRawTagTree(groupId),
+      tagService.getGroupOutlineRootId(groupId),
+    ]);
     const chain: TagTreeNode[] = [];
     let current = tagService.getRawTagById(mountTagId, groupId);
     if (!current) {
@@ -309,7 +322,7 @@ export const createDriveServices = (
     return [
       root,
       ...chain.map((tag) => {
-        const folder = mapFolder(tag, parentId, scope);
+        const folder = mapFolder(tag, parentId, scope, outlineRootId);
         parentId = folder.id;
         return folder;
       }),
@@ -541,6 +554,11 @@ export const createDriveServices = (
     const targetTagId = target.tagId;
     let affectedCount = 0;
 
+    if (movingFolders.length > 0) {
+      const ids = normalizeIds(movingFolders.map((folder) => folder.tagId));
+      await tagService.moveTags({ groupId, targetTagIds: ids, newParentId: targetTagId });
+      affectedCount += ids.length;
+    }
     if (movingResources.length > 0 && resourceTargetTagId) {
       if (groupId) {
         affectedCount += await resourceService.moveResourcesInGroup({
@@ -558,12 +576,6 @@ export const createDriveServices = (
         });
       }
     }
-    if (movingFolders.length > 0) {
-      const ids = normalizeIds(movingFolders.map((folder) => folder.tagId));
-      await tagService.moveTags({ groupId, targetTagIds: ids, newParentId: targetTagId });
-      affectedCount += ids.length;
-    }
-
     return {
       requestedCount: normalizedNodes.length,
       affectedCount,
@@ -616,16 +628,16 @@ export const createDriveServices = (
     const folders = normalizedNodes.filter((node): node is FolderNode => node.type === 'folder');
     let affectedCount = 0;
 
+    if (folders.length > 0) {
+      const ids = normalizeIds(folders.map((folder) => folder.tagId));
+      await tagService.removeTags({ groupId, targetTagIds: ids });
+      affectedCount += ids.length;
+    }
     for (const resourceSourceTagMap of buildResourceUnmountRounds(resources)) {
       affectedCount += await resourceService.unmountResourcesToGroup({
         groupId,
         resourceSourceTagMap,
       });
-    }
-    if (folders.length > 0) {
-      const ids = normalizeIds(folders.map((folder) => folder.tagId));
-      await tagService.removeTags({ groupId, targetTagIds: ids });
-      affectedCount += ids.length;
     }
 
     return { requestedCount: normalizedNodes.length, affectedCount };

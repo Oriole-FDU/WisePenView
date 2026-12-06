@@ -187,7 +187,10 @@ export const GroupApi: typeof GroupApiContract = {
     return groupId;
   },
   changeGroup: async (params): Promise<ChangeGroupApiResponse> => {
-    Object.assign(getMockGroup(params.groupId), params);
+    Object.assign(
+      getMockGroup(params.groupId),
+      Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined))
+    );
     return null;
   },
   removeGroup: async ({ groupId }): Promise<RemoveGroupApiResponse> => {

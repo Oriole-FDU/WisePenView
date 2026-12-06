@@ -1,6 +1,7 @@
-import type { CourseOutlineNode } from '@/domains/Course';
+import type { CourseOutline, CourseOutlineNode } from '@/domains/Course';
 
 import type { CourseOutlineResourcePageState } from '../../_common/model';
+import type { RefreshCourseOutline } from '../../_common/resourcePages';
 
 export interface CourseOutlineSidebarProps {
   courseId: string;
@@ -9,17 +10,18 @@ export interface CourseOutlineSidebarProps {
   nodes: CourseOutlineNode[];
   allNodes: CourseOutlineNode[];
   selectedNodeId?: string;
+  selectedChapterId?: string;
   searchQuery: string;
-  expandSearchResults: boolean;
+  status?: CourseOutline['status'];
   loading: boolean;
   error?: Error;
   resourcePageStateMap: Map<string, CourseOutlineResourcePageState>;
   onSearchQueryChange: (value: string) => void;
   onSelectNode: (nodeId: string) => void;
-  onOpenCourseHome: () => void;
+  onOpenCourseHome?: () => void;
   onExpandNode: (nodeId: string) => void;
   onLoadMoreResources: (nodeId: string) => void;
-  onRefresh: () => void;
+  onRefresh: RefreshCourseOutline;
   onRetry: () => void;
 }
 

@@ -10,7 +10,6 @@ import type { GroupQuotaInfo, UserGroupQuota } from '../entity/quota';
 import { GroupQuotaMap } from '../mapper/groupQuota.mapper';
 import { GroupServicesMap } from '../mapper/GroupServices.map';
 import type {
-  CreateGroupRequest,
   DeleteGroupRequest,
   EditGroupRequest,
   FetchGroupListRequest,
@@ -62,14 +61,20 @@ const updateGroupResConfig = async (params: UpdateGroupResConfigRequest) => {
   await GroupResConfigApi.changeConfig(payload);
 };
 
-const createGroup = async (params: CreateGroupRequest): Promise<string> => {
-  const groupId = await GroupApi.addGroup(GroupServicesMap.mapCreateGroupRequest(params));
+const initializeGroupResourcePermissions = async (groupId: string): Promise<void> => {
   const currentConfig = await GroupResConfigApi.getConfig({ groupId });
   await updateGroupResConfig({
     groupId,
     fileOrgLogic: currentConfig.fileOrgLogic,
     defaultMemberActions: normalizeResourceActions(DEFAULT_MEMBER_ACTIONS),
   });
+};
+
+const createGroup: IGroupService['createGroup'] = async (params, options) => {
+  const groupId = await GroupApi.addGroup(GroupServicesMap.mapCreateGroupRequest(params));
+  if (options?.initializeResourcePermissions !== false) {
+    await initializeGroupResourcePermissions(groupId);
+  }
   return groupId;
 };
 
@@ -152,6 +157,7 @@ export const createGroupServices = (): IGroupService => ({
   fetchGroupResConfig,
   updateGroupResConfig,
   createGroup,
+  initializeGroupResourcePermissions,
   editGroup,
   deleteGroup,
   fetchGroupMembers,

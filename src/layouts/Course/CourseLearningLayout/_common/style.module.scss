@@ -19,6 +19,11 @@
   background: transparent;
 }
 
+.outlineSidebar[data-embedded] {
+  height: 100%;
+  border-right: 0;
+}
+
 .outlineHeader {
   flex: 0 0 auto;
 }
@@ -459,6 +464,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.resourceNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
 }
 
 .studyMain {

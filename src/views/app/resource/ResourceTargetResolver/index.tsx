@@ -15,7 +15,12 @@ import ResourceEditorWorkspace from './_parts/ResourceEditorWorkspace';
 import UnsupportedResource from './_parts/UnsupportedResource';
 import type { ResourceTargetResolverProps } from './index.type';
 
-function ResourceTargetResolver({ target, onTargetChange, onClose }: ResourceTargetResolverProps) {
+function ResourceTargetResolver({
+  target,
+  onTargetChange,
+  onClose,
+  renderContent,
+}: ResourceTargetResolverProps) {
   const { resourceId, resourceType: rawResourceType, viewer: rawViewer } = target;
   const resourceType = normalizeResourceKind(rawResourceType);
   const explicitViewer = normalizeResourceViewer(rawViewer);
@@ -34,8 +39,9 @@ function ResourceTargetResolver({ target, onTargetChange, onClose }: ResourceTar
    * cleanup：没有订阅或延迟任务，无需清理。
    */
   useEffect(() => {
-    if (!editorAvailable && activePanelId && activePanelId !== 'chat') closePanel();
-  }, [activePanelId, closePanel, editorAvailable]);
+    if (!renderContent && !editorAvailable && activePanelId && activePanelId !== 'chat')
+      closePanel();
+  }, [activePanelId, closePanel, editorAvailable, renderContent]);
 
   if (rawViewer && !explicitViewer) {
     return <UnsupportedResource {...target} onClose={onClose} />;
@@ -75,6 +81,7 @@ function ResourceTargetResolver({ target, onTargetChange, onClose }: ResourceTar
     <ResourceEditorWorkspace
       key={`${resourceId}:${resolveEditorKind(resolvedTarget)}`}
       target={resolvedTarget}
+      renderContent={renderContent}
     />
   );
 }

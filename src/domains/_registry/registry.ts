@@ -59,7 +59,6 @@ const resourceInteractionService = createResourceInteractionServices();
 const messageService = createMessageServices();
 const resourceService = createResourceServices();
 const speechService = createSpeechServices();
-const tagService = createTagServices();
 const userService = createUserServices();
 const userTaskService = createUserTaskServices();
 const userTourService = createUserTourServices();
@@ -67,6 +66,7 @@ const userVerificationService = createUserVerificationServices();
 const walletService = createWalletServices();
 
 // Level 1：依赖 Level 0
+const tagService = createTagServices(groupService);
 const noteService = createNoteServices({ resourceService: resourceService });
 const questionnaireService = createQuestionnaireServices();
 const skillService = createSkillServices({

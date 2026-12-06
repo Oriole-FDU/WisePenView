@@ -1,0 +1,11 @@
+.state {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-3xl);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
