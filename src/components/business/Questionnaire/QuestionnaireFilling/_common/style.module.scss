@@ -6,6 +6,15 @@
   gap: var(--space-xl);
 }
 
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .result > h1,
 .reviewHeader h2,
 .question h3 {

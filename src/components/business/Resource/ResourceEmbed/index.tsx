@@ -5,6 +5,7 @@ import type { ResourceEmbedAdapter } from './_common/resourceEmbed.type';
 import styles from './_common/style.module.scss';
 import { useResourceEmbedVisibility } from './_hooks/useResourceEmbedVisibility';
 import DocumentResourceEmbedView from './_parts/DocumentResourceEmbedView';
+import QuestionnaireResourceEmbedView from './_parts/QuestionnaireResourceEmbedView';
 import ResourceEmbedFallback from './_parts/ResourceEmbedFallback';
 import VideoResourceEmbedView from './_parts/VideoResourceEmbedView';
 import type { ResourceEmbedProps } from './index.type';
@@ -12,12 +13,12 @@ import type { ResourceEmbedProps } from './index.type';
 const RESOURCE_EMBED_ADAPTERS: readonly ResourceEmbedAdapter[] = [
   { kind: 'document', View: DocumentResourceEmbedView },
   { kind: 'video', View: VideoResourceEmbedView },
-  // Questionnaire Service 与表单 View 就绪后在此注册，不修改笔记协议。
+  { kind: 'questionnaire', View: QuestionnaireResourceEmbedView },
 ];
 
 export default function ResourceEmbed(props: ResourceEmbedProps) {
-  const { ref, visible } = useResourceEmbedVisibility();
   const viewKind = resolveResourceEmbedViewKind(props.resourceType);
+  const { ref, visible } = useResourceEmbedVisibility(viewKind === 'questionnaire');
   const adapter = viewKind
     ? RESOURCE_EMBED_ADAPTERS.find((candidate) => candidate.kind === viewKind)
     : undefined;

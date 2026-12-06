@@ -4,13 +4,19 @@ import styles from '../../_common/style.module.scss';
 import ReviewQuestion from './_parts/ReviewQuestion';
 import type { QuestionnaireResultProps } from './index.type';
 
-export default function QuestionnaireResult({ resourceName, review }: QuestionnaireResultProps) {
+export default function QuestionnaireResult({
+  idPrefix,
+  resourceName,
+  review,
+  showTitle = true,
+  titleId,
+}: QuestionnaireResultProps) {
   const { t } = useTranslation('questionnaire');
   const hasReview = review.questions.length > 0;
 
   return (
-    <article className={styles.result} aria-labelledby="questionnaire-title">
-      <h1 id="questionnaire-title" tabIndex={-1}>
+    <article className={styles.result} aria-labelledby={titleId}>
+      <h1 id={titleId} className={showTitle ? undefined : styles.visuallyHidden} tabIndex={-1}>
         {resourceName}
       </h1>
 
@@ -32,7 +38,11 @@ export default function QuestionnaireResult({ resourceName, review }: Questionna
           ) : null}
           <ol className={styles.questionList}>
             {review.questions.map((question) => (
-              <ReviewQuestion key={question.column.columnId} question={question} />
+              <ReviewQuestion
+                key={question.column.columnId}
+                idPrefix={idPrefix}
+                question={question}
+              />
             ))}
           </ol>
         </section>
