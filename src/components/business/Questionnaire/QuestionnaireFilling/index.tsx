@@ -79,12 +79,14 @@ export default function QuestionnaireFilling({
       : {
           questions: [],
           correctCount: 0,
-          supportedQuestionCount: 0,
+          gradedQuestionCount: 0,
           ungradedQuestionCount: 0,
         };
     return renderContent(
       <QuestionnaireResult
+        canRedo={controller.canRedo}
         idPrefix={idPrefix}
+        onRedo={controller.handleRedo}
         resourceName={resourceName}
         review={review}
         showTitle={showTitle}

@@ -14,16 +14,25 @@ export default function QuestionnairePage({
   onBlur,
 }: QuestionnairePageProps) {
   const { t } = useTranslation('questionnaire');
-  const title = page.title || t('pageFallback', { index: page.pageNumber });
+  const title = page.title?.trim();
+  const hasHeader = Boolean(title || page.description);
 
   return (
     <section className={styles.page} aria-labelledby={titleId}>
-      <header className={styles.header}>
+      {hasHeader ? (
+        <header className={styles.header}>
+          <h2 id={titleId} tabIndex={-1}>
+            {title || t('pageFallback', { index: page.pageNumber })}
+          </h2>
+          {page.description ? <p className={styles.description}>{page.description}</p> : null}
+        </header>
+      ) : (
         <h2 id={titleId} tabIndex={-1}>
-          {title}
+          <span className={styles.screenReaderOnly}>
+            {t('pageFallback', { index: page.pageNumber })}
+          </span>
         </h2>
-        {page.description ? <p className={styles.description}>{page.description}</p> : null}
-      </header>
+      )}
       <div className={styles.questions}>
         {page.questions.map(({ column, questionNumber }) => (
           <QuestionnaireQuestion

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { AppButton } from '@/components/base/Button';
+
 import styles from '../../_common/style.module.scss';
 import ReviewQuestion from './_parts/ReviewQuestion';
 import type { QuestionnaireResultProps } from './index.type';
@@ -8,11 +10,14 @@ export default function QuestionnaireResult({
   idPrefix,
   resourceName,
   review,
+  canRedo,
+  onRedo,
   showTitle = true,
   titleId,
 }: QuestionnaireResultProps) {
   const { t } = useTranslation('questionnaire');
   const hasReview = review.questions.length > 0;
+  const reviewTitleId = `${idPrefix}-review-title`;
 
   return (
     <article className={styles.result} aria-labelledby={titleId}>
@@ -21,17 +26,19 @@ export default function QuestionnaireResult({
       </h1>
 
       {hasReview ? (
-        <section className={styles.review} aria-labelledby="questionnaire-review-title">
+        <section className={styles.review} aria-labelledby={reviewTitleId}>
           <header className={styles.reviewHeader}>
-            <h2 id="questionnaire-review-title">{t('result.title')}</h2>
-            <p className={styles.summary}>
-              {t('result.summary', {
-                correct: review.correctCount,
-                total: review.questions.length,
-              })}
-            </p>
+            <h2 id={reviewTitleId}>{t('result.title')}</h2>
+            {review.gradedQuestionCount > 0 ? (
+              <p className={styles.summary}>
+                {t('result.summary', {
+                  correct: review.correctCount,
+                  total: review.gradedQuestionCount,
+                })}
+              </p>
+            ) : null}
           </header>
-          {review.ungradedQuestionCount > 0 ? (
+          {review.gradedQuestionCount > 0 && review.ungradedQuestionCount > 0 ? (
             <p className={styles.reviewNote}>
               {t('result.ungraded', { count: review.ungradedQuestionCount })}
             </p>
@@ -46,6 +53,13 @@ export default function QuestionnaireResult({
             ))}
           </ol>
         </section>
+      ) : null}
+      {canRedo ? (
+        <footer className={styles.resultFooter}>
+          <AppButton variant="primary" onPress={onRedo}>
+            {t('result.redo')}
+          </AppButton>
+        </footer>
       ) : null}
     </article>
   );

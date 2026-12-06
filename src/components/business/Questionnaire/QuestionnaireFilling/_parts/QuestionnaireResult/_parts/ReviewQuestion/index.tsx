@@ -11,10 +11,22 @@ function getQuestionTypeLabel(
   question: QuestionnaireAnswerReviewQuestion,
   t: (key: string) => string
 ): string {
-  if (question.column.type === 'BOOLEAN') return t('questionType.boolean');
-  return question.column.multiple
-    ? t('questionType.multipleChoice')
-    : t('questionType.singleChoice');
+  switch (question.column.type) {
+    case 'TEXT':
+      return t('questionType.text');
+    case 'CHOICE':
+      return question.column.multiple
+        ? t('questionType.multipleChoice')
+        : t('questionType.singleChoice');
+    case 'NUMBER':
+      return t('questionType.number');
+    case 'DATETIME':
+      return t('questionType.datetime');
+    case 'BOOLEAN':
+      return t('questionType.boolean');
+    case 'RESOURCE':
+      return t('questionType.resource');
+  }
 }
 
 export default function ReviewQuestion({ idPrefix, question }: ReviewQuestionProps) {
@@ -33,12 +45,16 @@ export default function ReviewQuestion({ idPrefix, question }: ReviewQuestionPro
           </p>
           <h3 id={titleId}>{questionText}</h3>
         </div>
-        <span className={styles.status} data-correct={question.isCorrect}>
-          {question.isCorrect ? t('result.correct') : t('result.incorrect')}
-        </span>
+        {question.isCorrect !== undefined ? (
+          <span className={styles.status} data-correct={question.isCorrect}>
+            {question.isCorrect ? t('result.correct') : t('result.incorrect')}
+          </span>
+        ) : null}
       </div>
 
-      <ReviewOptions question={question} />
+      {question.column.type === 'CHOICE' || question.column.type === 'BOOLEAN' ? (
+        <ReviewOptions question={question} />
+      ) : null}
       <AnswerSummary question={question} />
 
       {question.explanation ? (

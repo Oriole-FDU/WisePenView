@@ -65,6 +65,7 @@ const enUSQuestionnaire = {
   },
   result: {
     title: 'Answer review',
+    redo: 'Try again',
     summary: 'Correct: {{correct}} / {{total}}',
     correct: 'Correct',
     incorrect: 'Incorrect',

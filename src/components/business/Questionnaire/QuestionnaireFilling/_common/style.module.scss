@@ -166,6 +166,12 @@
   line-height: 1;
 }
 
+.optionMark[data-selected='true'] {
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
 .optionMark[data-selected='true'][data-tone='correct'] {
   border-color: var(--success-text);
   color: var(--surface);
@@ -229,6 +235,8 @@
   gap: var(--space-2xs);
   padding: var(--space-3xs) var(--space-xs);
   border-radius: var(--app-radius-pill);
+  color: var(--foreground);
+  background: var(--surface);
   font-size: var(--font-size-sm);
   line-height: 1.5;
 }
@@ -253,6 +261,13 @@
   font-size: var(--font-size-sm);
 }
 
+.answerValue {
+  color: var(--foreground);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .explanation {
   margin: 0;
   color: var(--muted);
@@ -265,6 +280,13 @@
   margin-inline-end: var(--space-2xs);
   color: var(--foreground);
   font-weight: var(--font-weight-semibold);
+}
+
+.resultFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--border-light);
 }
 
 @media (max-width: breakpoints.$breakpoint-sm) {

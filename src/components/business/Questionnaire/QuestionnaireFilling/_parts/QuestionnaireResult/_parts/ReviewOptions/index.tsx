@@ -12,10 +12,9 @@ interface ReviewOption {
 }
 
 function getReviewOptions(
-  question: ReviewOptionsProps['question'],
+  column: Extract<ReviewOptionsProps['question']['column'], { type: 'CHOICE' | 'BOOLEAN' }>,
   t: (key: string) => string
 ): ReviewOption[] {
-  const column = question.column;
   if (column.type === 'CHOICE') {
     return column.options.map((option, index) => ({
       id: option.optionId,
@@ -33,13 +32,22 @@ function getReviewOptions(
 
 export default function ReviewOptions({ question }: ReviewOptionsProps) {
   const { t } = useTranslation('questionnaire');
+  const column = question.column;
+  if (column.type !== 'CHOICE' && column.type !== 'BOOLEAN') return null;
+
   const userAnswerIds = new Set(question.userAnswerIds);
-  const options = getReviewOptions(question, t);
+  const options = getReviewOptions(column, t);
 
   return (
     <ul className={styles.optionList}>
       {options.map((option) => {
         const selected = userAnswerIds.has(option.id);
+        const tone =
+          selected && question.isCorrect !== undefined
+            ? question.isCorrect
+              ? 'correct'
+              : 'incorrect'
+            : undefined;
         return (
           <li
             key={option.id}
@@ -49,7 +57,7 @@ export default function ReviewOptions({ question }: ReviewOptionsProps) {
             <span
               className={styles.optionMark}
               data-selected={selected}
-              data-tone={selected ? (question.isCorrect ? 'correct' : 'incorrect') : undefined}
+              data-tone={tone}
               aria-hidden="true"
             >
               {option.letter}
