@@ -275,6 +275,7 @@ function CourseOutlinePanel({
         )}
         {hasPageRow && page ? (
           <TreeItem
+            key="pagination"
             id={'course-outline-page:' + node.nodeId}
             textValue={t('outlineView.page')}
             className={styles.page}
@@ -298,6 +299,7 @@ function CourseOutlinePanel({
           </TreeItem>
         ) : !resource && page?.loaded && children.length === 0 ? (
           <TreeItem
+            key="empty-chapter"
             id={'course-outline-empty:' + node.nodeId}
             textValue={t('outlineView.emptyChapter')}
             className={styles.page}
