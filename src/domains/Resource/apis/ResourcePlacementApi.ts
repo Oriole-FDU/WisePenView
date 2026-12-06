@@ -1,11 +1,6 @@
 import { executeApiContract } from '@/apis/executeApiContract';
 
 import {
-  EditCourseOutlineApiContract,
-  type EditCourseOutlineApiRequest,
-  GetCourseOutlineBindingsApiContract,
-  type GetCourseOutlineBindingsApiRequest,
-  type GetCourseOutlineBindingsApiResponse,
   MountResourcesToGroupApiContract,
   MovePersonalResourcesToTrashApiContract,
   MoveResourcesInGroupApiContract,
@@ -60,12 +55,6 @@ function moveResourcesInGroup(
 }
 
 export const ResourcePlacementApi = {
-  getCourseOutlineBindings: (
-    req: GetCourseOutlineBindingsApiRequest
-  ): Promise<GetCourseOutlineBindingsApiResponse> =>
-    executeApiContract(GetCourseOutlineBindingsApiContract, req),
-  editCourseOutline: (req: EditCourseOutlineApiRequest): Promise<null> =>
-    executeApiContract(EditCourseOutlineApiContract, req),
   setPersonalResourcesPathTag,
   movePersonalResourcesToTrash,
   replacePersonalNormalTags,

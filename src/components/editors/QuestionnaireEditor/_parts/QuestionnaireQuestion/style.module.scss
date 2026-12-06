@@ -1,0 +1,162 @@
+@use '@/styles/mixins/focusRing' as focusRing;
+
+.field {
+  min-width: 0;
+}
+
+.field :global(.label--required)::after {
+  content: none;
+}
+
+.legend {
+  display: block;
+  width: 100%;
+  color: var(--foreground);
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.heading {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2xs);
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3xs);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+}
+
+.requiredMark {
+  color: var(--danger-text);
+}
+
+.questionText {
+  color: var(--foreground);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.controlGroup {
+  margin-top: var(--space-md);
+}
+
+.error {
+  margin: var(--space-xs) 0 0;
+  color: var(--danger-text);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.description {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.optionList {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.optionList:focus-visible {
+  border-radius: var(--app-radius-content);
+  @include focusRing.appFocusRing();
+}
+
+.optionControl {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-sm);
+  box-sizing: border-box;
+  padding: var(--space-2xs);
+  border: 0;
+  border-radius: var(--app-radius-menu-item);
+  color: inherit;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+.optionControl:hover:not([data-disabled]) {
+  background: var(--surface-tertiary);
+}
+
+.optionControl:focus-visible {
+  @include focusRing.appFocusRing();
+}
+
+.optionControl[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.optionMark {
+  display: inline-grid;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-pill);
+  color: var(--muted);
+  background: var(--surface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.optionControl:hover:not([data-disabled]) .optionMark {
+  border-color: var(--accent-border);
+}
+
+.optionControl[data-checked] .optionMark {
+  border-color: var(--accent);
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+
+.optionContent {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.optionImage {
+  display: block;
+  width: min(100%, 28rem);
+  max-height: 16rem;
+  margin-block: var(--space-2xs);
+  border-radius: var(--app-radius-inline);
+  object-fit: contain;
+}
+
+.unsupported {
+  margin: 0;
+  padding: var(--space-sm);
+  border-radius: var(--app-radius-content);
+  color: var(--muted);
+  background: var(--surface-secondary);
+}
+
+.unsupported:focus-visible {
+  @include focusRing.appFocusRing();
+}

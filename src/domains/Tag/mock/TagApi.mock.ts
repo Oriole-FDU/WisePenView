@@ -44,7 +44,6 @@ const normalizeTagTree = (nodes: TagTreeMockNode[], fallbackGroupId: string): Ta
       tagMetaInfo: node.tagMetaInfo ?? null,
       tagCreator: node.tagCreator ?? null,
       isPath: node.isPath ?? false,
-      courseOutlineRoot: node.courseOutlineRoot,
       creatorInfo: normalizeCreatorInfo(node.creatorInfo),
       taggedResourceAclGrantScope: node.taggedResourceAclGrantScope ?? null,
       taggedResourceAclGrantSpecifiedUsers: node.taggedResourceAclGrantSpecifiedUsers ?? null,
@@ -88,24 +87,6 @@ const requireTag = (id: string, groupId?: string) => {
     });
   return node;
 };
-export const findMockTag = (groupId: string, id: string) => findTag(roots(groupId), id);
-
-export const markMockCourseOutlineRoot = (groupId: string, tagId: string) => {
-  requireTag(tagId, groupId).courseOutlineRoot = true;
-};
-
-const affectsCourseRoot = (node: TagTreeApiResponse[number]): boolean =>
-  Boolean(node.courseOutlineRoot) || node.children.some(affectsCourseRoot);
-
-const assertCourseRootUnchanged = (groupId: string | undefined, ids: string[]) => {
-  if (!groupId) return;
-  const protectedTag = ids.some((id) => {
-    const node = findMockTag(groupId, id);
-    return node && affectsCourseRoot(node);
-  });
-  if (protectedTag) throw createError({ source: 'api', code: 5324 });
-};
-
 const children = (parentId?: string, groupId?: string) =>
   !parentId || parentId === '0' ? roots(groupId) : requireTag(parentId, groupId).children;
 
@@ -135,22 +116,16 @@ export const TagApi: typeof TagApiContract = {
     });
     return tagId;
   },
-  changeTag: async ({ targetTagId, sortOrder, ...params }) => {
+  changeTag: async ({ targetTagId, ...params }) => {
     const tag = requireTag(targetTagId, params.groupId);
     Object.assign(tag, params);
-    if (sortOrder !== undefined) {
-      const meta = tag.tagMetaInfo ? JSON.parse(tag.tagMetaInfo) : {};
-      tag.tagMetaInfo = JSON.stringify({ ...meta, sortOrder });
-    }
     return null;
   },
   removeTags: async ({ groupId, targetTagIds }) => {
-    assertCourseRootUnchanged(groupId, targetTagIds);
     new Set(targetTagIds).forEach((id) => detach(roots(groupId), id));
     return null;
   },
   moveTags: async ({ groupId, targetTagIds, newParentId }) => {
-    assertCourseRootUnchanged(groupId, targetTagIds);
     const target = children(newParentId, groupId);
     const moving = Array.from(new Set(targetTagIds)).map((id) => requireTag(id, groupId));
     if (

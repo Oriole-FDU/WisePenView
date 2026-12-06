@@ -9,6 +9,7 @@ export const editorRegistry = {
   office: lazy(() => import('./Office')),
   html: lazy(() => import('./Html')),
   video: lazy(() => import('./Video')),
+  questionnaire: lazy(() => import('./QuestionnaireEditor')),
 } as const;
 
 export { resolveEditorKind } from './editorKind';

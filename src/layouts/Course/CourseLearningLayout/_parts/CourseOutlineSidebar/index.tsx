@@ -452,8 +452,9 @@ function CourseOutlineSidebar(props: CourseOutlineSidebarProps) {
                 if (!open) editor.cloudMount.close();
               }}
               onMount={(resourceIds) => {
-                if (!editor.cloudMount.target) return Promise.resolve();
-                return editor.cloudMount.submit(editor.cloudMount.target, resourceIds);
+                if (editor.cloudMount.target) {
+                  editor.cloudMount.submit(editor.cloudMount.target, resourceIds);
+                }
               }}
             />
           ) : null}

@@ -23,13 +23,7 @@ export const RESOURCE_TYPE = defineEnum([
 ] as const);
 
 /** 排序字段枚举 */
-export const RESOURCE_SORT_BY = defineEnum([
-  'UPDATE_TIME',
-  'CREATE_TIME',
-  'NAME',
-  'SIZE',
-  'TAG_RESOURCE_ORDER',
-] as const);
+export const RESOURCE_SORT_BY = defineEnum(['UPDATE_TIME', 'CREATE_TIME', 'NAME', 'SIZE'] as const);
 
 /** 排序方向枚举 */
 export const RESOURCE_SORT_DIR = defineEnum(['ASC', 'DESC'] as const);

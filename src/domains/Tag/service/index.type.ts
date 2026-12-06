@@ -18,6 +18,7 @@ export interface ITagService {
   getTagTree(groupId?: string, options?: GetTagTreeOptions): Promise<TagTreeNode[]>;
   /** 从已缓存的扁平索引中按 tagId 查找标签节点（需先调用 getTagTree） */
   getTagById(tagId: string, groupId?: string): TagTreeNode | undefined;
+  getGroupOutlineRootId(groupId?: string): Promise<string | undefined>;
   updateTag(params: TagUpdateRequest): Promise<void>;
   addTag(params: TagCreateRequest): Promise<string>;
   removeTags(params: RemoveTagsRequest): Promise<void>;
@@ -49,7 +50,6 @@ export interface TagCreateRequest {
 
 /** POST /resource/tag/changeTag */
 export interface TagUpdateRequest {
-  sortOrder?: number;
   groupId?: string;
   tagName?: string;
   tagDesc?: string;

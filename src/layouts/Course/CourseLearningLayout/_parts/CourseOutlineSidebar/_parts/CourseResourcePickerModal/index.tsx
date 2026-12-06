@@ -4,7 +4,6 @@ import AppModal from '@/components/base/AppModal';
 import { AppButton } from '@/components/base/Button';
 import type { DriveSelectionItem } from '@/components/business/Drive/_common/driveComponentModel';
 import DriveNavigator from '@/components/business/Drive/DriveNavigator';
-import { useApi } from '@/hooks/useApi';
 import { usePickerSelection } from '@/hooks/usePickerSelection';
 
 import type { CourseResourcePickerModalProps } from './index.type';
@@ -27,11 +26,6 @@ function CourseResourcePickerModal({
     onOpenChange(false);
   };
 
-  const { loading, run: mountResources } = useApi(() => onMount(selection.value), {
-    manual: true,
-    onSuccess: selection.clear,
-  });
-
   const handleSelectionChange = (items: DriveSelectionItem[]) => {
     selection.setValue(
       items
@@ -45,21 +39,20 @@ function CourseResourcePickerModal({
     <AppModal
       isOpen={isOpen}
       onOpenChange={(open) => {
-        if (!open && !loading) close();
+        if (!open) close();
       }}
       title={t('editor.outline.cloudPickerTitle')}
       description={t('editor.outline.cloudPickerDescription', { name: targetName })}
       size="md"
-      isDismissable={!loading}
       actions={
         <>
-          <AppButton variant="secondary" isDisabled={loading} onPress={close}>
+          <AppButton variant="secondary" onPress={close}>
             {t('editor.actions.cancel')}
           </AppButton>
           <AppButton
             variant="primary"
-            isDisabled={loading || !selection.canConfirm}
-            onPress={mountResources}
+            isDisabled={!selection.canConfirm}
+            onPress={() => onMount(selection.value)}
           >
             {t('editor.outline.mountSelected', { count: selection.count })}
           </AppButton>
@@ -71,7 +64,6 @@ function CourseResourcePickerModal({
           scope={{ type: 'personal' }}
           selectableTypes={['resource', 'link']}
           multiple
-          disabled={loading}
           onChange={handleSelectionChange}
         />
       </div>

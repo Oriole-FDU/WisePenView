@@ -3,16 +3,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCourseService } from '@/domains';
-import type { CourseOutlineNode } from '@/domains/Course';
-import type { CourseOutlineEditRequest } from '@/domains/Resource';
+import type { CourseOutlineEditRequest, CourseOutlineNode } from '@/domains/Course';
 import { useApi } from '@/hooks/useApi';
-import { createError, FRONTEND_CLIENT_ERROR, isWisePenError, reportError } from '@/utils/error';
-import { createUuid } from '@/utils/random/createUuid';
+import {
+  FRONTEND_CLIENT_ERROR,
+  isWisePenError,
+  parseErrorMessage,
+  reportError,
+} from '@/utils/error';
 
 import type { RefreshCourseOutline } from '../../../_common/resourcePages';
 import {
   buildResourceOrders,
-  collectCourseOutlineContainerIds,
   type CourseOutlineContainerNode,
   type CourseOutlineResourceTarget,
   findCourseOutlineContainerSiblings,
@@ -50,10 +52,12 @@ export const useCourseOutlineEditingController = ({
           targetTagId ? [{ nodeId: targetTagId, resourceId }] : []
         )
       : [];
-    void onMutated(
-      request.orders.map(({ tagId }) => tagId),
-      reveal
-    ).catch(() => undefined);
+    const affected = new Set(request.orders.map(({ tagId }) => tagId));
+    for (const { sourceTagId, targetTagId } of request.placements) {
+      if (sourceTagId) affected.add(sourceTagId);
+      if (targetTagId) affected.add(targetTagId);
+    }
+    void onMutated([...affected], reveal).catch(() => undefined);
   };
 
   const createChapterRequest = useApi(
@@ -148,18 +152,20 @@ export const useCourseOutlineEditingController = ({
       },
       onError: (error, [request]) => {
         const code = isWisePenError(error) ? error.code : undefined;
-        const conflict = code === 5328;
-        const invalid = code === 5329 || code === FRONTEND_CLIENT_ERROR.VALIDATION;
-        setPendingEdit(conflict || invalid ? undefined : request);
+        const conflict = code === FRONTEND_CLIENT_ERROR.COURSE_OUTLINE_EDIT_CONFLICT;
+        const invalid = code === FRONTEND_CLIENT_ERROR.VALIDATION;
+        const sortPending = code === FRONTEND_CLIENT_ERROR.COURSE_OUTLINE_SORT_PENDING;
+        const rejected = isWisePenError(error) && error.meta?.httpStatus === 400;
+        setPendingEdit(conflict || invalid || rejected ? undefined : request);
         const message = conflict
           ? 'outline.editConflict'
           : invalid
             ? 'outline.editInvalid'
-            : code === 5330
+            : sortPending
               ? 'outline.sortPending'
               : 'outline.editUnconfirmed';
-        setEditMessage(t(message));
-        refreshEditedResources(request, code === 5330);
+        setEditMessage(rejected ? parseErrorMessage(error) : t(message));
+        refreshEditedResources(request, sortPending);
       },
     }
   );
@@ -168,27 +174,18 @@ export const useCourseOutlineEditingController = ({
     placements: CourseOutlineEditRequest['placements'],
     dragOrder?: { tagId: string; resourceIds: string[] }
   ) => {
-    if (pendingEdit || resourceEdit.loading) return;
+    if (editMessage || resourceEdit.loading) return;
     setEditMessage(undefined);
     resourceEdit.run({
       groupId: courseId,
-      requestId: createUuid(),
       placements,
       orders: buildResourceOrders(nodes, placements, dragOrder),
     });
   };
 
-  const mount = async (target: CourseOutlineContainerNode, selectedIds: string[]) => {
+  const mount = (target: CourseOutlineContainerNode, selectedIds: string[]) => {
     const resourceIds = [...new Set(selectedIds)];
-    const bindings = await courseService.getOutlineResourceBindings(courseId, resourceIds);
-    const placements = resourceIds.map((resourceId) => {
-      const expectedTagIds = bindings[resourceId];
-      if (!expectedTagIds) {
-        throw createError({ code: FRONTEND_CLIENT_ERROR.VALIDATION, source: 'client' });
-      }
-      return { resourceId, targetTagId: target.nodeId, expectedTagIds };
-    });
-    beginEdit(placements);
+    beginEdit(resourceIds.map((resourceId) => ({ resourceId, targetTagId: target.nodeId })));
     setCloudTarget(undefined);
   };
 
@@ -219,14 +216,7 @@ export const useCourseOutlineEditingController = ({
     if (!removeTarget) return;
     const { node, parentId } = removeTarget;
     const expectedTagIds = node.currentTagIds ?? [parentId];
-    const chapterIds = collectCourseOutlineContainerIds(nodes);
-    const targetTagId =
-      node.mainTagId === parentId
-        ? expectedTagIds.find((tagId) => tagId !== parentId && chapterIds.has(tagId))
-        : undefined;
-    beginEdit([
-      { resourceId: node.resourceId, sourceTagId: parentId, targetTagId, expectedTagIds },
-    ]);
+    beginEdit([{ resourceId: node.resourceId, sourceTagId: parentId, expectedTagIds }]);
     setRemoveTarget(undefined);
   };
 
@@ -288,7 +278,7 @@ export const useCourseOutlineEditingController = ({
     resourceEdit: {
       message: editMessage,
       pending: Boolean(pendingEdit),
-      busy: Boolean(pendingEdit) || resourceEdit.loading,
+      busy: Boolean(editMessage) || resourceEdit.loading,
       loading: resourceEdit.loading,
       retry: () => {
         if (pendingEdit && !resourceEdit.loading) resourceEdit.run(pendingEdit);

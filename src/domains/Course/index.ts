@@ -20,4 +20,5 @@ export {
   isCourseFinalAssessmentType,
   isCourseWeekPattern,
 } from './enum';
+export { getCourseOutlineRootId } from './model/courseMetadata';
 export type * from './service/index.type';

@@ -9,7 +9,7 @@ export interface IResourceAccessService {
 }
 
 export type ResourcePermissionResourceType =
-  'note' | 'drawio' | 'file' | 'skill' | 'agent' | 'html' | 'video';
+  'note' | 'drawio' | 'file' | 'skill' | 'agent' | 'html' | 'video' | 'questionnaire';
 
 export interface GetResourcePermissionOverviewRequest {
   resourceId: string;

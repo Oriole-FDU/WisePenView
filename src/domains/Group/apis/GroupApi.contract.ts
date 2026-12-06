@@ -11,7 +11,6 @@ import {
   ChangeGroupConfigApiRequestSchema,
   ChangeGroupMemberRoleApiRequestSchema,
   ChangeGroupMemberTokenLimitApiRequestSchema,
-  CreateCourseApiRequestSchema,
   GetAllMyGroupTokenInfoApiRequestSchema,
   GetAllMyGroupTokenInfoApiResponseSchema,
   GetGroupConfigApiRequestSchema,
@@ -68,19 +67,6 @@ export const AddGroupApiContract = defineApiContract({
   request: AddGroupApiRequestSchema,
   response: JavaLongIdSchema,
 });
-
-export const CreateCourseApiContract = defineApiContract({
-  name: 'CreateCourseApi',
-  endpoint: '/group/createCourse',
-  method: 'POST',
-  requestPlacement: 'body',
-  transport: 'json',
-  request: CreateCourseApiRequestSchema,
-  response: JavaLongIdSchema,
-});
-
-export type CreateCourseApiRequest = ApiContractRequest<typeof CreateCourseApiContract>;
-export type CreateCourseApiResponse = ApiContractResponse<typeof CreateCourseApiContract>;
 
 export const ChangeGroupApiContract = defineApiContract({
   name: 'ChangeGroupApi',

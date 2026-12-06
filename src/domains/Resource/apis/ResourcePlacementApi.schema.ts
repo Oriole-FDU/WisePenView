@@ -2,43 +2,6 @@ import { z } from 'zod';
 
 import { JavaLongIdSchema, OpaqueIdSchema } from '@/apis/schema';
 
-const CourseOutlineBindingApiRequestSchema = z.strictObject({
-  groupId: JavaLongIdSchema,
-  resourceIds: z.array(OpaqueIdSchema).min(1),
-});
-
-const CourseOutlineBindingApiResponseSchema = z.record(OpaqueIdSchema, z.array(OpaqueIdSchema));
-
-const EditCourseOutlineApiRequestSchema = z.strictObject({
-  groupId: JavaLongIdSchema,
-  requestId: z.uuid(),
-  placements: z
-    .array(
-      z.strictObject({
-        resourceId: OpaqueIdSchema,
-        sourceTagId: OpaqueIdSchema.optional(),
-        targetTagId: OpaqueIdSchema.optional(),
-        expectedTagIds: z.array(OpaqueIdSchema),
-      })
-    )
-    .min(1),
-  orders: z
-    .array(
-      z.strictObject({
-        tagId: OpaqueIdSchema,
-        expectedResourceIds: z.array(OpaqueIdSchema),
-        orderedResourceIds: z.array(OpaqueIdSchema),
-      })
-    )
-    .min(1),
-});
-
-export {
-  CourseOutlineBindingApiRequestSchema,
-  CourseOutlineBindingApiResponseSchema,
-  EditCourseOutlineApiRequestSchema,
-};
-
 const ResourceIdsSchema = z.array(OpaqueIdSchema).min(1);
 
 export const SetPersonalResourcesPathTagApiRequestSchema = z.strictObject({

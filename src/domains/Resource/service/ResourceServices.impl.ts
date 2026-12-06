@@ -32,6 +32,11 @@ const getUserResources = async (params: GetUserResourcesRequest): Promise<Resour
   return requestResourceItemList(params);
 };
 
+const getResourceBaseInfo = async (resourceId: string) => {
+  const data = await ResourceItemApi.getResourceBaseInfo({ resourceId });
+  return ResourceServicesMap.mapResourceBaseInfoFromApi(data);
+};
+
 const getGroupResources = async (params: GetGroupResourceRequest): Promise<ResourceListPage> => {
   return requestResourceItemList(params, { groupId: params.groupId });
 };
@@ -87,6 +92,7 @@ const globalSearch = async (params: SearchQueryRequest): Promise<SearchResultPag
 };
 
 export const createResourceServices = (): IResourceService => ({
+  getResourceBaseInfo,
   getUserResources,
   getGroupResources,
   renameResource,
@@ -95,10 +101,6 @@ export const createResourceServices = (): IResourceService => ({
   movePersonalResourcesToTrash,
   replacePersonalNormalTags,
   mountResourcesToGroup,
-  getCourseOutlineBindings: (params) => ResourcePlacementApi.getCourseOutlineBindings(params),
-  editCourseOutline: async (params) => {
-    await ResourcePlacementApi.editCourseOutline(params);
-  },
   unmountResourcesToGroup,
   moveResourcesInGroup,
   globalSearch,

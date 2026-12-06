@@ -54,7 +54,6 @@ const sortTagTreeNodes = (nodes: TagTreeNode[]): TagTreeNode[] =>
 const mapTagTreeNodeFromApi = (node: GetTagTreeApiResponse[number]): TagTreeNode => {
   return {
     tagId: node.tagId,
-    courseOutlineRoot: node.courseOutlineRoot,
     tagName: node.tagName,
     groupId: node.groupId,
     tagDesc: node.tagDesc ?? undefined,
@@ -97,7 +96,6 @@ const mapAddTagRequest = (params: TagCreateRequest): AddTagApiRequest => ({
 const mapUpdateTagRequest = (params: TagUpdateRequest): ChangeTagApiRequest => ({
   groupId: params.groupId,
   targetTagId: params.targetTagId,
-  sortOrder: params.sortOrder,
   tagName: params.tagName,
   tagDesc: params.tagDesc,
   tagIcon: params.tagIcon,

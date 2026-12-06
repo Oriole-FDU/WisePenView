@@ -28,7 +28,12 @@ import type { ResourceItem } from '@/domains/Resource';
 import { type TagMetaInfo, type TagTreeNode } from '@/domains/Tag';
 import { isPlainRecord } from '@/utils/type/typeGuards';
 
-const COURSE_META_SCHEMA = 'wisepen.course.v1';
+import {
+  COURSE_META_SCHEMA,
+  getCourseMetadata,
+  getCourseOutlineRootId,
+} from '../model/courseMetadata';
+
 const COURSE_META_KEYS = new Set([
   'schema',
   'term',
@@ -175,8 +180,8 @@ const parseFinalAssessment = (value: unknown): CourseFinalAssessment | undefined
 };
 
 const parseCourseMeta = (groupMetaInfo: Record<string, unknown>): CourseMetaV1 => {
-  const raw = groupMetaInfo.course;
-  if (!isPlainRecord(raw) || raw.schema !== COURSE_META_SCHEMA) {
+  const raw = getCourseMetadata(groupMetaInfo);
+  if (!raw) {
     return { schema: COURSE_META_SCHEMA, term: '' };
   }
   return {
@@ -185,7 +190,7 @@ const parseCourseMeta = (groupMetaInfo: Record<string, unknown>): CourseMetaV1 =
     category: typeof raw.category === 'string' ? raw.category : undefined,
     startAt: typeof raw.startAt === 'string' ? raw.startAt : undefined,
     endAt: typeof raw.endAt === 'string' ? raw.endAt : undefined,
-    outlineRootTagId: typeof raw.outlineRootTagId === 'string' ? raw.outlineRootTagId : undefined,
+    outlineRootTagId: getCourseOutlineRootId(groupMetaInfo),
     learningObjectives: Array.isArray(raw.learningObjectives)
       ? raw.learningObjectives.filter((item): item is string => typeof item === 'string')
       : undefined,
@@ -217,6 +222,7 @@ const serializeCourseMeta = (
   groupMetaInfo: Record<string, unknown> = {}
 ): Record<string, unknown> => {
   const currentCourseMeta = isPlainRecord(groupMetaInfo.course) ? groupMetaInfo.course : {};
+  const outlineRootTagId = getCourseOutlineRootId(groupMetaInfo);
   const unknownCourseMeta = Object.fromEntries(
     Object.entries(currentCourseMeta).filter(([key]) => !COURSE_META_KEYS.has(key))
   );
@@ -229,6 +235,7 @@ const serializeCourseMeta = (
       ...(params.category !== undefined ? { category: params.category } : {}),
       ...(params.startAt ? { startAt: params.startAt } : {}),
       ...(params.endAt ? { endAt: params.endAt } : {}),
+      ...(outlineRootTagId ? { outlineRootTagId } : {}),
       ...(params.learningObjectives ? { learningObjectives: params.learningObjectives } : {}),
       ...(params.meetings ? { meetings: params.meetings } : {}),
       ...(params.assessmentItems ? { assessmentItems: params.assessmentItems } : {}),
@@ -308,6 +315,7 @@ export const CourseServicesMap = {
   mapCourseOutlineNodes,
   mapCourseOutlineResourceNodes,
   mapCourseOutlineEditorNodes,
+  getCourseOutlineResourceOrder,
   calculateCourseOutlineProgress,
   mapGroupToCourseSummary,
   mapGroupToCourseDetail,
