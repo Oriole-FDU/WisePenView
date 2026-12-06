@@ -64,7 +64,7 @@ const enUSQuestionnaire = {
     discard: 'Discard and leave',
   },
   result: {
-    title: 'Submission details',
+    title: 'Answer review',
     redo: 'Try again',
     summary: 'Correct: {{correct}} / {{total}}',
     correct: 'Correct',
