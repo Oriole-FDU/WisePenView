@@ -1,5 +1,3 @@
-import { memo } from 'react';
-
 import AssistantMessage from './_parts/AssistantMessage';
 import UserMessage from './_parts/User';
 import type { MessageProps } from './index.type';
@@ -9,4 +7,4 @@ function Message({ message, model, streaming, fullWidth }: MessageProps) {
   return <AssistantMessage message={message} model={model} streaming={streaming} />;
 }
 
-export default memo(Message);
+export default Message;

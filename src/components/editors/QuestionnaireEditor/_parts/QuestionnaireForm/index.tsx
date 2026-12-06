@@ -29,10 +29,17 @@ export default function QuestionnaireForm({
       : {
           questions: [],
           correctCount: 0,
-          supportedQuestionCount: 0,
+          gradedQuestionCount: 0,
           ungradedQuestionCount: 0,
         };
-    return <QuestionnaireResult resourceName={resourceName} review={review} />;
+    return (
+      <QuestionnaireResult
+        resourceName={resourceName}
+        review={review}
+        canRedo={controller.canRedo}
+        onRedo={controller.handleRedo}
+      />
+    );
   }
 
   return (
