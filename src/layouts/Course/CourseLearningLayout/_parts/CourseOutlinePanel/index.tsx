@@ -165,7 +165,13 @@ function CourseOutlinePanel({
     const completed = resource && node.read;
     const children = resource ? [] : node.children;
     const page = resourcePageStateMap.get(node.nodeId);
-    const hasPageRow = !resource && Boolean(page?.loading || page?.failed || page?.nextCursor);
+    const isExpanded = !resource && displayedExpandedKeys.has(node.nodeId);
+    const loadingFirstPage = !resource && page?.loading && !page.loaded && !page.retrying;
+    const showChapterSpinner = isExpanded && loadingFirstPage;
+    const hasPageRow =
+      !resource &&
+      Boolean((page?.loading && !loadingFirstPage) || page?.failed || page?.nextCursor);
+    const hasEmptyRow = !resource && page?.loaded && children.length === 0;
     const childAncestors = depth > 0 ? [...ancestors, !last] : [];
     const onPath = selectedPath.has(node.nodeId);
     const selectedChildIndex = children.findLastIndex((child) => selectedPath.has(child.nodeId));
@@ -186,7 +192,7 @@ function CourseOutlinePanel({
         className={resource ? styles.resource : styles.chapter}
       >
         <TreeItemContent>
-          {({ isExpanded, hasChildItems }) => (
+          {({ hasChildItems }) => (
             <>
               {renderGuides(
                 depth,
@@ -211,7 +217,7 @@ function CourseOutlinePanel({
                 }
                 aria-expanded={resource ? undefined : isExpanded}
               >
-                {!resource && isExpanded ? (
+                {isExpanded && (children.length > 0 || hasPageRow || hasEmptyRow) ? (
                   <svg
                     className={styles.childGuide}
                     viewBox="0 0 1 1"
@@ -226,8 +232,8 @@ function CourseOutlinePanel({
                   </svg>
                 ) : null}
                 {hasChildItems ? (
-                  <span className={styles.toggle} aria-hidden>
-                    <svg className={styles.toggleRing} viewBox="0 0 22 22">
+                  <span className={styles.toggle} aria-hidden={!showChapterSpinner}>
+                    <svg className={styles.toggleRing} viewBox="0 0 22 22" aria-hidden>
                       <circle
                         className={styles.guideStroke}
                         cx="11"
@@ -236,7 +242,13 @@ function CourseOutlinePanel({
                         vectorEffect="non-scaling-stroke"
                       />
                     </svg>
-                    {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                    {showChapterSpinner ? (
+                      <Spin size="small" />
+                    ) : isExpanded ? (
+                      <ChevronDown size={14} />
+                    ) : (
+                      <ChevronRight size={14} />
+                    )}
                   </span>
                 ) : (
                   <span className={styles.toggleSpacer} />
@@ -297,7 +309,7 @@ function CourseOutlinePanel({
               </AppButton>
             </TreeItemContent>
           </TreeItem>
-        ) : !resource && page?.loaded && children.length === 0 ? (
+        ) : hasEmptyRow ? (
           <TreeItem
             key="empty-chapter"
             id={'course-outline-empty:' + node.nodeId}

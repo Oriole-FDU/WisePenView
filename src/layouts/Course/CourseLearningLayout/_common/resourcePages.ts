@@ -11,7 +11,7 @@ export type RefreshCourseOutline = (
 ) => Promise<void>;
 
 type PageEntry =
-  | { status: 'loading'; result: Promise<CourseOutlineResourcePage | undefined> }
+  | { status: 'loading'; result: Promise<CourseOutlineResourcePage | undefined>; retrying: boolean }
   | { status: 'ready'; page: CourseOutlineResourcePage }
   | { status: 'failed' };
 
@@ -102,7 +102,11 @@ export function createCourseResourcePages(
         return undefined;
       }
     });
-    const request: PageEntry = { status: 'loading', result };
+    const request: PageEntry = {
+      status: 'loading',
+      result,
+      retrying: existing?.status === 'failed',
+    };
     setPage(nodeId, pageId, request);
     return result;
   };
