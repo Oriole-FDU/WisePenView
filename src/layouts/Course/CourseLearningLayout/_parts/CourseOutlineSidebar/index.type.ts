@@ -18,7 +18,7 @@ export interface CourseOutlineSidebarProps {
   resourcePageStateMap: Map<string, CourseOutlineResourcePageState>;
   onSearchQueryChange: (value: string) => void;
   onSelectNode: (nodeId: string) => void;
-  onOpenCourseHome: () => void;
+  onOpenCourseHome?: () => void;
   onExpandNode: (nodeId: string) => void;
   onLoadMoreResources: (nodeId: string) => void;
   onRefresh: RefreshCourseOutline;

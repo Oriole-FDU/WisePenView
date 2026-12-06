@@ -3,6 +3,7 @@ import type { CourseOutlineNode, CourseOutlineResourceNode } from '@/domains/Cou
 export interface CourseOutlineResourcePageState {
   loaded: boolean;
   loading: boolean;
+  retrying: boolean;
   loadedCount: number;
   total: number;
   nextCursor?: string;

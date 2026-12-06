@@ -64,6 +64,7 @@ export const useCourseLearningNavigationController = (course: CourseOutlineRefer
       const pageState: CourseOutlineResourcePageState = {
         loaded: false,
         loading: false,
+        retrying: false,
         failed: false,
         loadedCount: 0,
         total: 0,
@@ -83,6 +84,7 @@ export const useCourseLearningNavigationController = (course: CourseOutlineRefer
           pageState.nextCursor = entry.page.nextCursor;
         } else if (entry.status === 'loading') {
           pageState.loading = true;
+          pageState.retrying ||= entry.retrying;
         } else {
           pageState.failed = true;
           pageState.failedCursor = cursor;

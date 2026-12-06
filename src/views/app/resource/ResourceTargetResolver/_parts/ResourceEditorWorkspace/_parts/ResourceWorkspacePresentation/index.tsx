@@ -24,6 +24,7 @@ export default function ResourceWorkspacePresentation({
   target,
   store,
   children,
+  renderContent,
 }: ResourceWorkspacePresentationProps) {
   const { t } = useTranslation('workspace');
   const host = useResourceHostContext();
@@ -84,14 +85,30 @@ export default function ResourceWorkspacePresentation({
    * cleanup：没有订阅或延迟任务，无需清理。
    */
   useEffect(() => {
-    if (!hasPresentation) return;
+    if (renderContent || !hasPresentation) return;
     if (
       (activePanelId === 'inlineComment' && !inlineCommentAvailable) ||
       (activePanelId === 'interact' && !interactAvailable)
     ) {
       closePanel();
     }
-  }, [activePanelId, closePanel, hasPresentation, inlineCommentAvailable, interactAvailable]);
+  }, [
+    activePanelId,
+    closePanel,
+    hasPresentation,
+    inlineCommentAvailable,
+    interactAvailable,
+    renderContent,
+  ]);
+
+  if (renderContent) {
+    return (
+      <>
+        {chat ? <ResourceChatBinding resourceId={target.resourceId} {...chat} /> : null}
+        {renderContent(children, presentation)}
+      </>
+    );
+  }
 
   return (
     <>

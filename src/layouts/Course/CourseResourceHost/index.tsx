@@ -15,6 +15,7 @@ function CourseResourceHost({
   courseId,
   target,
   fallbackHeader,
+  renderContent,
   onTargetChange,
   onClose,
 }: CourseResourceHostProps) {
@@ -62,6 +63,7 @@ function CourseResourceHost({
     <ResourceHostProvider value={resourceHostContext}>
       <ResourceTargetResolver
         target={effectiveTarget}
+        renderContent={renderContent}
         onTargetChange={(next) => void changeTarget(next)}
         onClose={onClose}
       />
