@@ -55,7 +55,11 @@
   outline: none;
 }
 .chapter {
-  margin-block: var(--space-md);
+  --tree-chapter-gap: var(--space-md);
+  margin-block: var(--tree-chapter-gap);
+}
+.chapter[data-expanded] {
+  --tree-chapter-gap: var(--space-xs);
 }
 .chapter:first-child {
   margin-block-start: 0;
@@ -106,13 +110,13 @@
 }
 .chapter .ancestorGuide,
 .chapter .branchGuide {
-  top: calc(-1 * var(--space-md));
-  height: calc(100% + 2 * var(--space-md));
+  top: calc(-1 * var(--tree-chapter-gap));
+  height: calc(100% + 2 * var(--tree-chapter-gap));
 }
 .childGuide {
   inset-inline-start: calc(var(--tree-row-inset) + var(--tree-toggle-size) / 2);
   top: calc(50% + var(--tree-toggle-size) / 2);
-  height: calc(50% - var(--tree-toggle-size) / 2 + var(--space-md));
+  height: calc(50% - var(--tree-toggle-size) / 2 + var(--tree-chapter-gap));
   color: var(--border-tertiary);
 }
 .chapter[data-outline-path] .childGuide {
