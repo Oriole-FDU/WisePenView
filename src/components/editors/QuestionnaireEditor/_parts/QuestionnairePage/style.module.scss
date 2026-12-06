@@ -1,0 +1,35 @@
+@use '@/styles/mixins/focusRing' as focusRing;
+
+.page {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.header h2 {
+  margin: 0;
+  font-size: var(--font-size-heading-2);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.header h2:focus-visible {
+  @include focusRing.appFocusRing();
+}
+
+.description {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.questions {
+  display: grid;
+  gap: var(--space-xl);
+}

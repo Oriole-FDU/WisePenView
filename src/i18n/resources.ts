@@ -10,6 +10,7 @@ import enUSGroup from './locales/en-US/group';
 import enUSMessage from './locales/en-US/message';
 import enUSNote from './locales/en-US/note';
 import enUSProfile from './locales/en-US/profile';
+import enUSQuestionnaire from './locales/en-US/questionnaire';
 import enUSResource from './locales/en-US/resource';
 import enUSShell from './locales/en-US/shell';
 import enUSSkill from './locales/en-US/skill';
@@ -29,6 +30,7 @@ import zhCNGroup from './locales/zh-CN/group';
 import zhCNMessage from './locales/zh-CN/message';
 import zhCNNote from './locales/zh-CN/note';
 import zhCNProfile from './locales/zh-CN/profile';
+import zhCNQuestionnaire from './locales/zh-CN/questionnaire';
 import zhCNResource from './locales/zh-CN/resource';
 import zhCNShell from './locales/zh-CN/shell';
 import zhCNSkill from './locales/zh-CN/skill';
@@ -56,6 +58,7 @@ export const I18N_NAMESPACES = {
   MESSAGE: 'message',
   WALLET: 'wallet',
   PROFILE: 'profile',
+  QUESTIONNAIRE: 'questionnaire',
   WORKSPACE: 'workspace',
   NOTE: 'note',
   AGENT: 'agent',
@@ -81,6 +84,7 @@ export const resources = {
     [I18N_NAMESPACES.MESSAGE]: zhCNMessage,
     [I18N_NAMESPACES.WALLET]: zhCNWallet,
     [I18N_NAMESPACES.PROFILE]: zhCNProfile,
+    [I18N_NAMESPACES.QUESTIONNAIRE]: zhCNQuestionnaire,
     [I18N_NAMESPACES.WORKSPACE]: zhCNWorkspace,
     [I18N_NAMESPACES.NOTE]: zhCNNote,
     [I18N_NAMESPACES.AGENT]: zhCNAgent,
@@ -102,6 +106,7 @@ export const resources = {
     [I18N_NAMESPACES.MESSAGE]: enUSMessage,
     [I18N_NAMESPACES.WALLET]: enUSWallet,
     [I18N_NAMESPACES.PROFILE]: enUSProfile,
+    [I18N_NAMESPACES.QUESTIONNAIRE]: enUSQuestionnaire,
     [I18N_NAMESPACES.WORKSPACE]: enUSWorkspace,
     [I18N_NAMESPACES.NOTE]: enUSNote,
     [I18N_NAMESPACES.AGENT]: enUSAgent,

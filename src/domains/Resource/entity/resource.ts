@@ -16,6 +16,7 @@ export type ResourceIconType =
   | 'drawio'
   | 'skill'
   | 'agent'
+  | 'questionnaire'
   | 'html';
 
 export interface ResourceTagInfo {

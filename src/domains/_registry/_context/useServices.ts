@@ -14,6 +14,7 @@ import type { IInlineCommentService } from '@/domains/InlineComment';
 import type { IMediaService } from '@/domains/Media';
 import type { IMessageService } from '@/domains/Message';
 import type { INoteService } from '@/domains/Note';
+import type { IQuestionnaireService } from '@/domains/Questionnaire';
 import type { IResourceService } from '@/domains/Resource';
 import type { IResourceAccessService } from '@/domains/ResourceAccess';
 import type { IResourceCommentService } from '@/domains/ResourceComment';
@@ -56,6 +57,8 @@ export const useInlineCommentService = (): IInlineCommentService =>
 export const useMediaService = (): IMediaService => useServicesContext().mediaService;
 export const useMessageService = (): IMessageService => useServicesContext().messageService;
 export const useNoteService = (): INoteService => useServicesContext().noteService;
+export const useQuestionnaireService = (): IQuestionnaireService =>
+  useServicesContext().questionnaireService;
 export const useResourceAccessService = (): IResourceAccessService =>
   useServicesContext().resourceAccessService;
 export const useResourceCommentService = (): IResourceCommentService =>

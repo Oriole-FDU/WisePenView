@@ -214,6 +214,15 @@ const enUSErrors = {
     '7241': 'Storage provider callback signature verification failed.',
     '8111': 'Resource does not exist.',
     '8121': 'No permission to access or operate this resource.',
+    // Questionnaire
+    '10111': 'Questionnaire does not exist.',
+    '10211': 'The current questionnaire version does not exist.',
+    '10221': 'The current questionnaire version cannot be filled.',
+    '10521': 'You do not have permission to fill this questionnaire.',
+    '10621': 'The questionnaire is not open for responses yet.',
+    '10623': 'The questionnaire is closed for responses.',
+    '10625': 'You have reached the submission limit for this questionnaire.',
+    '10631': 'The response does not satisfy the current question requirements.',
     '99111': 'Task does not exist.',
   },
   page: {
