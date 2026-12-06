@@ -22,7 +22,7 @@ const unavailable = async (..._args: unknown[]): Promise<never> => {
 const COURSE_RESOURCE_PAGE_SIZE = 50;
 
 const wasRejected = (error: unknown): boolean =>
-  isWisePenError(error) && error.meta?.httpStatus === 400;
+  isWisePenError(error) && (error.meta?.httpStatus === 400 || error.meta?.httpStatus === 403);
 
 const creationPending = () =>
   createError({ code: FRONTEND_CLIENT_ERROR.COURSE_CREATION_PENDING, source: 'client' });
