@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/base/Button';
 import ResourceInteractionPanel from '@/components/business/Resource/ResourceInteractionPanel';
 import { WorkspacePanelHeader } from '@/components/business/WorkspacePanel';
+import { COURSE_ROLE } from '@/domains/Course';
 import { clearFrontendStates, FRONTEND_STATE_SOURCE, setFrontendStates } from '@/frontendState';
 import {
   ResourceChatBindingProvider,
@@ -29,7 +30,9 @@ import CourseResourceHost from '../CourseResourceHost';
 import type { CourseOutlineTab } from './_common/outlinePanel.type';
 import { useCourseLearningNavigationController } from './_hooks/useCourseLearningNavigationController';
 import CourseOutlineHeader from './_parts/CourseOutlineHeader';
+import CourseOutlineOverview from './_parts/CourseOutlineOverview';
 import CourseOutlinePanel from './_parts/CourseOutlinePanel';
+import CourseOutlineSidebar from './_parts/CourseOutlineSidebar';
 import CourseOutlineState from './_parts/CourseOutlineState';
 import styles from './style.module.scss';
 
@@ -50,8 +53,14 @@ function CourseLearningLayoutContent() {
   const { requestExit, snapshot: editorSnapshot } = useResourceEditor();
   const resourceChatContext = useResourceChatContextStore((state) => state.context);
   const [tab, setTab] = useState<CourseOutlineTab>('outline');
+  const [editingOutline, setEditingOutline] = useState(false);
   const selectedNode = navigation.selectedNode;
   const resource = selectedNode?.nodeType === 'RESOURCE' ? selectedNode : undefined;
+  const chapter = selectedNode?.nodeType !== 'RESOURCE' ? selectedNode : undefined;
+  const chapterPage = chapter && navigation.resourcePageStateMap.get(chapter.nodeId);
+  const isTeacher = course.myRole === COURSE_ROLE.TEACHER;
+  const canEditOutline =
+    isTeacher && navigation.status === 'ready' && !navigation.loading && !navigation.error;
   const currentSnapshot =
     editorSnapshot?.openedResource.resourceId === resource?.resourceId ? editorSnapshot : undefined;
   const resourceAvailable = Boolean(resource && currentSnapshot && !currentSnapshot.error);
@@ -145,6 +154,29 @@ function CourseLearningLayoutContent() {
                   }
                 }}
               />
+              {resource ? (
+                <div className={styles.resourceNavigation}>
+                  {navigation.nextResource.failed ? (
+                    <span role="status">{t('outline.nextResourceFailed')}</span>
+                  ) : null}
+                  {navigation.nextResource.atEnd ? (
+                    <span role="status">{t('outline.noNextResource')}</span>
+                  ) : null}
+                  <AppButton
+                    variant="secondary"
+                    size="sm"
+                    isDisabled={navigation.nextResource.atEnd}
+                    isPending={navigation.nextResource.loading}
+                    onPress={() => changeResource(navigation.nextResource.run)}
+                  >
+                    {t(
+                      navigation.nextResource.failed
+                        ? 'outline.retryNextResource'
+                        : 'outline.nextResource'
+                    )}
+                  </AppButton>
+                </div>
+              ) : null}
               <div className={styles.stageRow}>
                 {resource ? (
                   <CourseResourceHost
@@ -203,6 +235,21 @@ function CourseLearningLayoutContent() {
                       );
                     }}
                   />
+                ) : chapter && chapter.nodeId === navigation.selectedChapterId ? (
+                  <CourseOutlineOverview
+                    key={chapter.nodeId}
+                    courseId={course.courseId}
+                    node={chapter}
+                    resources={navigation.selectedResources}
+                    editable={canEditOutline && editingOutline}
+                    onOpenResource={(id) => changeResource(() => navigation.openOutlineNode(id))}
+                    onSaved={refresh}
+                    resourceTotal={chapterPage?.loaded ? chapterPage.total : undefined}
+                    loadingResources={Boolean(chapterPage?.loading)}
+                    canLoadMore={Boolean(chapterPage?.nextCursor || chapterPage?.failed)}
+                    resourcesFailed={Boolean(chapterPage?.failed)}
+                    onLoadMore={() => navigation.loadMoreOutlineResources(chapter.nodeId)}
+                  />
                 ) : (
                   state
                 )}
@@ -219,6 +266,19 @@ function CourseLearningLayoutContent() {
                     title={t('outlineView.catalogue')}
                     closeLabel={t('outlineView.close')}
                     onClose={closePanel}
+                    actions={
+                      canEditOutline || editingOutline ? (
+                        <AppButton
+                          variant="ghost"
+                          size="sm"
+                          onPress={() => setEditingOutline((current) => !current)}
+                        >
+                          {t(
+                            editingOutline ? 'outlineView.viewOutline' : 'outlineView.editOutline'
+                          )}
+                        </AppButton>
+                      ) : undefined
+                    }
                   />
                 ) : null}
                 <div className={styles.sidebarBody}>
@@ -245,8 +305,8 @@ function CourseLearningLayoutContent() {
                   </div>
                   <div
                     className={[styles.panelContent, styles.outlineContent].join(' ')}
-                    hidden={visibleTab !== 'outline'}
-                    inert={visibleTab !== 'outline'}
+                    hidden={visibleTab !== 'outline' || editingOutline}
+                    inert={visibleTab !== 'outline' || editingOutline}
                   >
                     <CourseOutlinePanel
                       nodes={navigation.visibleNodes}
@@ -273,6 +333,34 @@ function CourseLearningLayoutContent() {
                       onLoadMore={navigation.loadMoreOutlineResources}
                     />
                   </div>
+                  {isTeacher ? (
+                    <div
+                      className={styles.panelContent}
+                      hidden={visibleTab !== 'outline' || !editingOutline}
+                      inert={visibleTab !== 'outline' || !editingOutline}
+                    >
+                      <CourseOutlineSidebar
+                        courseId={course.courseId}
+                        courseName={course.name}
+                        editable={canEditOutline && editingOutline}
+                        nodes={navigation.visibleNodes}
+                        allNodes={navigation.outlineNodes}
+                        selectedNodeId={selectedNode?.nodeId}
+                        selectedChapterId={navigation.selectedChapterId}
+                        searchQuery={navigation.searchQuery}
+                        status={navigation.status}
+                        loading={navigation.loading}
+                        error={navigation.error}
+                        resourcePageStateMap={navigation.resourcePageStateMap}
+                        onSearchQueryChange={navigation.setSearchQuery}
+                        onSelectNode={(id) => changeResource(() => navigation.openOutlineNode(id))}
+                        onExpandNode={navigation.expandOutlineNode}
+                        onLoadMoreResources={navigation.loadMoreOutlineResources}
+                        onRefresh={navigation.refresh}
+                        onRetry={refresh}
+                      />
+                    </div>
+                  ) : null}
                 </div>
               </aside>
             </WorkspacePanelPortal>

@@ -119,6 +119,8 @@ const enUSCourse = {
     panels: 'Course panels',
     refresh: 'Refresh outline',
     catalogue: 'Catalogue',
+    editOutline: 'Edit outline',
+    viewOutline: 'View catalogue',
     comments: 'Comments',
     chat: 'Chat',
     sidebar: 'Course sidebar',

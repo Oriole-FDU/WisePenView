@@ -6,7 +6,7 @@ import AppModal from '@/components/base/AppModal';
 import { AppButton } from '@/components/base/Button';
 import { FormField, Input, TextArea } from '@/components/base/Input';
 import { useCourseService } from '@/domains';
-import type { CreateCourseRequest } from '@/domains/Course';
+import type { CourseCreationProgress, CreateCourseRequest } from '@/domains/Course';
 import { useApi } from '@/hooks/useApi';
 import { createUuid } from '@/utils/random/createUuid';
 
@@ -38,17 +38,27 @@ function CreateCourseModal({ isOpen, onOpenChange, onCreated }: CreateCourseModa
   const { t } = useTranslation(['course', 'common']);
   const courseService = useCourseService();
   const [form, setForm] = useState<CourseCreateFormValues>(DEFAULT_FORM_VALUES);
-  const [pending, setPending] = useState<CreateCourseRequest>();
-  const request = useApi((payload: CreateCourseRequest) => courseService.createCourse(payload), {
-    manual: true,
-    onSuccess: (courseId) => {
-      setPending(undefined);
-      toast.success(t('create.success'));
-      setForm(DEFAULT_FORM_VALUES);
-      onOpenChange(false);
-      onCreated(courseId);
-    },
-  });
+  const [pending, setPending] = useState<{
+    payload: CreateCourseRequest;
+    progress: CourseCreationProgress;
+  }>();
+  const request = useApi(
+    (attempt: NonNullable<typeof pending>) =>
+      courseService.createCourse(attempt.payload, attempt.progress),
+    {
+      manual: true,
+      onSuccess: (courseId) => {
+        setPending(undefined);
+        toast.success(t('create.success'));
+        setForm(DEFAULT_FORM_VALUES);
+        onOpenChange(false);
+        onCreated(courseId);
+      },
+      onErrorEffect: (_error, [attempt]) => {
+        if (!attempt.progress.groupSubmitted) setPending(undefined);
+      },
+    }
+  );
 
   const handleCreate = () => {
     if (!form.name.trim() || !form.description.trim() || !form.term.trim()) {
@@ -56,9 +66,12 @@ function CreateCourseModal({ isOpen, onOpenChange, onCreated }: CreateCourseModa
       return;
     }
     if (request.loading) return;
-    const payload = pending ?? { requestId: createUuid(), ...toCreateCourseRequest(form) };
-    setPending(payload);
-    request.run(payload);
+    const attempt = pending ?? {
+      payload: { requestId: createUuid(), ...toCreateCourseRequest(form) },
+      progress: {},
+    };
+    setPending(attempt);
+    request.run(attempt);
   };
 
   return (

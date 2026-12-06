@@ -17,6 +17,7 @@ export {
   useMediaService,
   useMessageService,
   useNoteService,
+  useQuestionnaireService,
   useResourceAccessService,
   useResourceCommentService,
   useResourceFavoriteService,

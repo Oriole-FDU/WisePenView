@@ -1,11 +1,6 @@
-import type { ApiContractRequest, ApiContractResponse } from '@/apis/contract';
 import { defineApiContract } from '@/apis/contract';
-import { EmptyApiResponseSchema } from '@/apis/schema';
 
 import {
-  CourseOutlineBindingApiRequestSchema,
-  CourseOutlineBindingApiResponseSchema,
-  EditCourseOutlineApiRequestSchema,
   MountResourcesToGroupApiRequestSchema,
   MovePersonalResourcesToTrashApiRequestSchema,
   MoveResourcesInGroupApiRequestSchema,
@@ -74,31 +69,3 @@ export const MoveResourcesInGroupApiContract = defineApiContract({
   request: MoveResourcesInGroupApiRequestSchema,
   response: ResourcePlacementApiResponseSchema,
 });
-
-export const GetCourseOutlineBindingsApiContract = defineApiContract({
-  name: 'GetCourseOutlineBindingsApi',
-  method: 'POST',
-  endpoint: '/resource/placement/getCourseOutlineBindings',
-  requestPlacement: 'body',
-  transport: 'json',
-  request: CourseOutlineBindingApiRequestSchema,
-  response: CourseOutlineBindingApiResponseSchema,
-});
-
-export const EditCourseOutlineApiContract = defineApiContract({
-  name: 'EditCourseOutlineApi',
-  method: 'POST',
-  endpoint: '/resource/placement/editCourseOutline',
-  requestPlacement: 'body',
-  transport: 'json',
-  request: EditCourseOutlineApiRequestSchema,
-  response: EmptyApiResponseSchema,
-});
-
-export type GetCourseOutlineBindingsApiRequest = ApiContractRequest<
-  typeof GetCourseOutlineBindingsApiContract
->;
-export type GetCourseOutlineBindingsApiResponse = ApiContractResponse<
-  typeof GetCourseOutlineBindingsApiContract
->;
-export type EditCourseOutlineApiRequest = ApiContractRequest<typeof EditCourseOutlineApiContract>;

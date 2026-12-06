@@ -1,5 +1,6 @@
 import {
   Bot,
+  ClipboardList,
   CodeXml,
   File,
   FileCode,
@@ -30,6 +31,7 @@ const COLOR_NOTE = 'var(--resource-icon-note)';
 const COLOR_DRAWIO = 'var(--resource-icon-drawio)';
 const COLOR_SKILL = 'var(--resource-icon-skill)';
 const COLOR_AGENT = 'var(--resource-icon-agent)';
+const COLOR_QUESTIONNAIRE = 'var(--resource-icon-questionnaire)';
 const COLOR_HTML = 'var(--resource-icon-html)';
 const COLOR_DOC = 'var(--resource-icon-doc)';
 const COLOR_PDF = 'var(--resource-icon-pdf)';
@@ -59,6 +61,8 @@ function renderResourceIcon(
       return <Wrench size={size} color={color ?? COLOR_SKILL} />;
     case 'agent':
       return <Bot size={size} color={color ?? COLOR_AGENT} />;
+    case 'questionnaire':
+      return <ClipboardList size={size} color={color ?? COLOR_QUESTIONNAIRE} />;
     case 'html':
       return <CodeXml size={size} color={color ?? COLOR_HTML} />;
     case 'pdf':

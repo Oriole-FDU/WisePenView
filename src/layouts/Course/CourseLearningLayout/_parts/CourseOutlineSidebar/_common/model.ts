@@ -1,5 +1,4 @@
-import type { CourseOutlineNode } from '@/domains/Course';
-import type { CourseOutlineEditRequest } from '@/domains/Resource';
+import type { CourseOutlineEditRequest, CourseOutlineNode } from '@/domains/Course';
 
 type CourseOutlineResourceDropPosition = 'before' | 'inside' | 'after';
 

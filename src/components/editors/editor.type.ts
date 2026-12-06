@@ -8,7 +8,7 @@ import type { ResourceKind, ResourceViewer } from '@/domains/Resource/model/reso
 import type { ResourcePermissionResourceType } from '@/domains/ResourceAccess';
 
 export type EditorKind =
-  'note' | 'pdf' | 'skill' | 'agent' | 'drawio' | 'office' | 'html' | 'video';
+  'note' | 'pdf' | 'skill' | 'agent' | 'drawio' | 'office' | 'html' | 'video' | 'questionnaire';
 export interface EditorTarget {
   resourceId: string;
   resourceType: ResourceKind;

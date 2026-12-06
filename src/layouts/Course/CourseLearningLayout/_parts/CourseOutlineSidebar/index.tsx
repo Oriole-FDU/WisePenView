@@ -289,20 +289,25 @@ function CourseOutlineSidebar(props: CourseOutlineSidebarProps) {
 
   return (
     <>
-      <aside className={styles.outlineSidebar}>
-        <ResourceLayoutHeader
-          className={styles.outlineHeader}
-          inlineTitle={
-            <span className={styles.courseRow}>
-              <AppIconButton
-                icon={<ArrowLeft size={18} aria-hidden />}
-                label={t('nav.home')}
-                onPress={props.onOpenCourseHome}
-              />
-              <strong>{props.courseName}</strong>
-            </span>
-          }
-        />
+      <aside
+        className={styles.outlineSidebar}
+        data-embedded={props.onOpenCourseHome ? undefined : true}
+      >
+        {props.onOpenCourseHome ? (
+          <ResourceLayoutHeader
+            className={styles.outlineHeader}
+            inlineTitle={
+              <span className={styles.courseRow}>
+                <AppIconButton
+                  icon={<ArrowLeft size={18} aria-hidden />}
+                  label={t('nav.home')}
+                  onPress={props.onOpenCourseHome}
+                />
+                <strong>{props.courseName}</strong>
+              </span>
+            }
+          />
+        ) : null}
 
         <div className={styles.outlineTools}>
           <div className={styles.outlineSearch}>
@@ -452,8 +457,9 @@ function CourseOutlineSidebar(props: CourseOutlineSidebarProps) {
                 if (!open) editor.cloudMount.close();
               }}
               onMount={(resourceIds) => {
-                if (!editor.cloudMount.target) return Promise.resolve();
-                return editor.cloudMount.submit(editor.cloudMount.target, resourceIds);
+                if (editor.cloudMount.target) {
+                  editor.cloudMount.submit(editor.cloudMount.target, resourceIds);
+                }
               }}
             />
           ) : null}

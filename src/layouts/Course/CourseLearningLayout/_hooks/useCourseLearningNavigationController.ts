@@ -44,6 +44,12 @@ export const useCourseLearningNavigationController = (course: CourseOutlineRefer
   const pageSnapshot = useSyncExternalStore(pages.subscribe, pages.getSnapshot);
   const outline = useApi(() => courseService.getCourseOutline(course), { showErrorToast: false });
   const structure = outline.data?.nodes ?? [];
+  const loadFrom = (nodes: CourseOutlineNode[]) => (nodeId: string, cursor?: string) => {
+    const node = findOutlineNode(nodes, nodeId);
+    if (!node || node.nodeType === 'RESOURCE') return Promise.resolve(undefined);
+    return pages.load(nodeId, cursor, node.resourceOrder);
+  };
+  const load = loadFrom(structure);
   const chapterIds: string[] = [];
   const resourcePageStateMap = new Map<string, CourseOutlineResourcePageState>();
   const addPages = (nodes: CourseOutlineNode[]): CourseOutlineNode[] =>
@@ -102,11 +108,11 @@ export const useCourseLearningNavigationController = (course: CourseOutlineRefer
             nodeId: linkedChapterId,
             resourceId: linkedResourceId,
           },
-          pages.load,
+          load,
           false
         );
       } else {
-        await pages.load(linkedChapterId);
+        await load(linkedChapterId);
       }
     },
     {
@@ -132,28 +138,31 @@ export const useCourseLearningNavigationController = (course: CourseOutlineRefer
   });
 
   const expandOutlineNode = (nodeId: string) => {
-    if (validChapterIds.has(nodeId)) void pages.load(nodeId).catch(() => undefined);
+    if (validChapterIds.has(nodeId)) void load(nodeId).catch(() => undefined);
   };
   const loadMoreOutlineResources = (nodeId: string) => {
     const state = resourcePageStateMap.get(nodeId);
     const cursor = state?.failedCursor ?? state?.nextCursor;
     if (validChapterIds.has(nodeId) && cursor && !state?.loading) {
-      void pages.load(nodeId, cursor).catch(() => undefined);
+      void load(nodeId, cursor).catch(() => undefined);
     }
   };
 
   const refresh: RefreshCourseOutline = async (affectedIds, reveal = []) => {
     const invalidated = affectedIds ?? [...pages.getSnapshot().keys()];
-    pages.invalidate(invalidated);
     const updated = await outline.refreshAsync();
+    pages.invalidate(invalidated);
+    const loadUpdated = loadFrom(updated.nodes);
     const loadIds = invalidated.filter((id) => findOutlineNode(updated.nodes, id));
     const [nodeId, resourceId] = currentRoute.current.split(':', 2);
     const locations = resourceId ? [...reveal, { nodeId, resourceId }] : reveal;
     await Promise.allSettled([
-      ...loadIds.map((id) => pages.load(id)),
+      ...loadIds.map((id) => loadUpdated(id)),
       ...locations
         .filter(({ nodeId }) => loadIds.includes(nodeId))
-        .map((location) => findResourceAcrossPages([location.nodeId], location, pages.load, false)),
+        .map((location) =>
+          findResourceAcrossPages([location.nodeId], location, loadUpdated, false)
+        ),
     ]);
   };
 
@@ -175,7 +184,7 @@ export const useCourseLearningNavigationController = (course: CourseOutlineRefer
           nodeId: linkedChapterId,
           resourceId: linkedResourceId,
         },
-        pages.load,
+        load,
         true
       );
       if (currentRoute.current !== from || pages.getRevision() !== revision) return;

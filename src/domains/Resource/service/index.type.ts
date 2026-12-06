@@ -23,28 +23,8 @@ export interface ResourceListPage {
 }
 
 /** ResourceService 接口：供依赖注入使用 */
-export interface CourseOutlineEditRequest {
-  groupId: string;
-  requestId: string;
-  placements: {
-    resourceId: string;
-    sourceTagId?: string;
-    targetTagId?: string;
-    expectedTagIds: string[];
-  }[];
-  orders: {
-    tagId: string;
-    expectedResourceIds: string[];
-    orderedResourceIds: string[];
-  }[];
-}
-
 export interface IResourceService {
-  getCourseOutlineBindings(params: {
-    groupId: string;
-    resourceIds: string[];
-  }): Promise<Record<string, string[]>>;
-  editCourseOutline(params: CourseOutlineEditRequest): Promise<void>;
+  getResourceBaseInfo(resourceId: string): Promise<ResourceItem>;
   getUserResources(params: GetUserResourcesRequest): Promise<ResourceListPage>;
   getGroupResources(params: GetGroupResourceRequest): Promise<ResourceListPage>;
   renameResource(params: RenameResourceRequest): Promise<void>;

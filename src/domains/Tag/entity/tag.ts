@@ -15,7 +15,6 @@ export interface TagMetaInfo {
 /** Mapper 归一化后的标签树节点。 */
 export interface TagTreeNode {
   tagId: string;
-  courseOutlineRoot?: boolean;
   tagName: string;
   groupId?: string;
   tagDesc?: string;

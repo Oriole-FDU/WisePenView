@@ -119,6 +119,8 @@ const zhCNCourse = {
     panels: '课程面板',
     refresh: '刷新目录',
     catalogue: '目录',
+    editOutline: '编辑大纲',
+    viewOutline: '查看目录',
     comments: '评论',
     chat: 'Chat',
     sidebar: '课程侧栏',

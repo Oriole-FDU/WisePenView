@@ -13,7 +13,6 @@ import type {
   CourseOutlineResourceNode,
   CourseSummary,
 } from '@/domains/Course/entity/course';
-import type { CourseOutlineEditRequest } from '@/domains/Resource';
 
 export interface CourseListPage {
   list: CourseSummary[];
@@ -57,6 +56,28 @@ export interface CreateCourseRequest {
   description: string;
   term: string;
   category?: string;
+}
+
+export interface CourseCreationProgress {
+  groupSubmitted?: boolean;
+  courseId?: string;
+  permissionsReady?: boolean;
+  rootSubmitted?: boolean;
+}
+
+export interface CourseOutlineEditRequest {
+  groupId: string;
+  placements: {
+    resourceId: string;
+    sourceTagId?: string;
+    targetTagId?: string;
+    expectedTagIds?: string[];
+  }[];
+  orders: {
+    tagId: string;
+    expectedResourceIds: string[];
+    orderedResourceIds: string[];
+  }[];
 }
 
 export interface UpdateCourseRequest {
@@ -124,7 +145,7 @@ export interface ICourseService {
   ): Promise<CourseOutlineResourcePage>;
   setResourceRead(params: SetCourseResourceReadRequest): Promise<void>;
   listCourseMembers(params: ListCourseMembersRequest): Promise<CourseMemberPage>;
-  createCourse(params: CreateCourseRequest): Promise<string>;
+  createCourse(params: CreateCourseRequest, progress: CourseCreationProgress): Promise<string>;
   updateCourse(params: UpdateCourseRequest): Promise<void>;
   deleteCourse(courseId: string): Promise<void>;
   getCourseOutlineEditor(course: CourseOutlineReference): Promise<CourseOutlineEditorNode[]>;
@@ -135,10 +156,6 @@ export interface ICourseService {
   ): Promise<void>;
   deleteCourseOutlineSection(params: DeleteCourseOutlineSectionRequest): Promise<void>;
   reorderCourseOutlineSections(params: ReorderCourseOutlineSectionsRequest): Promise<void>;
-  getOutlineResourceBindings(
-    courseId: string,
-    resourceIds: string[]
-  ): Promise<Record<string, string[]>>;
   editOutlineResources(params: CourseOutlineEditRequest): Promise<void>;
   joinCourse(params: JoinCourseRequest): Promise<void>;
   listCourseAssignments(courseId: string): Promise<CourseAssignmentPreview[]>;
