@@ -22,7 +22,7 @@ interface UseFormValidationResult<TValues extends object, TField extends keyof T
   /** 校验指定字段并标记为已触碰，用于分步骤表单只提交当前步骤。 */
   validateFields: (fields: readonly TField[]) => boolean;
   validateForm: () => boolean;
-  reset: () => void;
+  reset: (nextInitialValues?: TValues | (() => TValues)) => void;
 }
 
 /**
@@ -114,8 +114,13 @@ export function useFormValidation<TValues extends object, TField extends keyof T
     return !Object.values(nextErrors).some(Boolean);
   };
 
-  const reset = () => {
-    const nextValues = resolveInitialValues();
+  const reset = (nextInitialValues?: TValues | (() => TValues)) => {
+    const nextValues =
+      nextInitialValues === undefined
+        ? resolveInitialValues()
+        : typeof nextInitialValues === 'function'
+          ? nextInitialValues()
+          : nextInitialValues;
     valuesRef.current = nextValues;
     setValuesState(nextValues);
     setErrors({});

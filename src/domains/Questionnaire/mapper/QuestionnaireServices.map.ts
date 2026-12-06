@@ -137,7 +137,8 @@ export const mapQuestionnaireSubmitResponseFromApi = (
 });
 
 export const mapQuestionnaireSubmissionDetailFromApi = (
-  response: QuestionnaireSubmissionDetailApi
+  response: QuestionnaireSubmissionDetailApi,
+  submissionCount: number
 ): QuestionnaireSubmissionDetail => {
   const definition = mapQuestionnaireDefinitionFromApi(response);
   const answerDetails = Object.fromEntries(
@@ -160,6 +161,7 @@ export const mapQuestionnaireSubmissionDetailFromApi = (
   return {
     definition,
     submissionId: response.submissionId,
+    submissionCount,
     values: response.values,
     result: {
       submissionId: response.submissionId,

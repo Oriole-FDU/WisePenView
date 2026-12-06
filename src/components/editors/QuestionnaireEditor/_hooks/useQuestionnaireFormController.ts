@@ -47,6 +47,7 @@ export function useQuestionnaireFormController({
   const questionnaireService = useQuestionnaireService();
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const [completed, setCompleted] = useState(Boolean(restoredSubmission));
+  const [submissionCount, setSubmissionCount] = useState(restoredSubmission?.submissionCount ?? 0);
   const columns = pages.flatMap((page) => page.questions.map(({ column }) => column));
   const columnById = new Map(columns.map((column) => [column.columnId, column] as const));
   const fields = columns.map((column) => column.columnId);
@@ -58,6 +59,7 @@ export function useQuestionnaireFormController({
         ])
       )
     : buildInitialQuestionnaireValues(definition);
+  const [baselineValues, setBaselineValues] = useState(initialValues);
 
   const validation = useFormValidation<QuestionnaireFormValues, string>({
     initialValues: () => initialValues,
@@ -86,6 +88,7 @@ export function useQuestionnaireFormController({
       manual: true,
       onSuccess: () => {
         setCompleted(true);
+        setSubmissionCount((count) => count + 1);
         window.setTimeout(() => {
           document.getElementById('questionnaire-title')?.focus();
         }, 0);
@@ -93,10 +96,12 @@ export function useQuestionnaireFormController({
     }
   );
 
-  const dirty = !completed && !areQuestionnaireValuesEqual(validation.values, initialValues);
+  const dirty = !completed && !areQuestionnaireValuesEqual(validation.values, baselineValues);
   const submissionResult = submittedResult ?? restoredSubmission?.result;
   const currentPage = pages[currentPageIndex];
   const isLastPage = currentPageIndex === pages.length - 1;
+  const maxSubmissions = definition.submissionPolicy?.maxSubmissionsPerUser;
+  const canRedo = completed && (maxSubmissions == null || submissionCount < maxSubmissions);
 
   useEditorRuntime(
     {
@@ -187,7 +192,18 @@ export function useQuestionnaireFormController({
     submitQuestionnaire();
   };
 
+  const handleRedo = () => {
+    if (!canRedo) return;
+    const nextValues = buildInitialQuestionnaireValues(definition);
+    setBaselineValues(nextValues);
+    validation.reset(() => nextValues);
+    setCurrentPageIndex(0);
+    setCompleted(false);
+    focusPage(0);
+  };
+
   return {
+    canRedo,
     completed,
     currentPage,
     currentPageIndex,
@@ -202,6 +218,7 @@ export function useQuestionnaireFormController({
     handleBlur,
     handleNext,
     handlePrevious,
+    handleRedo,
     handleSubmit,
   };
 }
