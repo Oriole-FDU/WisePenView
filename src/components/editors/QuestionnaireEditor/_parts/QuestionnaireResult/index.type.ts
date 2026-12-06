@@ -3,4 +3,6 @@ import type { QuestionnaireAnswerReview } from '../../_common/questionnaireRevie
 export interface QuestionnaireResultProps {
   resourceName: string;
   review: QuestionnaireAnswerReview;
+  canRedo: boolean;
+  onRedo: () => void;
 }

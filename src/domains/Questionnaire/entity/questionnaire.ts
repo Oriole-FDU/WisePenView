@@ -133,6 +133,7 @@ export interface QuestionnaireSubmitResult {
 export interface QuestionnaireSubmissionDetail {
   definition: QuestionnaireDefinition;
   submissionId: string;
+  submissionCount: number;
   values: QuestionnaireAnswerValues;
   result: QuestionnaireSubmitResult;
 }

@@ -18,7 +18,7 @@ const getSubmittedQuestionnaire = async (resourceId: string) => {
     resourceId,
     submissionId: latestSubmission.submissionId,
   });
-  return QuestionnaireServicesMap.mapQuestionnaireSubmissionDetailFromApi(data);
+  return QuestionnaireServicesMap.mapQuestionnaireSubmissionDetailFromApi(data, submissions.length);
 };
 
 const submitQuestionnaire: IQuestionnaireService['submitQuestionnaire'] = async ({
