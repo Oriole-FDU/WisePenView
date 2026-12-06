@@ -1,4 +1,4 @@
-import type { CourseOutlineNode } from '@/domains/Course';
+import type { CourseOutlineEditRequest, CourseOutlineNode } from '@/domains/Course';
 
 type CourseOutlineResourceDropPosition = 'before' | 'inside' | 'after';
 
@@ -124,3 +124,54 @@ export const findCourseOutlineContainerSiblings = (
   }
   return undefined;
 };
+
+export function resolveSectionDrop(
+  nodes: CourseOutlineNode[],
+  sourceId: string,
+  targetId: string,
+  position: CourseOutlineResourceDropPosition
+): string[] | undefined {
+  if (position === 'inside' || sourceId === targetId) return;
+  const siblings = findCourseOutlineContainerSiblings(nodes, sourceId)?.map((item) => item.nodeId);
+  if (!siblings?.includes(targetId)) return;
+  const reordered = siblings.filter((id) => id !== sourceId);
+  reordered.splice(reordered.indexOf(targetId) + (position === 'after' ? 1 : 0), 0, sourceId);
+  if (reordered.every((id, index) => id === siblings[index])) return;
+  return reordered;
+}
+
+export function buildResourceOrders(
+  nodes: CourseOutlineNode[],
+  placements: CourseOutlineEditRequest['placements'],
+  dragOrder?: { tagId: string; resourceIds: string[] }
+): CourseOutlineEditRequest['orders'] {
+  const tagIds = new Set<string>();
+  for (const { sourceTagId, targetTagId } of placements) {
+    if (sourceTagId) tagIds.add(sourceTagId);
+    if (targetTagId) tagIds.add(targetTagId);
+  }
+  const orders: CourseOutlineEditRequest['orders'] = [];
+  for (const tagId of tagIds) {
+    const section = findCourseOutlineNode(nodes, tagId);
+    if (!section || section.nodeType === 'RESOURCE') continue;
+    const expectedResourceIds = section.resourceOrder;
+    const removedIds = new Set(
+      placements
+        .filter((placement) => placement.sourceTagId === tagId && placement.targetTagId !== tagId)
+        .map((placement) => placement.resourceId)
+    );
+    const addedIds = placements
+      .filter((placement) => placement.targetTagId === tagId)
+      .map((placement) => placement.resourceId);
+    const front = dragOrder?.tagId === tagId ? dragOrder.resourceIds : [];
+    const orderedResourceIds = [
+      ...new Set([
+        ...front,
+        ...expectedResourceIds.filter((id) => !removedIds.has(id)),
+        ...addedIds,
+      ]),
+    ];
+    orders.push({ tagId, expectedResourceIds, orderedResourceIds });
+  }
+  return orders;
+}

@@ -118,7 +118,10 @@ export const TagApi: typeof TagApiContract = {
   },
   changeTag: async ({ targetTagId, ...params }) => {
     const tag = requireTag(targetTagId, params.groupId);
-    Object.assign(tag, params);
+    Object.assign(
+      tag,
+      Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined))
+    );
     return null;
   },
   removeTags: async ({ groupId, targetTagIds }) => {

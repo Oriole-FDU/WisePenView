@@ -2,8 +2,11 @@ import { TagApi } from '@domain-apis';
 
 import { registerServiceCacheCleaner } from '@/domains/_shared/cacheRegistry';
 import { createTtlCache } from '@/domains/_shared/ttlCache';
+import { getCourseOutlineRootId } from '@/domains/Course';
+import { GROUP_TYPE, type IGroupService } from '@/domains/Group';
 import { TAG_META_SCHEMA, type TagTreeNode } from '@/domains/Tag';
 import { normalizeTagGroupId } from '@/domains/Tag/utils/normalizeTagGroupId';
+import { authSessionCoordinator } from '@/utils/auth/authSessionCoordinator';
 import { createError, FRONTEND_CLIENT_ERROR } from '@/utils/error';
 
 import { TagServicesMap } from '../mapper/TagServices.map';
@@ -71,7 +74,7 @@ const getTagGrantedActions: ITagService['getTagGrantedActions'] = async (groupId
   return buildGrantedActionsMap(roots);
 };
 
-export const createTagServices = (): ITagService => {
+export const createTagServices = (groupService: IGroupService): ITagService => {
   /** 按 groupId 存储已拉取的原始标签树；写操作后清除，读缓存自动过期。 */
   const rawTagTreeCache = createTtlCache<string, TagTreeNode[]>(TAG_TREE_CACHE_TTL_MS);
   /** 扁平索引：cacheKey → (tagId → TagTreeNode)，与 rawTagTreeCache 同步维护并自动过期。 */
@@ -109,7 +112,11 @@ export const createTagServices = (): ITagService => {
     }
     tagTreeCache.delete(cacheKey);
     tagFlatCache.delete(cacheKey);
+    const session = authSessionCoordinator.getSessionVersion();
     const roots = await fetchTagTree(normalizedGroupId);
+    if (session !== authSessionCoordinator.getSessionVersion()) {
+      throw createError({ code: FRONTEND_CLIENT_ERROR.AUTH_SESSION_CHANGED, source: 'client' });
+    }
     rawTagTreeCache.set(cacheKey, roots);
     rawTagFlatCache.set(cacheKey, buildFlatMap(roots));
     return roots;
@@ -160,12 +167,41 @@ export const createTagServices = (): ITagService => {
     return data;
   };
 
+  const getGroupOutlineRootId: ITagService['getGroupOutlineRootId'] = async (groupId) => {
+    const normalizedGroupId = normalizeTagGroupId(groupId);
+    if (!normalizedGroupId) return undefined;
+    const group = await groupService.fetchGroupBaseInfo(normalizedGroupId);
+    if (group.groupType === GROUP_TYPE.ADVANCED) return getCourseOutlineRootId(group.groupMetaInfo);
+    return undefined;
+  };
+
+  const protectOutlineRoot = async ({ groupId, targetTagIds }: RemoveTagsRequest) => {
+    const rootId = await getGroupOutlineRootId(groupId);
+    if (!rootId) return;
+    const targets = new Set(targetTagIds);
+    await getRawTagTree(groupId, { refresh: true });
+    const visited = new Set<string>();
+    let tagId: string | undefined = rootId;
+    while (tagId && !visited.has(tagId)) {
+      if (targets.has(tagId)) {
+        throw createError({
+          code: FRONTEND_CLIENT_ERROR.COURSE_OUTLINE_ROOT_PROTECTED,
+          source: 'client',
+        });
+      }
+      visited.add(tagId);
+      tagId = getRawTagById(tagId, groupId)?.parentId;
+    }
+  };
+
   const removeTags = async (params: RemoveTagsRequest): Promise<void> => {
+    await protectOutlineRoot(params);
     await TagApi.removeTags(params);
     clearTagTreeCache(params.groupId);
   };
 
   const moveTags = async (params: MoveTagsRequest): Promise<void> => {
+    await protectOutlineRoot(params);
     await TagApi.moveTags(params);
     clearTagTreeCache(params.groupId);
   };
@@ -173,7 +209,7 @@ export const createTagServices = (): ITagService => {
   const reorderSiblingTags = async (params: ReorderSiblingTagsRequest): Promise<void> => {
     const normalizedGroupId = normalizeTagGroupId(params.groupId);
     const cacheKey = normalizedGroupId ?? CACHE_KEY_DEFAULT;
-    await getRawTagTree(normalizedGroupId);
+    await getRawTagTree(normalizedGroupId, { refresh: true });
     const flatMap = rawTagFlatCache.get(cacheKey);
     const uniqueTagIds = new Set(params.orderedTagIds);
     const nodes = params.orderedTagIds.map((tagId) => flatMap?.get(tagId));
@@ -201,11 +237,7 @@ export const createTagServices = (): ITagService => {
           TagServicesMap.mapUpdateTagRequest({
             groupId: normalizedGroupId,
             targetTagId: node.tagId,
-            tagMetaInfo: {
-              ...node.tagMetaInfo,
-              schema: node.tagMetaInfo?.schema ?? TAG_META_SCHEMA,
-              sortOrder,
-            },
+            tagMetaInfo: { ...node.tagMetaInfo, schema: TAG_META_SCHEMA, sortOrder },
           })
         );
       }
@@ -221,6 +253,7 @@ export const createTagServices = (): ITagService => {
     getRawTagById,
     getTagTree,
     getTagById,
+    getGroupOutlineRootId,
     updateTag,
     addTag,
     removeTags,

@@ -24,28 +24,7 @@ function CourseHomeTab() {
   const navigate = useNavigate();
   const location = useLocation();
   const canEditOutline = course.myRole === COURSE_ROLE.TEACHER;
-  const { data, loading, error, refresh } = useApi(() =>
-    courseService.getCourseHome(course.courseId)
-  );
-
-  if (loading) {
-    return (
-      <div className={styles.state}>
-        <Spin size="large" />
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <div className={styles.state}>
-        <span>{error ? parseErrorMessage(error) : t('common.notFound')}</span>
-        <AppButton variant="secondary" onPress={refresh}>
-          {t('common.retry')}
-        </AppButton>
-      </div>
-    );
-  }
+  const { data, loading, error, refresh } = useApi(() => courseService.getCourseHome(course));
 
   return (
     <div className={styles.homeLayout}>
@@ -57,19 +36,21 @@ function CourseHomeTab() {
             </span>
             <div>
               <h2>{t('home.learning')}</h2>
-              <p>
-                {t('home.readProgress', {
-                  read: data.progress.readResourceCount,
-                  total: data.progress.totalResourceCount,
-                })}
-              </p>
+              {data ? (
+                <p>
+                  {t('home.readProgress', {
+                    read: data.progress.readResourceCount,
+                    total: data.progress.totalResourceCount,
+                  })}
+                </p>
+              ) : null}
             </div>
           </div>
           <GuideAnchor id={GUIDE_TOOL_ID.courseEnterLearning}>
             <AppButton
               variant="primary"
               onPress={() =>
-                navigate(
+                void navigate(
                   buildChatSessionLocation(
                     { pathname: buildCourseLearningPath(course.courseId) },
                     getChatSessionId(location)
@@ -85,38 +66,50 @@ function CourseHomeTab() {
       </div>
 
       <aside className={styles.progressAside}>
-        <div className={styles.progressMetrics}>
-          <h2>{t('home.courseProgress')}</h2>
-          <div className={styles.metric}>
-            <Meter
-              aria-label={t('home.courseProgress')}
-              value={data.progress.percent}
-              valueLabel={`${data.progress.percent}%`}
-              className={styles.progressMeter}
-            >
-              <Meter.Output className={styles.metricValue} />
-            </Meter>
-            <ProgressBar
-              aria-label={t('home.courseProgress')}
-              value={data.progress.percent}
-              className={styles.progressBar}
-            >
-              <ProgressBar.Track className={styles.progressTrack}>
-                <ProgressBar.Fill />
-              </ProgressBar.Track>
-            </ProgressBar>
+        {loading ? <Spin /> : null}
+        {error ? (
+          <div className={styles.state}>
+            <span>{parseErrorMessage(error)}</span>
+            <AppButton variant="secondary" onPress={refresh}>
+              {t('common.retry')}
+            </AppButton>
           </div>
-          <div className={styles.metric}>
-            <span className={styles.metricLabel}>{t('home.completedContent')}</span>
-            <div className={styles.metricValue}>
-              {data.progress.readResourceCount} <small>/ {data.progress.totalResourceCount}</small>
+        ) : null}
+        {data ? (
+          <div className={styles.progressMetrics}>
+            <h2>{t('home.courseProgress')}</h2>
+            <div className={styles.metric}>
+              <Meter
+                aria-label={t('home.courseProgress')}
+                value={data.progress.percent}
+                valueLabel={`${data.progress.percent}%`}
+                className={styles.progressMeter}
+              >
+                <Meter.Output className={styles.metricValue} />
+              </Meter>
+              <ProgressBar
+                aria-label={t('home.courseProgress')}
+                value={data.progress.percent}
+                className={styles.progressBar}
+              >
+                <ProgressBar.Track className={styles.progressTrack}>
+                  <ProgressBar.Fill />
+                </ProgressBar.Track>
+              </ProgressBar>
+            </div>
+            <div className={styles.metric}>
+              <span className={styles.metricLabel}>{t('home.completedContent')}</span>
+              <div className={styles.metricValue}>
+                {data.progress.readResourceCount}{' '}
+                <small>/ {data.progress.totalResourceCount}</small>
+              </div>
+            </div>
+            <div className={styles.metric}>
+              <span className={styles.metricLabel}>{t('home.pendingAssignments')}</span>
+              <div className={styles.metricValue}>{data.pendingAssignments.length}</div>
             </div>
           </div>
-          <div className={styles.metric}>
-            <span className={styles.metricLabel}>{t('home.pendingAssignments')}</span>
-            <div className={styles.metricValue}>{data.pendingAssignments.length}</div>
-          </div>
-        </div>
+        ) : null}
       </aside>
     </div>
   );

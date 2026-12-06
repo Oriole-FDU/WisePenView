@@ -30,6 +30,8 @@ export interface SetCourseResourceReadRequest {
   resourceId: string;
 }
 
+export type CourseOutlineReference = Pick<CourseDetail, 'courseId' | 'outlineRootTagId'>;
+
 export interface LoadCourseOutlineResourcesRequest {
   courseId: string;
   nodeId: string;
@@ -49,10 +51,33 @@ export interface ListCourseMembersRequest {
 }
 
 export interface CreateCourseRequest {
+  requestId: string;
   name: string;
   description: string;
   term: string;
   category?: string;
+}
+
+export interface CourseCreationProgress {
+  groupSubmitted?: boolean;
+  courseId?: string;
+  permissionsReady?: boolean;
+  rootSubmitted?: boolean;
+}
+
+export interface CourseOutlineEditRequest {
+  groupId: string;
+  placements: {
+    resourceId: string;
+    sourceTagId?: string;
+    targetTagId?: string;
+    expectedTagIds?: string[];
+  }[];
+  orders: {
+    tagId: string;
+    expectedResourceIds: string[];
+    orderedResourceIds: string[];
+  }[];
 }
 
 export interface UpdateCourseRequest {
@@ -98,29 +123,6 @@ export interface ReorderCourseOutlineSectionsRequest {
   orderedNodeIds: string[];
 }
 
-export interface MountCourseOutlineResourcesRequest {
-  courseId: string;
-  targetNodeId: string;
-  resourceIds: string[];
-}
-
-export interface MoveCourseOutlineResourceRequest {
-  courseId: string;
-  resourceId: string;
-  sourceNodeId: string;
-  targetNodeId: string;
-  /** Optional final order for resources in targetNodeId. */
-  orderedResourceIds?: string[];
-}
-
-export interface RemoveCourseOutlineResourceRequest {
-  courseId: string;
-  resourceId: string;
-  sourceNodeId: string;
-  mainTagId?: string;
-  currentTagIds: string[];
-}
-
 export interface JoinCourseRequest {
   inviteCode: string;
 }
@@ -135,18 +137,18 @@ export interface SubmitCourseAssignmentRequest {
 export interface ICourseService {
   listMyCourses(params: ListMyCoursesRequest): Promise<CourseListPage>;
   getCourseDetail(courseId: string): Promise<CourseDetail>;
-  getCourseHome(courseId: string): Promise<CourseHomeSnapshot>;
+  getCourseHome(course: CourseOutlineReference): Promise<CourseHomeSnapshot>;
   listCourseAnnouncements(courseId: string): Promise<CourseAnnouncement[]>;
-  getCourseOutline(courseId: string): Promise<CourseOutline>;
+  getCourseOutline(course: CourseOutlineReference): Promise<CourseOutline>;
   loadCourseOutlineResources(
     params: LoadCourseOutlineResourcesRequest
   ): Promise<CourseOutlineResourcePage>;
   setResourceRead(params: SetCourseResourceReadRequest): Promise<void>;
   listCourseMembers(params: ListCourseMembersRequest): Promise<CourseMemberPage>;
-  createCourse(params: CreateCourseRequest): Promise<string>;
+  createCourse(params: CreateCourseRequest, progress: CourseCreationProgress): Promise<string>;
   updateCourse(params: UpdateCourseRequest): Promise<void>;
   deleteCourse(courseId: string): Promise<void>;
-  getCourseOutlineEditor(courseId: string): Promise<CourseOutlineEditorNode[]>;
+  getCourseOutlineEditor(course: CourseOutlineReference): Promise<CourseOutlineEditorNode[]>;
   createCourseOutlineSection(params: CreateCourseOutlineSectionRequest): Promise<string>;
   renameCourseOutlineSection(params: RenameCourseOutlineSectionRequest): Promise<void>;
   updateCourseOutlineSectionDescription(
@@ -154,9 +156,7 @@ export interface ICourseService {
   ): Promise<void>;
   deleteCourseOutlineSection(params: DeleteCourseOutlineSectionRequest): Promise<void>;
   reorderCourseOutlineSections(params: ReorderCourseOutlineSectionsRequest): Promise<void>;
-  mountCourseOutlineResources(params: MountCourseOutlineResourcesRequest): Promise<void>;
-  moveCourseOutlineResource(params: MoveCourseOutlineResourceRequest): Promise<void>;
-  removeCourseOutlineResource(params: RemoveCourseOutlineResourceRequest): Promise<void>;
+  editOutlineResources(params: CourseOutlineEditRequest): Promise<void>;
   joinCourse(params: JoinCourseRequest): Promise<void>;
   listCourseAssignments(courseId: string): Promise<CourseAssignmentPreview[]>;
   getCourseAssignment(courseId: string, assignmentId: string): Promise<CourseAssignmentDetail>;

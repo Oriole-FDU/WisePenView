@@ -49,6 +49,7 @@ interface FolderNode extends DriveNodeBase {
   creatorInfo?: UserDisplayBase;
   /** 系统目录由 Drive 渲染特殊名称，并禁止前端重命名、移动或删除。 */
   systemType?: DriveSystemFolderType;
+  courseOutlineRoot?: boolean;
   description?: string;
   taggedResourceAclGrantScope?: AccessControlScope;
   tagMountPermissionScope?: AccessControlScope;
