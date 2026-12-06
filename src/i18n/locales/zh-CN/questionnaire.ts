@@ -61,7 +61,8 @@ const zhCNQuestionnaire = {
     discard: '放弃并离开',
   },
   result: {
-    title: '答题结果',
+    title: '提交详情',
+    redo: '重做',
     summary: '答对 {{correct}} / {{total}} 题',
     correct: '回答正确',
     incorrect: '回答错误',
