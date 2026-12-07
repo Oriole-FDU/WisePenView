@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { getQuestionnaireReviewQuestionTitleId } from '../../../../_common/questionnaireModel';
 import type { QuestionnaireAnswerReviewQuestion } from '../../../../_common/questionnaireReview';
 import styles from '../../../../_common/style.module.scss';
 import AnswerSummary from '../AnswerSummary';
@@ -28,12 +29,12 @@ function getQuestionTypeLabel(
   }
 }
 
-export default function ReviewQuestion({ question }: ReviewQuestionProps) {
+export default function ReviewQuestion({ idPrefix, question }: ReviewQuestionProps) {
   const { t } = useTranslation('questionnaire');
   const questionText =
     question.column.name?.trim() || t('fallbackQuestion', { index: question.questionNumber });
   const typeLabel = getQuestionTypeLabel(question, t);
-  const titleId = `questionnaire-review-${encodeURIComponent(question.column.columnId)}`;
+  const titleId = getQuestionnaireReviewQuestionTitleId(question.column.columnId, idPrefix);
 
   return (
     <li className={styles.question}>

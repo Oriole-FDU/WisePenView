@@ -206,8 +206,9 @@ const enUSNote = {
       mermaidDescription: 'Insert a collaboratively editable Mermaid diagram',
       highlightBlock: 'Highlight block',
       highlightBlockDescription: 'Emphasize content with an icon and configurable colors',
-      resourceEmbed: 'Document',
-      resourceEmbedDescription: 'Embed a PDF, Office file, or video from a personal or group drive',
+      resourceEmbed: 'Resource',
+      resourceEmbedDescription:
+        'Embed a PDF, Office file, video, or questionnaire from a personal or group drive',
     },
   },
   resourceEmbed: {
@@ -225,7 +226,8 @@ const enUSNote = {
     anchorMissing: 'The insertion position changed. Select the resource again.',
     pickerTitle: 'Choose a resource to embed',
     pickerDescription: 'Choose from your personal drive or a group drive you can access',
-    pickerHint: 'PDF, Office files, and videos are supported. Uploading is not available here.',
+    pickerHint:
+      'PDF, Office files, videos, and questionnaires are supported. Uploading is not available here.',
     pickerEmpty: 'No embeddable resources were found in this drive',
   },
   highlight: {

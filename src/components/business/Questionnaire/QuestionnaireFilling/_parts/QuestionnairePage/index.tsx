@@ -5,7 +5,9 @@ import type { QuestionnairePageProps } from './index.type';
 import styles from './style.module.scss';
 
 export default function QuestionnairePage({
+  idPrefix,
   page,
+  titleId,
   values,
   errors,
   onChange,
@@ -16,16 +18,16 @@ export default function QuestionnairePage({
   const hasHeader = Boolean(title || page.description);
 
   return (
-    <section className={styles.page} aria-labelledby={`${page.id}-title`}>
+    <section className={styles.page} aria-labelledby={titleId}>
       {hasHeader ? (
         <header className={styles.header}>
-          <h2 id={`${page.id}-title`} tabIndex={-1}>
+          <h2 id={titleId} tabIndex={-1}>
             {title || t('pageFallback', { index: page.pageNumber })}
           </h2>
           {page.description ? <p className={styles.description}>{page.description}</p> : null}
         </header>
       ) : (
-        <h2 id={`${page.id}-title`} tabIndex={-1}>
+        <h2 id={titleId} tabIndex={-1}>
           <span className={styles.screenReaderOnly}>
             {t('pageFallback', { index: page.pageNumber })}
           </span>
@@ -36,6 +38,7 @@ export default function QuestionnairePage({
           <QuestionnaireQuestion
             key={column.columnId}
             column={column}
+            idPrefix={idPrefix}
             questionNumber={questionNumber}
             value={values[column.columnId]}
             errorMessage={errors[column.columnId]}

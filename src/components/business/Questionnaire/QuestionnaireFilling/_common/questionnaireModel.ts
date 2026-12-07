@@ -63,12 +63,23 @@ function normalizeDecimalInput(value: number | string): string {
   return normalized.negative ? `-${unsigned}` : unsigned;
 }
 
-export function getQuestionColumnFieldId(columnId: string): string {
-  return `questionnaire-field-${encodeURIComponent(columnId)}`;
+export function getQuestionnaireTitleId(idPrefix: string): string {
+  return `${idPrefix}-title`;
 }
 
-export function getQuestionnairePageTitleId(pageId: string): string {
-  return `${pageId}-title`;
+export function getQuestionColumnFieldId(columnId: string, idPrefix?: string): string {
+  const fieldId = `questionnaire-field-${encodeURIComponent(columnId)}`;
+  return idPrefix ? `${idPrefix}-${fieldId}` : fieldId;
+}
+
+export function getQuestionnairePageTitleId(pageId: string, idPrefix?: string): string {
+  const titleId = `${pageId}-title`;
+  return idPrefix ? `${idPrefix}-${titleId}` : titleId;
+}
+
+export function getQuestionnaireReviewQuestionTitleId(columnId: string, idPrefix?: string): string {
+  const titleId = `questionnaire-review-${encodeURIComponent(columnId)}`;
+  return idPrefix ? `${idPrefix}-${titleId}` : titleId;
 }
 
 export function getChoiceOptionLetter(index: number): string {

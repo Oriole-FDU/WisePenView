@@ -15,6 +15,7 @@
 
 ## 内嵌资源 View
 
-- `ResourceEmbed` 只接收笔记中的资源身份、类型和收起状态，按严格类型白名单选择 Document、Video 或未来的 Questionnaire View；未知类型不落到 Document。收起时不挂载重型预览，展开时才加载。依据：[ResourceEmbed](ResourceEmbed/index.tsx)、[展示能力映射](resourceEmbedCapabilities.ts)。
+- `ResourceEmbed` 只接收笔记中的资源身份、类型和收起状态，按严格类型白名单选择 Document、Video 或 Questionnaire View；未知类型不落到 Document。收起时不挂载重型预览，展开时才加载。依据：[ResourceEmbed](ResourceEmbed/index.tsx)、[展示能力映射](resourceEmbedCapabilities.ts)。
 - PDF/Office 与完整 PDF 资源页共享基础查看器，视频与完整视频资源页共享基础播放器；内嵌 View 不注册完整编辑器运行时，不创建侧栏或退出协商。依据：[PdfViewer](../../base/PdfViewer/index.tsx)、[VideoPlayer](../../base/VideoPlayer/index.tsx)。
-- 元信息请求只使用对应领域 Service，不新增通用资源接口，也不跨块缓存权限相关结果。领域返回类型与笔记保存类型不一致时降级为链接，不自动改路由。依据：[DocumentResourceEmbedView](ResourceEmbed/_parts/DocumentResourceEmbedView/index.tsx)、[VideoResourceEmbedView](ResourceEmbed/_parts/VideoResourceEmbedView/index.tsx)。
+- 问卷内嵌与完整问卷编辑器共享填写、分页、提交和结果 View；内嵌只读取当前问卷状态并提供资源外壳，不注册编辑器会话。收起后隐藏但不卸载填写 View，避免同一次填写中的本地答案丢失。依据：[QuestionnaireResourceEmbedView](ResourceEmbed/_parts/QuestionnaireResourceEmbedView/index.tsx)、[QuestionnaireFilling](../Questionnaire/QuestionnaireFilling/index.tsx)。
+- 元信息请求只使用对应领域 Service，不新增通用资源接口，也不跨块缓存权限相关结果。领域返回类型与笔记保存类型不一致时降级为链接，不自动改路由。依据：[DocumentResourceEmbedView](ResourceEmbed/_parts/DocumentResourceEmbedView/index.tsx)、[VideoResourceEmbedView](ResourceEmbed/_parts/VideoResourceEmbedView/index.tsx)、[QuestionnaireResourceEmbedView](ResourceEmbed/_parts/QuestionnaireResourceEmbedView/index.tsx)。
