@@ -154,29 +154,6 @@ function CourseLearningLayoutContent() {
                   }
                 }}
               />
-              {resource ? (
-                <div className={styles.resourceNavigation}>
-                  {navigation.nextResource.failed ? (
-                    <span role="status">{t('outline.nextResourceFailed')}</span>
-                  ) : null}
-                  {navigation.nextResource.atEnd ? (
-                    <span role="status">{t('outline.noNextResource')}</span>
-                  ) : null}
-                  <AppButton
-                    variant="secondary"
-                    size="sm"
-                    isDisabled={navigation.nextResource.atEnd}
-                    isPending={navigation.nextResource.loading}
-                    onPress={() => changeResource(navigation.nextResource.run)}
-                  >
-                    {t(
-                      navigation.nextResource.failed
-                        ? 'outline.retryNextResource'
-                        : 'outline.nextResource'
-                    )}
-                  </AppButton>
-                </div>
-              ) : null}
               <div className={styles.stageRow}>
                 {resource ? (
                   <CourseResourceHost
@@ -254,6 +231,29 @@ function CourseLearningLayoutContent() {
                   state
                 )}
               </div>
+              {resource ? (
+                <div className={styles.resourceNavigation}>
+                  {navigation.nextResource.failed ? (
+                    <span role="status">{t('outline.nextResourceFailed')}</span>
+                  ) : null}
+                  {navigation.nextResource.atEnd ? (
+                    <span role="status">{t('outline.noNextResource')}</span>
+                  ) : null}
+                  <AppButton
+                    variant="secondary"
+                    size="sm"
+                    isDisabled={navigation.nextResource.atEnd}
+                    isPending={navigation.nextResource.loading}
+                    onPress={() => changeResource(navigation.nextResource.run)}
+                  >
+                    {t(
+                      navigation.nextResource.failed
+                        ? 'outline.retryNextResource'
+                        : 'outline.nextResource'
+                    )}
+                  </AppButton>
+                </div>
+              ) : null}
             </main>
             <WorkspacePanelPortal panelId="interact">
               <aside

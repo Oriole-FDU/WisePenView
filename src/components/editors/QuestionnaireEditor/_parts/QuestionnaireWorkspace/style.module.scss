@@ -1,6 +1,7 @@
 @use '@/styles/mixins/breakpoints' as breakpoints;
 
 .root {
+  inline-size: 100%;
   min-width: 0;
   height: 100%;
   min-height: 0;
