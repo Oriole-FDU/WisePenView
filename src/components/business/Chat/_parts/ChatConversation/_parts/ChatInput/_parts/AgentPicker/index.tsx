@@ -1,12 +1,12 @@
 import { Description, Header, Label, Separator, Skeleton } from '@heroui/react';
 import { useInfiniteScroll, useLatest } from 'ahooks';
-import { Bot, BotOff, ChevronDown, Folder } from 'lucide-react';
+import { Bot, ChevronDown, Folder } from 'lucide-react';
 import type { Key } from 'react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import AppModal from '@/components/base/AppModal';
-import AppIconButton from '@/components/base/Button/AppIconButton';
+import { AppPressable } from '@/components/base/Button';
 import Dropdown from '@/components/base/Dropdown';
 import { GuideAnchor } from '@/components/base/Guide';
 import type { DriveSelectionItem } from '@/components/business/Drive/_common/driveComponentModel';
@@ -23,6 +23,7 @@ import type {
   AgentPickerProps,
   GroupAgentPickerModalProps,
 } from './index.type';
+import agentStyles from './style.module.scss';
 
 const AGENT_SKELETON_ROWS = [0, 1] as const;
 const AGENT_PAGE_SIZE = 30;
@@ -157,18 +158,11 @@ function AgentPicker({ injectedAgents, preferredAgent }: AgentPickerProps) {
   };
 
   const getAgentLabel = (agent: ChatAgentOption): string =>
-    agent.isDefault ? t('input.agentPicker.defaultAgent') : agent.label;
+    agent.isDefault ? t('input.agentPicker.defaultChat') : agent.label;
 
-  const agentTooltip = selectedAgent.isDefault
-    ? t('input.agentPicker.selectAgentTooltip')
-    : getAgentLabel(selectedAgent);
-
-  const renderAgentIcon = (agent: ChatAgentOption, size: number) =>
-    agent.isDefault ? (
-      <BotOff size={size} aria-hidden="true" />
-    ) : (
-      <Bot size={size} aria-hidden="true" />
-    );
+  const currentAgentLabel = t('input.agentPicker.currentAgent', {
+    name: getAgentLabel(selectedAgent),
+  });
 
   const handleMenuAction = (key: Key) => {
     if (key === LOAD_MORE_PERSONAL_ACTION) {
@@ -189,15 +183,18 @@ function AgentPicker({ injectedAgents, preferredAgent }: AgentPickerProps) {
     <>
       <Dropdown isOpen={agentOpen} onOpenChange={setAgentOpen}>
         <Dropdown.Trigger
-          render={({ disabled, ...triggerProps }) => (
-            <GuideAnchor id={GUIDE_TOOL_ID.chatAgent}>
-              <AppIconButton
+          render={(triggerProps) => (
+            <GuideAnchor id={GUIDE_TOOL_ID.chatAgent} asChild>
+              <AppPressable
                 {...triggerProps}
-                isDisabled={disabled}
-                icon={renderAgentIcon(selectedAgent, 17)}
-                label={t('input.agentPicker.trigger')}
-                tooltip={{ content: agentTooltip }}
-              />
+                className={agentStyles.trigger}
+                aria-label={currentAgentLabel}
+                title={currentAgentLabel}
+              >
+                <Bot size={17} aria-hidden="true" />
+                <span className={agentStyles.name}>{getAgentLabel(selectedAgent)}</span>
+                <ChevronDown size={14} aria-hidden="true" />
+              </AppPressable>
             </GuideAnchor>
           )}
         />
@@ -225,7 +222,7 @@ function AgentPicker({ injectedAgents, preferredAgent }: AgentPickerProps) {
                         id={agent.agentId}
                         textValue={getAgentLabel(agent)}
                       >
-                        {renderAgentIcon(agent, 14)}
+                        <Bot size={14} aria-hidden="true" />
                         <span className={styles.listItemText}>
                           <Label>{getAgentLabel(agent)}</Label>
                           {description ? <Description>{description}</Description> : null}
