@@ -22,6 +22,7 @@ import {
 } from '../../_common/context/ChatInputStore';
 import { useVoiceInput } from '../../_parts/VoiceInput/_hooks/useVoiceInput';
 import type { ChatInputProps } from '../../index.type';
+import { useComposerShortcut } from '../useComposerShortcut';
 
 interface UseChatInputControllerOptions {
   onSend: ChatInputProps['onSend'];
@@ -41,6 +42,7 @@ export function useChatInputController({
   const dragCounterRef = useRef(0);
   const { routeFiles } = useChatInputFiles();
   const voiceInputProps = useVoiceInput({ disabled: sending });
+  const shortcut = useComposerShortcut(!isAuthenticated || sending || voiceInputProps.isActive);
 
   const { isComposing, isDragOver, pendingAttachmentUploads, selectedModel, value } =
     useChatInputStore(
@@ -140,6 +142,7 @@ export function useChatInputController({
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>): void {
+    if (shortcut.handleKeyDown(e)) return;
     const isCompositionEnter = e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229;
     if (e.key === 'Enter' && !e.shiftKey && !isComposing && !isCompositionEnter) {
       e.preventDefault();
@@ -208,10 +211,16 @@ export function useChatInputController({
       onDrop: handleDrop,
     },
     isDragOver,
+    shortcut,
     textAreaProps: {
+      ref: shortcut.inputRef,
       value,
       readOnly: voiceInputProps.isActive,
-      onChange: (e: ChangeEvent<HTMLTextAreaElement>) => setValue(e.target.value),
+      onChange: (e: ChangeEvent<HTMLTextAreaElement>) => {
+        setValue(e.target.value);
+        shortcut.handleChange(e);
+      },
+      onSelect: shortcut.handleSelection,
       onKeyDown: handleKeyDown,
       onCompositionStart: () => setIsComposing(true),
       onCompositionEnd: () => setIsComposing(false),
