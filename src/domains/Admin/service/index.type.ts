@@ -1,7 +1,12 @@
 import type { AdminUser } from '@/domains/Admin';
 import type { DegreeLevel, Sex, UserStatus } from '@/domains/User';
 
+import type { ConfigChange, ServiceConfigs } from '../entity/businessConfig';
+
 export interface IAdminService {
+  listConfigServices(): Promise<string[]>;
+  getServiceConfigs(service: string): Promise<ServiceConfigs>;
+  publishConfig(change: ConfigChange): Promise<{ published: boolean; revision: string }>;
   fetchUserList(params: FetchAdminUserListRequest): Promise<FetchAdminUserListResponse>;
   getUserInfo(params: GetAdminUserInfoRequest): Promise<GetAdminUserInfoResponse>;
   changeUserInfo(params: ChangeAdminUserInfoRequest): Promise<void>;
