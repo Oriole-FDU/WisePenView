@@ -3,6 +3,7 @@ import {
   List,
   ListTodo,
   LockKeyhole,
+  MessageSquare,
   Settings,
   Shield,
   UserCog,
@@ -17,10 +18,11 @@ import HeaderNav from '../../../_common/header/HeaderNav';
 import type { HeaderNavSection } from '../../../_common/header/HeaderNav/index.type';
 import type { AdminHeaderNavProps } from './index.type';
 
-const MAIN_PAGE_KEYS = ['users', 'resources', 'groups', 'statistics'] as const;
+const MAIN_PAGE_KEYS = ['users', 'resources', 'groups', 'feedback', 'statistics'] as const;
 const SYSTEM_PAGE_KEYS = ['permissions', 'settings', 'logs', 'tasks'] as const;
 const PAGE_ICONS = {
   users: UserCog,
+  feedback: MessageSquare,
   resources: List,
   groups: Users,
   statistics: Layers,

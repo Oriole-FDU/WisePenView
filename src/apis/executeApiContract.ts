@@ -34,6 +34,26 @@ const assertSupportedTransport = (contract: ApiContract<unknown, unknown>): void
   });
 };
 
+/** 路径参数先经过请求 Schema 校验，然后从 query 或 body 中移除。 */
+function resolveRequestPath(template: string, request: unknown) {
+  if (!template.includes('{')) return { endpoint: template, payload: request };
+  const fields = request as Record<string, unknown>;
+  const payload = { ...fields };
+  const endpoint = template.replace(/\{(\w+)\}/g, (_, key: string) => {
+    const value = fields[key];
+    if (typeof value !== 'string' || !value) {
+      throw createError({
+        code: FRONTEND_CLIENT_ERROR.INTERNAL_STATE,
+        source: 'client',
+        meta: { reason: `缺少路径参数 ${key}` },
+      });
+    }
+    delete payload[key];
+    return encodeURIComponent(value);
+  });
+  return { endpoint, payload };
+}
+
 const getRequestParts = (
   contract: ApiContract<unknown, unknown>,
   request: unknown,
@@ -74,7 +94,8 @@ export async function executeApiContract<Request, Response>(
   assertSupportedPlacement(contract);
   assertSupportedTransport(contract);
   const request = parseApiRequest(contract, value);
-  const requestParts = getRequestParts(contract, request, config);
+  const { endpoint, payload } = resolveRequestPath(contract.endpoint, request);
+  const requestParts = getRequestParts(contract, payload, config);
   const requestConfig = requestParts.config;
 
   const parseResponse = (payload: unknown): Response => parseApiResponse(contract, payload);
@@ -88,19 +109,19 @@ export async function executeApiContract<Request, Response>(
         },
       });
     }
-    return apiGetText(contract.endpoint, requestConfig, parseResponse);
+    return apiGetText(endpoint, requestConfig, parseResponse);
   }
 
   switch (contract.method) {
     case 'GET':
-      return apiGet(contract.endpoint, requestConfig, parseResponse);
+      return apiGet(endpoint, requestConfig, parseResponse);
     case 'POST':
-      return apiPost(contract.endpoint, requestParts.body, requestConfig, parseResponse);
+      return apiPost(endpoint, requestParts.body, requestConfig, parseResponse);
     case 'PUT':
-      return apiPut(contract.endpoint, requestParts.body, requestConfig, parseResponse);
+      return apiPut(endpoint, requestParts.body, requestConfig, parseResponse);
     case 'PATCH':
-      return apiPatch(contract.endpoint, requestParts.body, requestConfig, parseResponse);
+      return apiPatch(endpoint, requestParts.body, requestConfig, parseResponse);
     case 'DELETE':
-      return apiDelete(contract.endpoint, requestConfig, parseResponse);
+      return apiDelete(endpoint, requestConfig, parseResponse);
   }
 }

@@ -106,8 +106,11 @@ const mapSubmitFeedbackRequest = (params: SubmitFeedbackRequest): AddFeedbackApi
   content: params.content,
   contact: params.contact,
   imageUrl: params.imageUrl?.trim() || undefined,
-  browser: typeof navigator === 'undefined' ? undefined : navigator.userAgent,
-  type: params.type,
+  bugReport: params.type === 'BUG_REPORT',
+  suggestion: params.type === 'SUGGESTION',
+  consultation: params.type === 'CONSULTATION',
+  complaint: params.type === 'COMPLAINT',
+  other: params.type === 'OTHER',
 });
 
 const mapUpdateUserInfoRequests = (

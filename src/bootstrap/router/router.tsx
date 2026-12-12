@@ -20,6 +20,7 @@ import ScopedRouteNotFound from '@/views/app/error/ScopedRouteNotFound';
 import AnonymousGuardPage from '@/views/app/guard/AnonymousGuardPage';
 import AuthenticatedRouteGuard from '@/views/app/guard/AuthenticatedRouteGuard';
 
+const FeedbackManagement = lazy(() => import('@/views/admin/FeedbackManagement'));
 const UserManagement = lazy(() => import('@/views/admin/UserManagement'));
 const ResourceManagement = lazy(() => import('@/views/admin/ResourceManagement'));
 const GroupManagement = lazy(() => import('@/views/admin/GroupManagement'));
@@ -369,6 +370,7 @@ const router = createBrowserRouter([
         errorElement: <RouteError />,
         children: [
           { index: true, element: <Navigate to={APP_ROUTE_PATH.ADMIN_USERS} replace /> },
+          { path: 'feedback', element: <FeedbackManagement /> },
           { path: 'users', element: <UserManagement /> },
           { path: 'resources', element: <ResourceManagement /> },
           { path: 'groups', element: <GroupManagement /> },

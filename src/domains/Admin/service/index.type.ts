@@ -1,7 +1,19 @@
+import type { PageApiRequest, PageR } from '@/apis/api.type';
 import type { AdminUser } from '@/domains/Admin';
-import type { DegreeLevel, Sex, UserStatus } from '@/domains/User';
+import type { DegreeLevel, FeedbackType, Sex, UserStatus } from '@/domains/User';
+
+import type { AdminFeedback } from '../entity/adminFeedback';
+import type { FeedbackStatus } from '../enum';
+
+export interface ListAdminFeedbackRequest extends PageApiRequest {
+  status?: FeedbackStatus;
+  type?: FeedbackType;
+}
 
 export interface IAdminService {
+  listFeedback(params: ListAdminFeedbackRequest): Promise<PageR<AdminFeedback>>;
+  getFeedback(feedbackId: string): Promise<AdminFeedback>;
+  updateFeedbackStatus(feedbackId: string, status: FeedbackStatus): Promise<void>;
   fetchUserList(params: FetchAdminUserListRequest): Promise<FetchAdminUserListResponse>;
   getUserInfo(params: GetAdminUserInfoRequest): Promise<GetAdminUserInfoResponse>;
   changeUserInfo(params: ChangeAdminUserInfoRequest): Promise<void>;
