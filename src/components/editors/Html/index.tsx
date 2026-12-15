@@ -9,7 +9,7 @@ import EditorPresentationBinding from '@/components/editors/_runtime/EditorPrese
 import { isHtmlPageReady, useHtmlPageService, useResourceInteractionService } from '@/domains';
 import { RESOURCE_KIND } from '@/domains/Resource/model/resourceTarget';
 import { useApi } from '@/hooks/useApi';
-import { parseErrorMessage } from '@/utils/error';
+import { createError, FRONTEND_CLIENT_ERROR, parseErrorMessage } from '@/utils/error';
 import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 
 import { EditorSurfaceProvider, useEditorSurface } from '../_context';
@@ -64,16 +64,31 @@ function HtmlPageContent() {
     ready: Boolean(resourceId),
     refreshDeps: [resourceId],
   });
+  // 提前提取版本原始值，避免 React Compiler 在渲染阶段读取可能为空的页面信息。
+  const currentVersion = info?.currentVersion;
   const ready = isHtmlPageReady(info);
+  const contentReady = Boolean(resourceId && ready && currentVersion);
   const {
     data: content,
     error: contentError,
     loading: contentLoading,
     refresh: refreshContent,
-  } = useApi(() => htmlPageService.getHtmlPageContent(resourceId!, info!.currentVersion), {
-    ready: Boolean(resourceId && ready),
-    refreshDeps: [resourceId, info?.currentVersion, ready],
-  });
+  } = useApi(
+    () => {
+      if (!resourceId || !currentVersion) {
+        throw createError({
+          code: FRONTEND_CLIENT_ERROR.INTERNAL_STATE,
+          source: 'client',
+          meta: { reason: 'HTML 页面正文请求缺少资源或当前版本' },
+        });
+      }
+      return htmlPageService.getHtmlPageContent(resourceId, currentVersion);
+    },
+    {
+      ready: contentReady,
+      refreshDeps: [resourceId, currentVersion, ready],
+    }
+  );
   useApi(() => interactionService.recordResourceRead(resourceId!), {
     ready: Boolean(resourceId),
     refreshDeps: [resourceId],
