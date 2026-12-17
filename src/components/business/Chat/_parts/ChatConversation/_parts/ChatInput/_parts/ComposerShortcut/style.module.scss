@@ -1,0 +1,23 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  border-radius: var(--app-radius-content);
+  background: var(--surface-secondary);
+}
+
+.action {
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  white-space: normal;
+  height: auto;
+  min-height: 32px;
+  padding: var(--space-xs);
+}
+
+.label {
+  text-align: start;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,41 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 32px;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 0;
+  border-radius: var(--app-radius-button);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+
+  > svg {
+    flex: 0 0 auto;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--surface-secondary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--text-disabled);
+  }
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

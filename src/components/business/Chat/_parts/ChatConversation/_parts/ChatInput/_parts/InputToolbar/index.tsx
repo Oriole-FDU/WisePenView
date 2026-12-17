@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { ArrowUp, Bot, Mic, Plus, Settings, SlidersHorizontal, Square } from 'lucide-react';
+import { ArrowUp, Mic, Plus, Settings, SlidersHorizontal, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import AppIconButton from '@/components/base/Button/AppIconButton';
@@ -8,7 +8,6 @@ import { GUIDE_TOOL_ID } from '@/constants/tour';
 import { useAppAuth } from '@/layouts/App/_context';
 
 import styles from '../../_common/style.module.scss';
-import AgentPicker from '../AgentPicker';
 import ModelPicker from '../ModelPicker';
 import SkillMenu from '../SkillMenu';
 import UploadMenu from '../UploadMenu';
@@ -21,8 +20,6 @@ function InputToolbar({
   sendDisabled,
   sending,
   voiceInputProps,
-  injectedAgents,
-  preferredAgent,
   modelIconOnly,
   onSend,
   onCancel,
@@ -48,7 +45,6 @@ function InputToolbar({
         {isAuthenticated ? (
           <>
             <UploadMenu />
-            <AgentPicker injectedAgents={injectedAgents} preferredAgent={preferredAgent} />
             <SkillMenu options={capabilityOptions} loading={capabilityOptionsLoading} />
           </>
         ) : (
@@ -56,11 +52,6 @@ function InputToolbar({
             <AppIconButton
               icon={<Plus size={18} aria-hidden="true" />}
               label={t('input.uploadMenu.trigger')}
-              onPress={requireLogin}
-            />
-            <AppIconButton
-              icon={<Bot size={17} aria-hidden="true" />}
-              label={t('input.agentPicker.trigger')}
               onPress={requireLogin}
             />
             <AppIconButton

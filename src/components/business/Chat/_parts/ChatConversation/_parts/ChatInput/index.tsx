@@ -1,9 +1,9 @@
 import { clsx } from 'clsx';
-import { X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Bot, ChevronDown, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { AppPressable } from '@/components/base/Button';
+import { AppButton, AppPressable } from '@/components/base/Button';
 import { GuideAnchor, registerGuideActionHandlers } from '@/components/base/Guide';
 import { TextArea } from '@/components/base/Input';
 import { FULL_WIDTH_MODEL_ICON_ONLY_MAX_WIDTH } from '@/constants/layoutScale';
@@ -17,7 +17,9 @@ import {
 } from './_common/context';
 import styles from './_common/style.module.scss';
 import { useChatInputController } from './_hooks/useChatInputController';
+import AgentPicker from './_parts/AgentPicker';
 import AttachmentStrip from './_parts/AttachmentStrip';
+import ComposerShortcut from './_parts/ComposerShortcut';
 import DocumentPickerModal from './_parts/DocumentPickerModal';
 import DropOverlay from './_parts/DropOverlay';
 import InputToolbar from './_parts/InputToolbar';
@@ -35,15 +37,17 @@ function ChatInputContent({
   fullWidth,
 }: ChatInputProps) {
   const { t } = useTranslation('chat');
-  const { isAuthenticated } = useAppAuth();
+  const { isAuthenticated, requireLogin } = useAppAuth();
+  const shortcutId = useId();
   const inputCardRef = useRef<HTMLDivElement>(null);
   const [measuredCompactModelTrigger, setMeasuredCompactModelTrigger] = useState(false);
   const store = useChatInputStoreApi();
-  const { containerProps, isDragOver, textAreaProps, toolbarProps } = useChatInputController({
-    onSend,
-    onCancel,
-    sending,
-  });
+  const { containerProps, isDragOver, textAreaProps, toolbarProps, shortcut } =
+    useChatInputController({
+      onSend,
+      onCancel,
+      sending,
+    });
 
   /**
    * @wisepen-manual-effect
@@ -127,6 +131,24 @@ function ChatInputContent({
           ref={inputCardRef}
           className={clsx(styles.inputCard, isDragOver && styles.inputCardDragOver)}
         >
+          <div className={styles.identityRow}>
+            {isAuthenticated ? (
+              <AgentPicker injectedAgents={injectedAgents} preferredAgent={preferredAgent} />
+            ) : (
+              <AppButton
+                variant="ghost"
+                size="sm"
+                onPress={requireLogin}
+                aria-label={t('input.agentPicker.currentAgent', {
+                  name: t('input.agentPicker.defaultChat'),
+                })}
+              >
+                <Bot size={17} aria-hidden="true" />
+                {t('input.agentPicker.defaultChat')}
+                <ChevronDown size={14} aria-hidden="true" />
+              </AppButton>
+            )}
+          </div>
           <AttachmentStrip />
 
           {contextPreview ? (
@@ -146,16 +168,20 @@ function ChatInputContent({
           <TextArea
             {...textAreaProps}
             placeholder={t('input.placeholder')}
+            aria-label={t('input.messageLabel')}
+            aria-describedby={shortcut.kind ? shortcutId : undefined}
             rows={1}
             className={styles.textarea}
           />
 
-          <InputToolbar
-            {...toolbarProps}
-            injectedAgents={injectedAgents}
-            preferredAgent={preferredAgent}
-            modelIconOnly={modelIconOnly}
+          <ComposerShortcut
+            id={shortcutId}
+            kind={shortcut.kind}
+            onActivate={shortcut.handleActivate}
+            onDismiss={shortcut.handleDismiss}
           />
+
+          <InputToolbar {...toolbarProps} modelIconOnly={modelIconOnly} />
 
           <DropOverlay visible={isDragOver} />
         </div>
