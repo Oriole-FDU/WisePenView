@@ -20,6 +20,7 @@ function getNumberStep(scale?: number): string {
 
 function QuestionnaireQuestion({
   column,
+  idPrefix,
   questionNumber,
   value,
   errorMessage,
@@ -28,7 +29,7 @@ function QuestionnaireQuestion({
 }: QuestionnaireQuestionProps) {
   const { t } = useTranslation('questionnaire');
   const questionText = column.name?.trim() || t('fallbackQuestion', { index: questionNumber });
-  const fieldId = getQuestionColumnFieldId(column.columnId);
+  const fieldId = getQuestionColumnFieldId(column.columnId, idPrefix);
   const errorId = `${fieldId}-error`;
   const description = column.description?.trim();
   const textFieldValue = typeof value === 'string' ? value : undefined;

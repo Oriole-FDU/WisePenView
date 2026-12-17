@@ -217,8 +217,8 @@ const zhCNNote = {
       mermaidDescription: '插入可协同编辑的 Mermaid 图表',
       highlightBlock: '高亮块',
       highlightBlockDescription: '插入带图标和可调颜色的强调内容',
-      resourceEmbed: '文档',
-      resourceEmbedDescription: '从个人或小组云盘嵌入 PDF、Office 或视频资源',
+      resourceEmbed: '资源',
+      resourceEmbedDescription: '从个人或小组云盘嵌入 PDF、Office、视频或问卷资源',
     },
   },
   resourceEmbed: {
@@ -235,7 +235,7 @@ const zhCNNote = {
     anchorMissing: '插入位置已经变化，请重新选择资源',
     pickerTitle: '选择要嵌入的资源',
     pickerDescription: '从个人云盘或你有权限的小组云盘中选择',
-    pickerHint: '当前支持 PDF、Office 文档和视频，不支持从此处上传文件。',
+    pickerHint: '当前支持 PDF、Office 文档、视频和问卷，不支持从此处上传文件。',
     pickerEmpty: '当前云盘中没有可嵌入的资源',
   },
   highlight: {

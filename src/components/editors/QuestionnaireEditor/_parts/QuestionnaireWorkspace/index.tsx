@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppButton } from '@/components/base/Button';
 import { ResultState, Spin } from '@/components/base/Feedback';
+import QuestionnaireFilling from '@/components/business/Questionnaire/QuestionnaireFilling';
 import { useEditorSurface } from '@/components/editors/_context';
 import EditorPresentationBinding from '@/components/editors/_runtime/EditorPresentationBinding';
 import { useEditorLoadState } from '@/components/editors/_runtime/useEditorRuntime';
@@ -10,8 +11,7 @@ import { useQuestionnaireService, useResourceService } from '@/domains';
 import { useApi } from '@/hooks/useApi';
 import { parseErrorMessage } from '@/utils/error';
 
-import { buildQuestionnaireRenderPages } from '../../_common/questionnaireModel';
-import QuestionnaireForm from '../QuestionnaireForm';
+import QuestionnaireEditorRuntime from '../QuestionnaireEditorRuntime';
 import styles from './style.module.scss';
 
 export default function QuestionnaireWorkspace() {
@@ -38,10 +38,10 @@ export default function QuestionnaireWorkspace() {
     },
     { ready: Boolean(target.resourceId), refreshDeps: [target.resourceId] }
   );
-
   useEditorLoadState({ loading, error });
 
   const resourceName = data?.resourceInfo.resourceName ?? target.resourceName ?? t('fallbackName');
+
   const presentation: EditorPresentation = {
     header: {
       resource: {
@@ -84,36 +84,22 @@ export default function QuestionnaireWorkspace() {
       );
     }
 
-    const renderResult = buildQuestionnaireRenderPages(data.definition);
-    if (renderResult.blocker) {
-      const blockerMessage =
-        renderResult.blocker.code === 'hiddenRequired'
-          ? t('blocked.hiddenRequired')
-          : renderResult.blocker.code === 'invalidPage'
-            ? t('blocked.invalidPage')
-            : t('blocked.emptyDefinition');
-      return (
-        <div className={styles.state}>
-          <ResultState
-            status="warning"
-            title={t('blocked.title')}
-            subTitle={blockerMessage}
-            extra={
-              <AppButton variant="secondary" onPress={refresh}>
-                {t('retry')}
-              </AppButton>
-            }
-          />
-        </div>
-      );
-    }
-
     return (
       <main className={styles.scroll}>
         <div className={styles.content}>
-          <QuestionnaireForm
+          <QuestionnaireFilling
             definition={data.definition}
-            pages={renderResult.pages}
+            onRetry={refresh}
+            renderFrame={(fillingState, content) => (
+              <QuestionnaireEditorRuntime
+                fillingState={fillingState}
+                resourceName={resourceName}
+                target={target}
+              >
+                {content}
+              </QuestionnaireEditorRuntime>
+            )}
+            resourceId={target.resourceId}
             resourceName={resourceName}
             restoredSubmission={data.restoredSubmission}
           />

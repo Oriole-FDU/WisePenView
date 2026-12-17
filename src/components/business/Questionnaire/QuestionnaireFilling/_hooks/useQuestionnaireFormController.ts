@@ -2,9 +2,6 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useEditorSurface } from '@/components/editors/_context';
-import { waitForEditor } from '@/components/editors/_runtime/editorRuntime';
-import { useEditorRuntime } from '@/components/editors/_runtime/useEditorRuntime';
 import { useQuestionnaireService } from '@/domains';
 import type {
   QuestionnaireDefinition,
@@ -22,6 +19,7 @@ import {
   getFirstInvalidQuestionnairePage,
   getQuestionColumnFieldId,
   getQuestionnairePageTitleId,
+  getQuestionnaireTitleId,
   isQuestionnaireValueEmpty,
   type QuestionnaireFormValue,
   type QuestionnaireFormValues,
@@ -31,19 +29,20 @@ import {
 
 interface UseQuestionnaireFormControllerParams {
   definition: QuestionnaireDefinition;
+  idPrefix: string;
   pages: QuestionnaireRenderPage[];
-  resourceName: string;
+  resourceId: string;
   restoredSubmission?: QuestionnaireSubmissionDetail;
 }
 
 export function useQuestionnaireFormController({
   definition,
+  idPrefix,
   pages,
-  resourceName,
+  resourceId,
   restoredSubmission,
 }: UseQuestionnaireFormControllerParams) {
   const { t } = useTranslation('questionnaire');
-  const { target } = useEditorSurface();
   const questionnaireService = useQuestionnaireService();
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const [completed, setCompleted] = useState(Boolean(restoredSubmission));
@@ -81,7 +80,7 @@ export function useQuestionnaireFormController({
   } = useApi(
     () =>
       questionnaireService.submitQuestionnaire({
-        resourceId: target.resourceId,
+        resourceId,
         values: buildQuestionnaireAnswerValues(columns, validation.values),
       }),
     {
@@ -90,7 +89,7 @@ export function useQuestionnaireFormController({
         setCompleted(true);
         setSubmissionCount((count) => count + 1);
         window.setTimeout(() => {
-          document.getElementById('questionnaire-title')?.focus();
+          document.getElementById(getQuestionnaireTitleId(idPrefix))?.focus();
         }, 0);
       },
     }
@@ -103,36 +102,9 @@ export function useQuestionnaireFormController({
   const maxSubmissions = definition.submissionPolicy?.maxSubmissionsPerUser;
   const canRedo = completed && (maxSubmissions == null || submissionCount < maxSubmissions);
 
-  useEditorRuntime(
-    {
-      openedResource: {
-        ...target,
-        resourceName,
-      },
-      loading: false,
-      readOnly: false,
-      hasUnsavedChanges: dirty,
-      pendingWork: submitting,
-      warnBeforeUnload: dirty,
-    },
-    async (context, editor) => {
-      if (!(await waitForEditor(editor, (snapshot) => !snapshot.pendingWork, context.signal))) {
-        return false;
-      }
-      if (!editor.getSnapshot().hasUnsavedChanges || context.signal.aborted) return true;
-      const choice = await context.confirm({
-        title: t('leave.title'),
-        description: t('leave.description'),
-        confirmText: t('leave.discard'),
-        warning: true,
-      });
-      return choice !== 'cancel' && !context.signal.aborted;
-    }
-  );
-
   const focusField = (columnId: string) => {
     window.setTimeout(() => {
-      document.getElementById(getQuestionColumnFieldId(columnId))?.focus();
+      document.getElementById(getQuestionColumnFieldId(columnId, idPrefix))?.focus();
     }, 0);
   };
 
@@ -140,7 +112,7 @@ export function useQuestionnaireFormController({
     const pageId = pages[pageIndex]?.id;
     if (!pageId) return;
     window.setTimeout(() => {
-      document.getElementById(getQuestionnairePageTitleId(pageId))?.focus();
+      document.getElementById(getQuestionnairePageTitleId(pageId, idPrefix))?.focus();
     }, 0);
   };
 
@@ -207,6 +179,7 @@ export function useQuestionnaireFormController({
     completed,
     currentPage,
     currentPageIndex,
+    dirty,
     pageCount: pages.length,
     isLastPage,
     values: validation.values,

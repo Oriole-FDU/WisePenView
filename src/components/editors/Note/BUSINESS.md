@@ -22,8 +22,8 @@
 
 - `/文档` 只发起选择意图，确认后才把锚点 block 替换为 `resourceEmbed`；取消不写正文，锚点已删除时不改写到其他位置。依据：[ResourceEmbedPlugin](CustomBlockNote/plugins/ResourceEmbedPlugin/index.ts)、[ResourceEmbedPickerHost](CustomBlockNote/ui/_parts/ResourceEmbedPickerHost/index.tsx)。
 - 正文只持久化 `resourceId`、`resourceType` 与 `collapsed`；名称、权限、预览地址等实时数据不进入 Yjs。block type 与三个字段是编辑器持久化契约，可打开链接由类型与 ID 重新生成。新插入资源默认展开，收起后才卸载重型预览；资源身份不完整时显示损坏块。依据：[resourceEmbedProtocol](_common/resourceEmbedProtocol.ts)。
-- PDF 与 Office 统一由 DocumentService 提供 PDF 预览数据，视频由 MediaService 提供元信息和播放清单；未知类型不猜测 Service，直接降级为稳定资源链接。依据：[ResourceEmbed](../../business/Resource/ResourceEmbed/index.tsx)、[展示能力映射](../../business/Resource/resourceEmbedCapabilities.ts)。
-- 资源 View 接近可视区域后才挂载；每个块独立请求并持有自己的元信息，不跨块缓存权限相关结果。依据：[useResourceEmbedVisibility](../../business/Resource/ResourceEmbed/_hooks/useResourceEmbedVisibility.ts)。
+- PDF 与 Office 统一由 DocumentService 提供 PDF 预览数据，视频由 MediaService 提供元信息和播放清单，问卷通过 QuestionnaireService 恢复填写状态；未知类型不猜测 Service，直接降级为稳定资源链接。依据：[ResourceEmbed](../../business/Resource/ResourceEmbed/index.tsx)、[展示能力映射](../../business/Resource/resourceEmbedCapabilities.ts)。
+- 资源 View 接近可视区域后才挂载；问卷首次进入可视区后保持挂载，避免滚动离开时丢失填写状态。每个块独立请求并持有自己的元信息，不跨块缓存权限相关结果。依据：[useResourceEmbedVisibility](../../business/Resource/ResourceEmbed/_hooks/useResourceEmbedVisibility.ts)。
 
 ## Chat 与原文定位
 
