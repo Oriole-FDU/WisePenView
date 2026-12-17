@@ -89,6 +89,12 @@ try {
           request: bodyRequestSchema,
           response: EmptyApiResponseSchema,
         });
+        const pathContract = defineApiContract({
+          name: 'UpdateStatus', method: 'PUT', endpoint: '/example/{id}/status',
+          requestPlacement: 'query', transport: 'json',
+          request: z.strictObject({ id: z.string(), status: z.string() }),
+          response: EmptyApiResponseSchema,
+        });
         const patchContract = defineApiContract({
           name: 'PatchContract',
           method: 'PATCH',
@@ -133,6 +139,7 @@ try {
           await executeApiContract(patchContract, { name: 'demo' });
           await executeApiContract(deleteContract, { id: '1' });
           await executeApiContract(textContract, undefined);
+          await executeApiContract(pathContract, { id: 'a/b', status: 'PENDING' });
           return getCalls();
         };
 
@@ -181,6 +188,12 @@ try {
     { method: 'PATCH', endpoint: '/example/1', request: { name: 'demo' }, config: undefined },
     { method: 'DELETE', endpoint: '/example/1', config: { params: { id: '1' } } },
     { method: 'GET_TEXT', endpoint: '/example/text', config: undefined },
+    {
+      method: 'PUT',
+      endpoint: '/example/a%2Fb/status',
+      request: undefined,
+      config: { params: { status: 'PENDING' } },
+    },
   ]);
   assert.equal(await runSse(), INTERNAL_STATE_CODE);
 

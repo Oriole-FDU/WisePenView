@@ -30,6 +30,7 @@ export const APP_ROUTE_PATH = {
   PROFILE_APPEARANCE: '/profile/appearance',
   PROFILE_AI: '/profile/ai',
   ADMIN: '/admin',
+  ADMIN_FEEDBACK: '/admin/feedback',
   ADMIN_USERS: '/admin/users',
   ADMIN_RESOURCES: '/admin/resources',
   ADMIN_GROUPS: '/admin/groups',

@@ -1,6 +1,11 @@
 import { APP_ROUTE_PATH } from '@/utils/navigation/appRoute';
 
 export const ADMIN_PAGE_CONFIGS = {
+  feedback: {
+    path: APP_ROUTE_PATH.ADMIN_FEEDBACK,
+    titleKey: 'page.feedback.title',
+    subtitleKey: 'page.feedback.subtitle',
+  },
   users: {
     path: APP_ROUTE_PATH.ADMIN_USERS,
     titleKey: 'page.users.title',

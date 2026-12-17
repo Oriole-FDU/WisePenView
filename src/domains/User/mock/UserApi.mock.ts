@@ -1,3 +1,4 @@
+import { mockFeedbacks } from '@/domains/_shared/mock/feedback';
 import { mockPage, mockResponse } from '@/domains/_shared/mock/response';
 
 import type { UserInviteRecordApiResponse } from '../apis/AccountApi.schema';
@@ -87,6 +88,16 @@ export const UserApi: typeof UserApiContract = {
   changeUserProfile: async (params) => {
     Object.assign(fullUserInfo.userProfile, params);
   },
-  addFeedback: async () => undefined,
+  addFeedback: async (params) => {
+    mockFeedbacks.unshift({
+      ...params,
+      id: String(mockFeedbacks.length + 1),
+      userId: fullUserInfo.userId,
+      imageUrl: params.imageUrl ?? null,
+      status: 'PENDING',
+      createTime: Date.now(),
+      updateTime: null,
+    });
+  },
   listInviteRecords: (params) => mockResponse(mockPage(mockInviteRecords, params)),
 };

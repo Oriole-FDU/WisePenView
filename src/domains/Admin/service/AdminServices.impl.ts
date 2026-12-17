@@ -1,5 +1,6 @@
-import { AdminUserApi } from '@domain-apis';
+import { AdminFeedbackApi, AdminUserApi } from '@domain-apis';
 
+import { mapAdminFeedback } from '../mapper/AdminFeedbackServices.map';
 import { AdminUserServicesMap } from '../mapper/AdminUserServices.map';
 import type {
   ChangeAdminUserInfoRequest,
@@ -40,6 +41,16 @@ const resetPassword = async (params: ResetAdminUserPasswordRequest): Promise<voi
 };
 
 export const createAdminServices = (): IAdminService => ({
+  async listFeedback(params) {
+    const page = await AdminFeedbackApi.list(params);
+    return { ...page, list: page.list.map(mapAdminFeedback) };
+  },
+  async getFeedback(feedbackId) {
+    return mapAdminFeedback(await AdminFeedbackApi.get({ feedbackId }));
+  },
+  updateFeedbackStatus(feedbackId, status) {
+    return AdminFeedbackApi.updateStatus({ feedbackId, status });
+  },
   fetchUserList,
   getUserInfo,
   changeUserInfo,

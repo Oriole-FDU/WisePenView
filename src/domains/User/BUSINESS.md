@@ -15,4 +15,4 @@
 ## 邀请与反馈
 
 - 个人邀请码从完整用户资料的 `userProfile.inviteCode` 读取；邀请记录由 `/user/invite/listRecords` 分页提供，`BOUND` 与 `REWARDED` 是不同记录状态。奖励数额或后台结算时点不由前端推定。依据：[UserServices](service/UserServices.impl.ts)、[Invite entity](entity/invite.ts)、[User API](apis/UserApi.ts)。
-- 反馈类型是固定枚举；mapper 才注入浏览器 User-Agent，图片 URL 只接受 trim 后的非空值。浏览器信息是辅助诊断字段，不代表后端采集范围或持久化承诺。依据：[UserServicesMap](mapper/UserServices.map.ts)。
+- 提交反馈时，用户选择一种类型并填写正文、联系方式，可附一张图片。[UserServicesMap](mapper/UserServices.map.ts) 把选中的类型映射为五个布尔标记，图片地址为空时省略。本次后端的接口是 [WisePenCloud 的 PR #72](https://github.com/Oriole-FDU/WisePenCloud/pull/72)。

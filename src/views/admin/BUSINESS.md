@@ -10,6 +10,10 @@
 
 - 管理路由与侧栏管理入口使用系统 `IDENTITY.ADMIN`，不是群组 ADMIN。guard 等待用户信息，非管理员导向 Chat；认证异常沿用既有 [Auth](../../domains/Auth/BUSINESS.md) 流程。此 gate 不证明后端授权，也不保证每次进页都绕过 [User 缓存](../../domains/User/BUSINESS.md) 刷新。依据：[AdminRouteGuard](guard/AdminRouteGuard.tsx)、[UserProfile](../../components/business/Sidebar/_common/footer/UserProfile/index.tsx)。
 
+## 用户反馈
+
+管理员从侧栏进入 [用户反馈](FeedbackManagement/index.tsx)，刷新列表即可查看刚刚提交的反馈。查询、筛选和状态更新的业务约定见 [Admin domain](../../domains/Admin/BUSINESS.md)。
+
 ## 尚未接线的管理能力
 
 - 当前八页都只有 AdminPageHeader：[DataStatistics](DataStatistics/index.tsx)、[UserManagement](UserManagement/index.tsx)、[ResourceManagement](ResourceManagement/index.tsx)、[GroupManagement](GroupManagement/index.tsx)、[PermissionManagement](PermissionManagement/index.tsx)、[TaskCenter](TaskCenter/index.tsx)、[LogAudit](LogAudit/index.tsx)、[SystemSettings](SystemSettings/index.tsx)。导航与页面存在不代表具有统计、用户编辑、资源治理、权限管理或其他正式能力。

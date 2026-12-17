@@ -1,6 +1,10 @@
 const enUSAdmin = {
   navigationAria: 'Admin navigation',
   page: {
+    feedback: {
+      title: 'User feedback',
+      subtitle: 'Review submitted feedback and update its status',
+    },
     users: {
       title: 'Users',
       subtitle: 'Manage accounts, identity information, and account status',
@@ -33,6 +37,32 @@ const enUSAdmin = {
     tasks: {
       title: 'Task center',
       subtitle: 'Review background tasks, asynchronous jobs, and execution status',
+    },
+  },
+  feedback: {
+    empty: 'No matching feedback',
+    loadError: 'Could not load feedback',
+    detail: 'View details',
+    status: 'Status',
+    user: 'User ID',
+    id: 'Feedback ID',
+    contact: 'Contact',
+    submitted: 'Submitted',
+    updatedAt: 'Last updated',
+    attachment: 'View attachment',
+    allTypes: 'All types',
+    allStatuses: 'All statuses',
+    updated: 'Status updated',
+    actions: 'Actions',
+    type: 'Feedback type',
+    content: 'Feedback',
+    pageSize: 'Rows per page',
+    states: {
+      PENDING: 'Pending',
+      PROCESSING: 'In progress',
+      RESOLVED: 'Resolved',
+      IGNORED: 'Ignored',
+      CLOSED: 'Closed',
     },
   },
   announcement: {

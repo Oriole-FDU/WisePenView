@@ -34,6 +34,7 @@ API 层禁止：
 - 每个 API 使用一个 `ApiContract` 描述 `name`、`method`、`endpoint`、`requestPlacement`、`transport`、`request` 和 `response`；空 payload 必须复用 `@/apis/schema` 的 `EmptyApiRequestSchema`、`EmptyApiResponseSchema`。
 - `requestPlacement` 只能是 `body`、`query`、`none`。GET 与 DELETE 不得声明 body；历史接口同时需要 query 与 body 时，在 body Contract 上用 `queryKeys` 明确列出 query 字段，执行器会拆分传输。
 - API 方法统一调用 `executeApiContract`，不重复手写 `parseApiRequest`、transport 和 `parseApiResponse`。解析失败必须 fail-fast，不把缺失字段、错误类型或意外 `null` 继续传给 mapper 或 service。
+- JSON 接口的动态路径使用 `{字段名}` 占位。执行器校验请求后，将对应字符串编码到路径，再把剩余字段按 `requestPlacement` 发送。只有路径参数时用 `none`。
 - 所有 REST 调用必须使用 checked Contract；`pnpm check:api-contracts` 锁定 Contract、特殊 transport 与直接 `fetch` 的数量，新增绕过契约的调用会失败。
 - 契约违约诊断只记录 endpoint、contract、字段路径和 issue code，不记录原始请求或响应正文。
 - 历史 `apis/*Api.type.ts` 在迁移时同步删除；同一 wire 声明只能保留一个事实源。
