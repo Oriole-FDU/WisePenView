@@ -34,7 +34,8 @@ const zhCNAdmin = {
     unpublished: '配置未发布，请重新读取后再试。',
     published: '配置已发布到 Nacos。',
     publishedRestart: '配置已发布到 Nacos，需重启该服务。',
-    conflict: '服务配置已被其他人修改。请保留需要的改动，关闭编辑器后将重新读取最新配置。',
+    conflict:
+      '配置版本冲突，未能发布。请先复制需要保留的改动，再关闭编辑器。系统将重新读取最新配置。',
     leave: '放弃未发布的更改？',
     discardHint: '离开后，本次修改将丢失。',
     keep: '继续编辑',

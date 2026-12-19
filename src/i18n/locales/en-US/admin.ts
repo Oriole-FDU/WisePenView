@@ -59,7 +59,7 @@ const enUSAdmin = {
     published: 'Setting published to Nacos.',
     publishedRestart: 'Setting published to Nacos. A service restart is required.',
     conflict:
-      'This service configuration changed. Keep a copy of your edits and close the editor to load the latest values.',
+      'A version conflict prevented publication. Copy any edits you want to keep, then close the editor to reload the latest settings.',
     leave: 'Discard unpublished changes?',
     discardHint: 'Your edits will be lost when you leave.',
     keep: 'Keep editing',
