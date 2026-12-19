@@ -1,6 +1,7 @@
 /** 构建期选择 API 实现；service 与 mapper 始终共用。 */
 export { createOssClient, putOssPresignedUrl } from '@/domains/_shared/mock/ossClient.mock';
 export { AdminUserApi } from '@/domains/Admin/mock/AdminUserApi.mock';
+export { BusinessConfigApi } from '@/domains/Admin/mock/BusinessConfigApi.mock';
 export { AgentApi } from '@/domains/Agent/mock/AgentApi.mock';
 export { AuthApi } from '@/domains/Auth/mock/AuthApi.mock';
 export { ChatConfigApi } from '@/domains/ChatConfig/mock/ChatConfigApi.mock';

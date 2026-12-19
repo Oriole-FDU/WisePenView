@@ -14,3 +14,7 @@
 ## Mock 限制
 
 - Admin User mock 的修改与重设是 no-op，成功响应不验证持久化、账号修改或密码变更。依据：[AdminUserApi](mock/AdminUserApi.mock.ts)。
+
+## 系统配置
+
+业务配置接口位于 `/system/admin/businessConfig`。目录来自 `listConfigs`；`listServiceConfigs` 读取服务的整份 revision 和各节点定义；`applyConfig` 按 code、revision、value 发布单个完整节点。缺失节点可首次创建。演示模式仅在内存中模拟版本变更。

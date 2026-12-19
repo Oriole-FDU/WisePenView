@@ -1,4 +1,4 @@
-import { AdminUserApi } from '@domain-apis';
+import { AdminUserApi, BusinessConfigApi } from '@domain-apis';
 
 import { AdminUserServicesMap } from '../mapper/AdminUserServices.map';
 import type {
@@ -40,6 +40,12 @@ const resetPassword = async (params: ResetAdminUserPasswordRequest): Promise<voi
 };
 
 export const createAdminServices = (): IAdminService => ({
+  async listConfigServices() {
+    const directory = await BusinessConfigApi.listConfigs();
+    return [...new Set(directory.map((item) => item.service))];
+  },
+  getServiceConfigs: BusinessConfigApi.listServiceConfigs,
+  publishConfig: BusinessConfigApi.applyConfig,
   fetchUserList,
   getUserInfo,
   changeUserInfo,

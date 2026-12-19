@@ -2,6 +2,7 @@
 export { createOssClient } from '@/domains/_shared/apis/ossClient';
 export { putOssPresignedUrl } from '@/domains/_shared/apis/ossPresignedPut';
 export { AdminUserApi } from '@/domains/Admin/apis/AdminUserApi';
+export { BusinessConfigApi } from '@/domains/Admin/apis/BusinessConfigApi';
 export { AgentApi } from '@/domains/Agent/apis/AgentApi';
 export { AuthApi } from '@/domains/Auth/apis/AuthApi';
 export { ChatConfigApi } from '@/domains/ChatConfig/apis/ChatConfigApi';
