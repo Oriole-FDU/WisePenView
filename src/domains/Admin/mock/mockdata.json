@@ -25,7 +25,7 @@
       "campusNo": "T20260001",
       "email": "teacher@example.com",
       "mobile": "13800000002",
-      "verificationMode": "FDU_UIS_SYS",
+      "verificationMode": "CAMPUS_IDENTITY_PROVIDER",
       "status": "BANNED",
       "createTime": "2026-05-02 11:00:00",
       "updateTime": "2026-05-11 13:00:00"

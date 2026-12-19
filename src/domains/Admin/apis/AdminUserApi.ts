@@ -5,6 +5,9 @@ import {
   type ChangeAdminUserInfoApiContractRequest,
   ChangeAdminUserProfileApiContract,
   type ChangeAdminUserProfileApiContractRequest,
+  CreateAdminUserApiContract,
+  type CreateAdminUserApiContractRequest,
+  type CreateAdminUserApiContractResponse,
   FetchAdminUserListApiContract,
   type FetchAdminUserListApiContractRequest,
   type FetchAdminUserListApiContractResponse,
@@ -16,6 +19,12 @@ import {
 } from './AdminUserApi.contract';
 
 /** Admin User API: /admin/user/* */
+
+function createUser(
+  req: CreateAdminUserApiContractRequest
+): Promise<CreateAdminUserApiContractResponse> {
+  return executeApiContract(CreateAdminUserApiContract, req);
+}
 
 function getUserList(
   req: FetchAdminUserListApiContractRequest
@@ -42,6 +51,7 @@ async function resetPassword(req: ResetAdminUserPasswordApiContractRequest): Pro
 }
 
 export const AdminUserApi = {
+  createUser,
   getUserList,
   getUserInfo,
   changeUserInfo,

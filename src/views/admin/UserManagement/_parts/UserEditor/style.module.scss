@@ -1,0 +1,13 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: var(--space-md);
+  align-items: start;
+  > * {
+    min-width: 0;
+  }
+}
+.error {
+  color: var(--danger);
+  font-size: var(--font-size-sm);
+}
