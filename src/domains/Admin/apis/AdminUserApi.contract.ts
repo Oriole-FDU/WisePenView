@@ -8,12 +8,31 @@ import { EmptyApiResponseSchema } from '@/apis/schema';
 import {
   ChangeAdminUserInfoApiRequestSchema,
   ChangeAdminUserProfileApiRequestSchema,
+  CreateAdminUserApiRequestSchema,
+  CreateAdminUserApiResponseSchema,
   FetchAdminUserListApiRequestSchema,
   FetchAdminUserListApiResponseSchema,
   GetAdminUserInfoApiRequestSchema,
   GetAdminUserInfoApiResponseSchema,
   ResetAdminUserPasswordApiRequestSchema,
 } from './AdminUserApi.schema';
+
+export const CreateAdminUserApiContract = defineApiContract({
+  name: 'CreateAdminUserApi',
+  method: 'POST',
+  endpoint: '/admin/user/createUser',
+  requestPlacement: 'body',
+  transport: 'json',
+  request: CreateAdminUserApiRequestSchema,
+  response: CreateAdminUserApiResponseSchema,
+});
+
+export type CreateAdminUserApiContractRequest = ApiContractRequest<
+  typeof CreateAdminUserApiContract
+>;
+export type CreateAdminUserApiContractResponse = ApiContractResponse<
+  typeof CreateAdminUserApiContract
+>;
 
 export const FetchAdminUserListApiContract = defineApiContract({
   name: 'FetchAdminUserListApi',

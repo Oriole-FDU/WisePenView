@@ -4,6 +4,7 @@ import { AdminUserServicesMap } from '../mapper/AdminUserServices.map';
 import type {
   ChangeAdminUserInfoRequest,
   ChangeAdminUserProfileRequest,
+  CreateAdminUserRequest,
   FetchAdminUserListRequest,
   FetchAdminUserListResponse,
   GetAdminUserInfoRequest,
@@ -11,6 +12,9 @@ import type {
   IAdminService,
   ResetAdminUserPasswordRequest,
 } from './index.type';
+
+const createUser = (params: CreateAdminUserRequest): Promise<string> =>
+  AdminUserApi.createUser(AdminUserServicesMap.mapCreateAdminUserRequest(params));
 
 const fetchUserList = async (
   params: FetchAdminUserListRequest
@@ -40,6 +44,7 @@ const resetPassword = async (params: ResetAdminUserPasswordRequest): Promise<voi
 };
 
 export const createAdminServices = (): IAdminService => ({
+  createUser,
   fetchUserList,
   getUserInfo,
   changeUserInfo,

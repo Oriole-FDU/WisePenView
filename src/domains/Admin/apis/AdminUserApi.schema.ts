@@ -4,9 +4,11 @@ import {
   createPageResponseSchema,
   EpochMillisSchema,
   JavaLongIdSchema,
+  NonEmptyStringSchema,
   NullableStringSchema,
   PageApiRequestSchema,
 } from '@/apis/schema';
+import { IDENTITY } from '@/domains/User';
 import {
   UserDegreeLevelApiSchema,
   UserIdentityTypeApiSchema,
@@ -14,7 +16,6 @@ import {
   UserStatusApiSchema,
   UserVerificationModeApiSchema,
 } from '@/domains/User/apis/UserInformationApi.schema';
-import { IDENTITY } from '@/domains/User/enum';
 
 export const AdminIdentityTypeQueryApiSchema = z.enum(IDENTITY.options.map((option) => option.key));
 
@@ -62,6 +63,21 @@ export const GetAdminUserInfoApiResponseSchema = z.object({
   updateTime: EpochMillisSchema,
 });
 
+export const CreateAdminUserApiRequestSchema = z.strictObject({
+  username: NonEmptyStringSchema,
+  nickname: NonEmptyStringSchema.optional(),
+  realName: NonEmptyStringSchema.optional(),
+  identityType: UserIdentityTypeApiSchema,
+  userStatus: UserStatusApiSchema,
+  campusNo: NonEmptyStringSchema.optional(),
+  email: NonEmptyStringSchema.optional(),
+  mobile: NonEmptyStringSchema.optional(),
+  verificationMode: UserVerificationModeApiSchema.optional(),
+  password: NonEmptyStringSchema.optional(),
+});
+export const CreateAdminUserApiResponseSchema = JavaLongIdSchema;
+export type CreateAdminUserApiRequest = z.infer<typeof CreateAdminUserApiRequestSchema>;
+
 export const ChangeAdminUserInfoApiRequestSchema = z.strictObject({
   userId: JavaLongIdSchema,
   nickname: NullableStringSchema.optional(),
@@ -94,7 +110,7 @@ export const ResetAdminUserPasswordApiRequestSchema = z.strictObject({
   userId: JavaLongIdSchema,
   newPassword: z
     .string()
-    .regex(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/, '密码必须超过 8 位并同时包含字母和数字')
+    .regex(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/, '密码至少 8 位并同时包含字母和数字')
     .optional(),
 });
 

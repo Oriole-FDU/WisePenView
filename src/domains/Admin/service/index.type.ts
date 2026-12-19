@@ -1,7 +1,15 @@
 import type { AdminUser } from '@/domains/Admin';
-import type { DegreeLevel, Sex, UserStatus } from '@/domains/User';
+import type {
+  DegreeLevel,
+  IdentityType,
+  Sex,
+  UserProfileInfo,
+  UserStatus,
+  UserVerificationMode,
+} from '@/domains/User';
 
 export interface IAdminService {
+  createUser(params: CreateAdminUserRequest): Promise<string>;
   fetchUserList(params: FetchAdminUserListRequest): Promise<FetchAdminUserListResponse>;
   getUserInfo(params: GetAdminUserInfoRequest): Promise<GetAdminUserInfoResponse>;
   changeUserInfo(params: ChangeAdminUserInfoRequest): Promise<void>;
@@ -13,8 +21,8 @@ export interface FetchAdminUserListRequest {
   page: number;
   size: number;
   keyword: string;
-  status: UserStatus;
-  identityType: 1 | 2 | 3;
+  status?: UserStatus;
+  identityType?: IdentityType;
 }
 
 export interface FetchAdminUserListResponse {
@@ -30,18 +38,34 @@ export interface GetAdminUserInfoRequest {
 }
 
 export interface GetAdminUserInfoResponse {
-  userProfile: Record<string, unknown>;
+  userProfile: UserProfileInfo;
+}
+
+export interface CreateAdminUserRequest {
+  username: string;
+  password?: string;
+  identityType: IdentityType;
+  status: UserStatus;
+  nickname?: string;
+  realName?: string;
+  campusNo?: string;
+  email?: string;
+  mobile?: string;
+  verificationMode?: UserVerificationMode;
 }
 
 export interface ChangeAdminUserInfoRequest {
   userId: string;
+  username?: string;
+  campusNo?: string;
+  verificationMode?: UserVerificationMode;
   nickname?: string;
   realName?: string;
   avatar?: string;
   email?: string | null;
   mobile?: string | null;
   status?: UserStatus;
-  identityType?: 1 | 2 | 3;
+  identityType?: IdentityType;
 }
 
 export interface ChangeAdminUserProfileRequest {

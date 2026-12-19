@@ -1,0 +1,36 @@
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  align-items: center;
+  > :first-child {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+  > :global(.select) {
+    width: auto;
+    min-width: 120px;
+  }
+}
+.create {
+  margin-left: auto;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  &::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  &[data-state='BANNED']::before {
+    background: var(--danger);
+  }
+  &[data-state='NORMAL']::before {
+    background: var(--success);
+  }
+}

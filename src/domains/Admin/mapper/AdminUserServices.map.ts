@@ -5,6 +5,7 @@ import type {
   AdminUserApiModel,
   ChangeAdminUserInfoApiRequest,
   ChangeAdminUserProfileApiRequest,
+  CreateAdminUserApiRequest,
   FetchAdminUserListApiRequest,
   FetchAdminUserListApiResponse,
   GetAdminUserInfoApiResponse,
@@ -13,6 +14,7 @@ import type {
 import type {
   ChangeAdminUserInfoRequest,
   ChangeAdminUserProfileRequest,
+  CreateAdminUserRequest,
   FetchAdminUserListRequest,
   FetchAdminUserListResponse,
   GetAdminUserInfoResponse,
@@ -26,7 +28,8 @@ const mapAdminUserApiModelToEntity = (raw: AdminUserApiModel): AdminUser => {
     nickname: raw.nickname ?? undefined,
     realName: raw.realName ?? undefined,
     avatar: raw.avatar ?? undefined,
-    identityType: raw.identityType ?? 0,
+    identityType: raw.identityType ?? undefined,
+    verificationProviderCode: raw.verificationProviderCode ?? undefined,
     campusNo: raw.campusNo ?? undefined,
     email: raw.email ?? undefined,
     mobile: raw.mobile ?? undefined,
@@ -45,7 +48,7 @@ const mapFetchAdminUserListRequest = (
     page: params.page,
     size: params.size,
     keyword: params.keyword,
-    userStatus: params.status,
+    ...(params.status ? { userStatus: params.status } : {}),
     ...(identityType ? { identityType } : {}),
   };
 };
@@ -67,11 +70,23 @@ const mapGetAdminUserInfoFromApi = (
   data: GetAdminUserInfoApiResponse
 ): GetAdminUserInfoResponse => ({
   userProfile: {
-    ...data,
+    university: data.university ?? undefined,
+    college: data.college ?? undefined,
+    className: data.className ?? undefined,
+    major: data.major ?? undefined,
+    academicTitle: data.academicTitle ?? undefined,
     sex: data.sex ?? undefined,
     enrollmentYear: data.enrollmentYear == null ? undefined : String(data.enrollmentYear),
     degreeLevel: data.degreeLevel ?? undefined,
   },
+});
+
+const mapCreateAdminUserRequest = ({
+  status,
+  ...account
+}: CreateAdminUserRequest): CreateAdminUserApiRequest => ({
+  ...account,
+  userStatus: status,
 });
 
 const mapChangeAdminUserInfoRequest = (
@@ -115,6 +130,7 @@ export const AdminUserServicesMap = {
   mapFetchAdminUserListFromApi,
   mapAdminUserListFromApi,
   mapGetAdminUserInfoFromApi,
+  mapCreateAdminUserRequest,
   mapChangeAdminUserInfoRequest,
   mapChangeAdminUserProfileRequest,
   mapResetAdminUserPasswordRequest,
