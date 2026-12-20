@@ -19,7 +19,7 @@ const sourceFiles = walk(join(root, 'src/domains')).filter((path) =>
 );
 const apiFiles = sourceFiles.filter(
   (path) =>
-    path.includes('/apis/') &&
+    normalizePath(path).includes('/apis/') &&
     path.endsWith('Api.ts') &&
     !path.endsWith('Api.type.ts') &&
     !path.endsWith('Api.contract.ts')

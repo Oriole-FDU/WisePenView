@@ -1,0 +1,152 @@
+.tools,
+.stack,
+.name,
+.progress,
+.row,
+.metrics {
+  display: flex;
+  gap: var(--space-sm);
+}
+.tools,
+.row,
+.metrics {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tools {
+  margin-bottom: var(--space-md);
+}
+.tools > div {
+  width: auto;
+  min-width: 9rem;
+}
+.create {
+  margin-inline-start: auto;
+}
+.stack,
+.progress,
+.name {
+  flex-direction: column;
+  min-width: 0;
+}
+.stack {
+  gap: var(--space-md);
+  overflow-wrap: anywhere;
+}
+.name,
+.progress {
+  gap: var(--space-2xs);
+}
+.name.name {
+  width: 100%;
+  height: auto;
+  padding: 0;
+  align-items: flex-start;
+  text-align: start;
+  color: var(--accent);
+}
+.name:hover,
+.name:focus-visible {
+  text-decoration: underline;
+}
+.name small,
+.progress small,
+.muted,
+.metrics dt {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+.taskHeading,
+.name small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.progress progress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--accent);
+}
+.metrics {
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-inline);
+  padding: var(--space-md);
+  margin: 0;
+}
+.metrics > div {
+  flex: 1;
+  min-width: 5rem;
+}
+.metrics dd {
+  font-weight: 600;
+  font-size: var(--font-size-heading-3);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.status {
+  font-variant-numeric: tabular-nums;
+}
+.status[data-state='SUCCEEDED'] {
+  color: var(--success-text);
+}
+.status[data-state='RUNNING'],
+.status[data-state='PENDING'] {
+  color: var(--accent);
+}
+.status[data-state='PAUSING'],
+.status[data-state='PARTIAL_SUCCESS'] {
+  color: var(--warning-text);
+}
+.status[data-state='FAILED'],
+.error {
+  color: var(--danger-text);
+}
+.error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.preview {
+  max-height: 13rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-inline);
+}
+.preview table {
+  width: 100%;
+  text-align: left;
+}
+.preview th,
+.preview td {
+  padding: var(--space-xs);
+  white-space: nowrap;
+}
+.preview th {
+  background: var(--surface-secondary);
+}
+@media (max-width: 700px) {
+  .tools > div {
+    flex: 1 1 10rem;
+  }
+  .create {
+    margin-inline-start: 0;
+  }
+}
+
+.detail.detail {
+  width: 100%;
+  max-width: min(60rem, calc(100vw - var(--space-xl)));
+}
+.taskTable :global(.table__content) {
+  min-width: 66rem;
+}
+.itemTable :global(.table__content) {
+  min-width: 48rem;
+}
+.taskTable,
+.itemTable {
+  :global(.table__footer) {
+    overflow-x: auto;
+  }
+  :global(.table__footer) > div {
+    flex-wrap: wrap;
+  }
+}
