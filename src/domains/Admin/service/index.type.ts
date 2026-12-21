@@ -1,7 +1,9 @@
 import type { AdminUser } from '@/domains/Admin';
 import type { DegreeLevel, Sex, UserStatus } from '@/domains/User';
 
-export interface IAdminService {
+import type { TaskService } from './tasks';
+
+export interface IAdminService extends TaskService {
   fetchUserList(params: FetchAdminUserListRequest): Promise<FetchAdminUserListResponse>;
   getUserInfo(params: GetAdminUserInfoRequest): Promise<GetAdminUserInfoResponse>;
   changeUserInfo(params: ChangeAdminUserInfoRequest): Promise<void>;

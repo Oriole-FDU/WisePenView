@@ -11,6 +11,7 @@ import type {
   IAdminService,
   ResetAdminUserPasswordRequest,
 } from './index.type';
+import { taskService } from './tasks';
 
 const fetchUserList = async (
   params: FetchAdminUserListRequest
@@ -40,6 +41,7 @@ const resetPassword = async (params: ResetAdminUserPasswordRequest): Promise<voi
 };
 
 export const createAdminServices = (): IAdminService => ({
+  ...taskService,
   fetchUserList,
   getUserInfo,
   changeUserInfo,
