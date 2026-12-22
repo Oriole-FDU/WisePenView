@@ -1,5 +1,6 @@
-import { AdminUserApi } from '@domain-apis';
+import { AdminMarketApi, AdminUserApi } from '@domain-apis';
 
+import { mapMarketPage } from '../mapper/AdminMarketServices.map';
 import { AdminUserServicesMap } from '../mapper/AdminUserServices.map';
 import type {
   ChangeAdminUserInfoRequest,
@@ -40,6 +41,12 @@ const resetPassword = async (params: ResetAdminUserPasswordRequest): Promise<voi
 };
 
 export const createAdminServices = (): IAdminService => ({
+  async searchMarketResources(query) {
+    return mapMarketPage(await AdminMarketApi.search(query));
+  },
+  getSaleInfo: ({ resourceId, marketGroupId }) =>
+    AdminMarketApi.getSaleInfo({ resourceId, marketGroupId }),
+  auditSale: AdminMarketApi.auditSale,
   fetchUserList,
   getUserInfo,
   changeUserInfo,
