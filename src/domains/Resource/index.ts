@@ -1,5 +1,9 @@
 export type { ResourceItemApi } from './apis/ResourceCoreApi.schema';
-export { ResourceItemApiSchema, ResourceTypeApiSchema } from './apis/ResourceCoreApi.schema';
+export {
+  ResourceItemApiSchema,
+  ResourceSearchScopeApiSchema,
+  ResourceTypeApiSchema,
+} from './apis/ResourceCoreApi.schema';
 export type {
   ResourceIconType,
   ResourceItem,
