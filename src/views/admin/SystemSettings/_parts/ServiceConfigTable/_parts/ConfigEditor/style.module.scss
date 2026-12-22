@@ -1,0 +1,12 @@
+.fields {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.rules {
+  max-height: 16rem;
+  max-width: min(28rem, 78vw);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
